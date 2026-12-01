@@ -43,6 +43,8 @@ body{margin:0;padding:0;border:0;background:var(--artifact-bg);color:var(--artif
 h1{margin:4px 0 0;font-size:25px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
 .dates{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .dates-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.save-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+#saveBtn.saved{background:var(--artifact-done);border-color:var(--artifact-done);color:var(--artifact-on-done)}
 .dates-row .lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--artifact-muted);margin-right:2px}
 .inp{appearance:none;-webkit-appearance:none;font:inherit;font-size:13px;color:var(--artifact-ink);background:var(--artifact-surface);
   border:1px solid var(--artifact-line);border-radius:8px;padding:5px 8px;height:32px}
@@ -163,11 +165,11 @@ html[data-theme='dark'] .stime{color:var(--artifact-ring)}
   .day,.hero,.themes .sess{break-inside:avoid;box-shadow:none!important}
   .day-body{display:block!important}
   .day-body[hidden]{display:block!important}
-  .caret{display:none!important}
+  .caret,#saveBtn{display:none!important}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
-<meta name="glean-provenance" content="{&quot;generation_id&quot;:&quot;92cd3112432a4b189e53996002d392e5.9&quot;,&quot;generated_at&quot;:&quot;2026-11-30T16:03:35Z&quot;,&quot;model&quot;:&quot;Glean Assistant 571.123&quot;}"></head>
+<meta name="glean-provenance" content="{&quot;generation_id&quot;:&quot;92cd3112432a4b189e53996002d392e5.12&quot;,&quot;generated_at&quot;:&quot;2026-12-01T17:43:48Z&quot;,&quot;model&quot;:&quot;Glean Assistant 571.123&quot;}"></head>
 <body>
 <div class="shell">
   <header class="top" data-glean-id="header">
@@ -182,7 +184,10 @@ html[data-theme='dark'] .stime{color:var(--artifact-ring)}
         <span aria-hidden="true">–</span>
         <input class="inp" type="date" id="dEnd" aria-label="Sprint end date (Day 6)">
       </div>
-      <div class="store" id="storeNote" data-skip-annotation=""></div>
+      <div class="save-row">
+        <span class="store" id="storeNote" data-skip-annotation=""></span>
+        <button class="btn" type="button" id="saveBtn">Save progress</button>
+      </div>
     </div>
   </header>
 
@@ -274,17 +279,22 @@ html[data-theme='dark'] .stime{color:var(--artifact-ring)}
   if(!STORE&&'name' in root) STORE=nameStore;
   var canStore=!!STORE;
   function fresh(){return {v:2,checks:{},status:{},events:[],seq:0,seed:0,dates:{start:DEFAULT_DATES.start,end:DEFAULT_DATES.end}};}
-  var SEED={n:1,ts:'2026-11-30T16:00:00.000Z',days:['d1']};
+  /* SAVED-SNAPSHOT:START */
+  var SNAPSHOT={"n":2,"ts":"2026-12-01T17:43:18.957Z","checks":["d1-evidence","d1-asis","d1-plan","d1-access","d2-overview-1","d2-overview-2","d2-finance-1","d2-finance-2","d2-finance-3","d2-hr-2","d2-hr-1","d2-qhse-2","d2-qhse-1","d2-e2e-1","d2-e2e-2"],"status":{"d1":"done","d2":"done","d3":"ongoing"},"dates":{"start":"2026-11-30","end":"2026-12-07"}};
+  /* SAVED-SNAPSHOT:END */
   function applySeed(f){
-    if((f.seed||0)>=SEED.n) return f;
-    SEED.days.forEach(function(did){
-      var d=DAYS.filter(function(x){return x.id===did;})[0]; if(!d) return;
-      d.sessions.forEach(function(s){(s.items||[]).forEach(function(it){f.checks[it.id]=true;});});
-      f.status[did]='done';
-      f.seq+=1; f.events.push({ts:SEED.ts,type:'status',state:'Completed',dayId:d.id,dayN:d.n,text:'Status: Completed',seq:f.seq,id:'e'+f.seq+'-seed'});
-    });
-    f.seed=SEED.n; return f;
+    if((f.seed||0)>=SNAPSHOT.n) return f;
+    f.checks={}; SNAPSHOT.checks.forEach(function(id){ if(ITEM[id]) f.checks[id]=true; });
+    f.status={}; Object.keys(SNAPSHOT.status||{}).forEach(function(k){var v=SNAPSHOT.status[k]; if(v==='ongoing'||v==='done') f.status[k]=v;});
+    if(SNAPSHOT.dates&&SNAPSHOT.dates.start&&SNAPSHOT.dates.end) f.dates={start:SNAPSHOT.dates.start,end:SNAPSHOT.dates.end};
+    f.seq+=1; f.events.push({ts:SNAPSHOT.ts,type:'save',text:'Progress saved',seq:f.seq,id:'e'+f.seq+'-snap'+SNAPSHOT.n});
+    f.seed=SNAPSHOT.n; return f;
   }
+  function snapshot(){
+    return {n:SNAPSHOT.n+1,ts:new Date().toISOString(),checks:Object.keys(state.checks).filter(function(id){return state.checks[id]&&ITEM[id];}),
+      status:JSON.parse(JSON.stringify(state.status)),dates:{start:state.dates.start,end:state.dates.end}};
+  }
+  function markSaved(ts){ var ev={ts:ts,type:'save',text:'Progress saved'}; push(ev); return ev; }
   function load(){
     if(!canStore) return applySeed(fresh());
     try{var raw=STORE.getItem(STORE_KEY); if(!raw) return applySeed(fresh());
@@ -350,7 +360,7 @@ html[data-theme='dark'] .stime{color:var(--artifact-ring)}
     while(n<=6){ var w=dt.getDay(); if(w!==0&&w!==6){ out['d'+n]=new Date(dt.getTime()); n++; } dt.setDate(dt.getDate()+1); } return out; }
   root.Tracker={DAYS:DAYS,ITEM:ITEM,STORE_KEY:STORE_KEY,canStore:canStore,get state(){return state;},
     dayProg:dayProg,sessProg:sessProg,overall:overall,harvey:harvey,statusOf:statusOf,toggle:toggle,addNote:addNote,
-    setDates:setDates,STATUSES:STATUSES,statusLabel:statusLabel,getStatus:getStatus,setStatus:setStatus,newestFirst:newestFirst,dayDates:dayDates,reload:function(){state=load();}};
+    setDates:setDates,snapshot:snapshot,markSaved:markSaved,STATUSES:STATUSES,statusLabel:statusLabel,getStatus:getStatus,setStatus:setStatus,newestFirst:newestFirst,dayDates:dayDates,reload:function(){state=load();}};
 })(window);
 </script>
 
@@ -425,7 +435,7 @@ html[data-theme='dark'] .stime{color:var(--artifact-ring)}
     });
     body.appendChild(ol); sec.appendChild(body);
     var tgl=head.querySelector('.dtoggle');
-    var open=(d.id==='d2'); sec.classList.toggle('open',open); body.hidden=!open; tgl.setAttribute('aria-expanded',String(open));
+    var open=(d.id==='d3'); sec.classList.toggle('open',open); body.hidden=!open; tgl.setAttribute('aria-expanded',String(open));
     head.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.stsel')) return; var o=!sec.classList.contains('open'); sec.classList.toggle('open',o); body.hidden=!o; tgl.setAttribute('aria-expanded',String(o));});
     daysEl.appendChild(sec);
   });
@@ -446,7 +456,7 @@ html[data-theme='dark'] .stime{color:var(--artifact-ring)}
     dayDates=T.dayDates(); var tISO=todayISO();
     function isoOf(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
     var todayDay=null; T.DAYS.forEach(function(dd){ if(isoOf(dayDates[dd.id])===tISO) todayDay=dd.id; });
-    if(tISO<isoOf(dayDates['d2'])) todayDay='d2';
+    if(tISO<isoOf(dayDates['d3'])) todayDay='d3';
     T.DAYS.forEach(function(d){
       var p=T.dayProg(d), sec=$('day-'+d.id), stage=T.harvey(p.pct);
       sec.querySelector('.hbw').innerHTML=harveySVG(stage);
@@ -472,6 +482,35 @@ html[data-theme='dark'] .stime{color:var(--artifact-ring)}
     sn.textContent=ev?'Last updated '+fmtTS.format(new Date(ev.ts)):'';
   }
 
+  /* save */
+  var saveBtn=$('saveBtn');
+  function flash(txt){ saveBtn.textContent=txt; saveBtn.classList.add('saved'); setTimeout(function(){saveBtn.textContent='Save progress'; saveBtn.classList.remove('saved');},1800); }
+  function downloadCopy(snap){
+    var src=document.documentElement.outerHTML;
+    var core=document.getElementById('core').textContent;
+    var a=core.indexOf('/* SAVED-SNAPSHOT:START */'), b=core.indexOf('/* SAVED-SNAPSHOT:END */');
+    var newCore=core.slice(0,a)+'/* SAVED-SNAPSHOT:START */\n  var SNAPSHOT='+JSON.stringify(snap)+';\n  '+core.slice(b);
+    var clone=document.documentElement.cloneNode(true);
+    clone.removeAttribute('data-theme');
+    clone.querySelector('#days').innerHTML=''; clone.querySelector('#segL').innerHTML='';
+    clone.querySelector('#core').textContent=newCore;
+    var html='<!DOCTYPE html>\n'+clone.outerHTML;
+    var blob=new Blob([html],{type:'text/html'}), url=URL.createObjectURL(blob), link=document.createElement('a');
+    link.href=url; link.download='SMART Contract Review Sprint Tracker.html'; document.body.appendChild(link); link.click();
+    setTimeout(function(){URL.revokeObjectURL(url); link.remove();},500);
+  }
+  saveBtn.addEventListener('click',function(){
+    var snap=T.snapshot(); T.markSaved(snap.ts); render();
+    if(window.GleanBridge&&window.GleanBridge.postMessage){
+      window.GleanBridge.postMessage({actionId:'save-progress',type:'glean-send-message',metadata:{
+        displayLabel:'Save tracker progress',
+        context:'Save my SMART Contract Review Sprint Tracker progress into the HTML file /home/user/output/SMART Contract Review Sprint Tracker.html. '+
+          'Replace the SNAPSHOT line between /* SAVED-SNAPSHOT:START */ and /* SAVED-SNAPSHOT:END */ in the core script with exactly: var SNAPSHOT='+JSON.stringify(snap)+'; '+
+          'Change nothing else, run the logic check, and confirm briefly which items are ticked and each day status.'}});
+      flash('Saved ✓');
+    } else { try{ downloadCopy(snap); flash('Saved ✓'); }catch(e){ flash('Saved on this device'); } }
+  });
+
   /* events */
   daysEl.addEventListener('change',function(e){var cb=e.target; if(!cb.classList||!cb.classList.contains('cb')) return;
     T.toggle(cb.dataset.item,cb.checked,new Date()); render();});
@@ -494,4 +533,4 @@ html[data-theme='dark'] .stime{color:var(--artifact-ring)}
   }
 </script>
 
-<footer data-glean-ai-provenance="visible" role="contentinfo">Co-authored with AI from Glean · gen:92cd3112432a4b189e53996002d392e5.9 · 2026-11-30T16:03:35Z</footer></body></html>
+<footer data-glean-ai-provenance="visible" role="contentinfo">Co-authored with AI from Glean · gen:92cd3112432a4b189e53996002d392e5.12 · 2026-12-01T17:43:48Z</footer></body></html>

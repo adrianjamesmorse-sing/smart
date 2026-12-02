@@ -22,10 +22,10 @@ export const SITES=[
  ['S07','Alder Campus','Westmere Group','riley','Manchester','Static',124000],
  ['S08','Bridgewater Court','Cedar Property','riley','Birmingham','Static',57000],
  ['S09','Union Yard','Northbank Estates','riley','London','Mobile',42000]
-].map(([id,name,client,cm,region,type,revenue],i)=>({id,name,client,cm,region,type,revenue,contract:'DEMO-MC-'+(1001+i),division:DIVISIONS[region],trades:TRADE_NEEDS[i],manager:cm==='alex'?'Alex Morgan':cm==='jamie'?'Jamie Ellis':'Riley Brooks',bud:'Sam Reed',renewal:i===0?'2026-11-30':i===4?'2026-12-15':'2027-06-30'}));
+].map(([id,name,client,cm,region,type,revenue],i)=>({id,name,client,cm,region,type,revenue,contract:'DEMO-MC-'+(1001+i),division:DIVISIONS[region],trades:TRADE_NEEDS[i],manager:cm==='alex'?'Alex Morgan':cm==='jamie'?'Jamie Ellis':'Riley Brooks',bud:'Sam Reed',renewal:['2026-11-30','2027-03-31','2027-01-31','2027-02-28','2026-12-15','2027-05-31','2026-12-31','2027-08-31','2027-04-30'][i]}));
 export const HISTORY_PERIODS=['2026-03','2026-04'];
 const build=(periods,offset)=>SITES.flatMap((s,i)=>periods.map((period,mm)=>{const m=mm+offset;
- const bad=i===0||i===3||i===6, factor=0.9+m*0.02;
+ const recovering=i===4||i===8,bad=i===0||i===3||i===6||(recovering&&m<2), factor=0.9+m*0.02;
  const labourBudget=Math.round(s.revenue*.56), salary=Math.round(labourBudget*(bad?(.78+m*.024):(.78+m*.005)));
  const agency=Math.round((bad?4200:1000)+m*(bad?520:70)+i*93),ot=Math.round((bad?2800:1200)+m*(bad?240:30));
  const required=640+i*80, leave=32+i*4, absence=bad?32:8, vacancy=bad?40:0;
@@ -79,7 +79,7 @@ export const WORKFORCE=[
  W('ENG-02','Jordan Blake','S02','Electrical',16,'Available',100,'2027-05-31',28,0,0,'2021-09-13'),
  W('ENG-03','Morgan Lee','S03','Mechanical',12,'Available',100,'2027-01-31',30,1,1,'2018-02-05'),
  W('ENG-04','Drew Parker','S02','Electrical',8,'Available',72,'2027-02-28',26,2,3,'2026-07-06'),
- W('ENG-05','Cameron Wells','S04','Electrical',24,'Available',100,'2027-10-31',29,0,0,'2020-11-02'),
+ W('ENG-05','Cameron Wells','S04','Electrical',24,'Available',100,'2027-01-15',29,0,0,'2020-11-02'),
  W('ENG-06','Priya Nandra','S01','Mechanical',10,'Available',100,'2026-11-20',31,1,1,'2017-06-19'),
  W('ENG-07','Tom Okafor','S01','Fire & security',0,'Sickness',100,'2027-04-30',30,4,9,'2022-01-10'),
  W('ENG-08','Sasha Grant','S02','Multi-skilled',12,'Available',100,'2027-06-30',25,0,0,'2023-03-27'),
@@ -87,12 +87,12 @@ export const WORKFORCE=[
  W('ENG-10','Noor Haddad','S04','Mechanical',10,'Available',100,'2027-09-30',30,0,0,'2016-10-03'),
  W('ENG-11','Ben Carter','S05','Electrical',6,'Available',100,'2027-03-31',27,2,2,'2021-05-24'),
  W('ENG-12','Lena Fox','S05','Fire & security',0,'Annual leave',100,'2027-07-31',29,0,0,'2019-12-02'),
- W('ENG-13','Owen Price','S06','Multi-skilled',14,'Available',90,'2027-02-28',24,1,1,'2024-02-12'),
+ W('ENG-13','Owen Price','S06','Multi-skilled',14,'Available',100,'2027-02-28',24,1,1,'2024-02-12'),
  W('ENG-14','Maya Singh','S07','Electrical',0,'Sickness',100,'2027-06-30',28,5,11,'2018-09-10'),
  W('ENG-15','Rory Hale','S07','Mechanical',0,'Available',100,'2027-01-31',30,0,0,'2015-04-20'),
- W('ENG-16','Isla Brennan','S08','Mechanical',20,'Available',100,'2027-11-30',29,1,1,'2022-06-06'),
+ W('ENG-16','Isla Brennan','S08','Mechanical',20,'Available',100,'2026-12-20',29,1,1,'2022-06-06'),
  W('ENG-17','Theo Marsh','S08','Multi-skilled',8,'Available',100,'2027-05-31',23,0,0,'2026-06-01'),
- W('ENG-18','Kai Robson','S09','Multi-skilled',8,'Training',100,'2027-08-31',24,1,3,'2023-11-13'),
+ W('ENG-18','Kai Robson','S09','Multi-skilled',8,'Available',100,'2027-08-31',24,1,3,'2023-11-13'),
  W('ENG-19','Zara Mills','S09','Electrical',16,'Available',80,'2027-04-30',27,3,4,'2021-02-22')
 ];
 export const ENGINEERS=WORKFORCE;

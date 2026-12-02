@@ -22,6 +22,9 @@ Alternatively, set Pages to **Deploy from a branch → main → /(root)**. All r
 
 ## What to try
 
+Sign in with the shared demo password from the Singulier team. It is a light gate, not authentication: a static site sends every record to the browser, so do not rely on it to protect anything sensitive.
+
+
 - **Alex Morgan, CM**: three fictional contracts. Start with the overview, then inspect Willow Tower's labour or statutory evidence exception.
 - **Jamie Ellis, CM**: a different three-contract portfolio.
 - **Sam Reed, BUD**: all nine fictional contracts; filter by manager or client.
@@ -33,6 +36,10 @@ Alternatively, set Pages to **Deploy from a branch → main → /(root)**. All r
 | --- | --- |
 | Gross margin | Margin by revenue type (maintenance contract, extra works, reactive), a revenue-to-margin waterfall, contract, client and division rollups by profile, and margin leakage. Maintenance labour is modelled from roster hours × loaded rate until Evision allocates labour to sites |
 | Workforce | Compliantly available people (at work, TalentLMS training complete, qualifications in date), skills coverage matrix, named team cards for line managers, expiring qualifications, Bradford Factor with adjustable threshold, agency-to-internal margin lever, cover planning, labour cost against budget |
+| Renewal radar | Every contract placed by time to renewal, with score, margin and skills cover, and a verdict: Renew, Reprice or Fix first |
+| What-if | Sliders move agency hours to ready internal engineers and plan out overtime premium; margin updates live, flags when hours exceed ready capacity |
+| Skills-gap forecast | Today, +30, +60 and +90 days per contract and trade, with the expiring qualification named and a one-click action |
+| Most improved | Recognition of the biggest score gains since May, replacing the league table, with a "Recognise in review" note |
 | 0–4 scoring | Trend-aware score per measure (4 sustained, 3 met, 2 watch or plan in place, 1 not met, 0 persistent), section and contract scores, centrally held weights with live preview. Replaces the legacy 0 / 0.5 / 1 |
 | Shared CM pack | 33 measure views per contract; QHSE, People, Operations, Finance and prior actions; no cloned packs |
 | Filters & views | Period, manager, client, contract, text search, exception-only mode; pack grouping, sorting, column toggles and personal saved views |
@@ -97,7 +104,7 @@ scripts/build-flat.cjs          Offline flat-distribution packer
 
 ## Validation included
 
-**88 automated tests passed**: 26 domain/calculation checks, 51 React server-render combinations and 11 headless handler/state integration checks. Checks cover scope isolation, empty views, weighted rates, labour reconciliation, agenda timing, cover eligibility, CSV safety, filters, note-to-action conversion, evidence gating, saved views, snapshots and simulated admin controls.
+**94 automated tests passed**: 30 domain/calculation checks, 51 React server-render combinations and 13 headless handler/state integration checks. Checks cover scope isolation, empty views, weighted rates, labour reconciliation, agenda timing, cover eligibility, CSV safety, filters, note-to-action conversion, evidence gating, saved views, snapshots and simulated admin controls.
 
 The production JavaScript bundle also passed Node syntax checking. **No real-browser visual, accessibility or cross-browser test was available**; the UI-state harness is not Playwright. A manual browser checklist is in `docs/VALIDATION.md`. Next.js/Tailwind build validation is outstanding as described above.
 

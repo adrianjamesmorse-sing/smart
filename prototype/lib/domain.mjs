@@ -139,3 +139,24 @@ export function skillsMatrix(sites,people){return TRADES.map(trade=>({trade,cell
 export const AGENCY_RATE=38;
 export function agencySwap(rows,people){const agencyHours=Math.round(sum(rows,'agency')/AGENCY_RATE),ready=people.filter(p=>isCompliant(p)),spare=sum(ready,'free'),
  rate=ready.length?sum(ready,'rate')/ready.length:0,hours=Math.min(agencyHours,spare);return {agencyHours,spare,hours,saving:Math.round(hours*(AGENCY_RATE-rate))};}
+
+/* ---------- What-if, forecast, renewal and recognition views ---------- */
+export function whatIfMargin(rows,people,agencyHours=0,otAvoidPct=0){const mt=marginTotals(rows),ready=people.filter(p=>isCompliant(p)),rate=ready.length?sum(ready,'rate')/ready.length:28;
+ const agencySaving=Math.round(agencyHours*(AGENCY_RATE-rate)),otSaving=Math.round(mt.leakage.overtimePremium*otAvoidPct/100),gm=mt.gm+agencySaving+otSaving;
+ return {revenue:mt.revenue,before:mt.gmPct,after:pct(gm,mt.revenue),gmBefore:mt.gm,gmAfter:gm,agencySaving,otSaving,rate:Math.round(rate*10)/10};}
+const addDays=(d,n)=>new Date(new Date(d+'T12:00:00Z').getTime()+n*864e5).toISOString().slice(0,10);
+export const FORECAST_HORIZONS=[0,30,60,90];
+export function skillsForecast(sites,people,horizons=FORECAST_HORIZONS,asOf=TODAY){const stateFor=n=>n>=2?'Resilient':n===1?'Single point':'Gap',rank={Resilient:2,'Single point':1,Gap:0};
+ return sites.flatMap(s=>s.trades.map(trade=>{const team=people.filter(p=>p.siteId===s.id&&p.skill===trade),states=horizons.map(d=>stateFor(team.filter(p=>isCompliant(p,addDays(asOf,d))).length));
+  const causes=team.filter(p=>p.status==='Available'&&p.training).flatMap(p=>p.quals.filter(q=>q.expires>=asOf&&q.expires<=addDays(asOf,horizons.at(-1))).map(q=>({person:p,qual:q.name,expires:q.expires})));
+  return {siteId:s.id,site:s.name,trade,states,causes,worsens:rank[states.at(-1)]<rank[states[0]],firstChange:horizons.find((d,i)=>states[i]!==states[0])??null};}))
+ .filter(r=>r.worsens).sort((a,b)=>Number(b.worsens)-Number(a.worsens)||(a.firstChange??999)-(b.firstChange??999));}
+export function renewalRadar(sites,period,actions=[],people=[],weights=DEFAULT_WEIGHTS,asOf=TODAY){return sites.map(s=>{const r=rowsFor([s],period)[0],g=margin(r),score=contractScore(s,period,actions,weights).overall,cells=skillsMatrix([s],people.map(p=>({...p,status:'Available'}))).flatMap(x=>x.cells).filter(c=>c.needed),
+  skills=cells.some(c=>c.state==='Gap')?'Gap':cells.some(c=>c.state==='Single point')?'Single point':'Resilient',days=Math.round((new Date(s.renewal)-new Date(asOf))/864e5),issues=[];
+  if(g.gmPct<GM_TARGET*100)issues.push('Margin '+g.gmPct.toFixed(1)+'% below 30%');if(score!=null&&score<2)issues.push('Score '+score.toFixed(1)+' of 4');if(skills==='Gap')issues.push('No qualified cover for a required trade');
+  const verdict=!issues.length?'Renew':issues.length===1&&issues[0].startsWith('Margin')?'Reprice':'Fix first';
+  return {site:s,days,renewal:s.renewal,revenue:r.revenue*12,gmPct:g.gmPct,score,skills,issues,verdict};}).sort((a,b)=>a.days-b.days);}
+export function mostImproved(sites,period,actions=[],weights=DEFAULT_WEIGHTS,min=.3){const from=PERIODS[0];if(period===from)return [];
+ return sites.map(s=>{const a=contractScore(s,from,actions,weights).overall,b=contractScore(s,period,actions,weights).overall;return {site:s,from:a,to:b,delta:(b??0)-(a??0)};}).filter(x=>x.delta>=min).sort((a,b)=>b.delta-a.delta).slice(0,3);}
+/* Not security: a static site cannot keep a secret. This only keeps the demo password out of plain text. */
+export function demoKey(text){let h=0x811c9dc5;for(const c of String(text)){h^=c.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0;}return h.toString(16);}

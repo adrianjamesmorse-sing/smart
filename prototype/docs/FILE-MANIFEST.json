@@ -1,0 +1,106 @@
+{
+  "README.md": {
+    "bytes": 9447,
+    "sha256": "62d7317872da049a6e77b4651b0b57642df6f43141f60d6c90ebabaf8331edf6"
+  },
+  "next.config.mjs": {
+    "bytes": 180,
+    "sha256": "2ec65f45e50d9b41f27ef68041cd6c51f70fe5a8d205f5af864b088e15fa48a8"
+  },
+  "index.html": {
+    "bytes": 670,
+    "sha256": "badf44f16dd9d054e2b77c98d7cbf421208b7d454e8f4b47ba308672d75847a8"
+  },
+  "THIRD_PARTY_NOTICES.md": {
+    "bytes": 3498,
+    "sha256": "85eb1a0b0e97e9228e08a720078d3ddb946dade522ac126556c28146b7539351"
+  },
+  ".nojekyll": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "package.json": {
+    "bytes": 643,
+    "sha256": "b7b3e0fdde4b6870f8409424c9b3938b588ec60fe33a12b3d4a57b2939d78726"
+  },
+  ".gitignore": {
+    "bytes": 56,
+    "sha256": "9f03bb8fed61c17afdf236c6f11b3644250f2886f19b073c1b71208474e9b3e6"
+  },
+  "postcss.config.mjs": {
+    "bytes": 60,
+    "sha256": "f50058e0d309cdb3e7c25a1123337338641fb71e988572607d57f47209db1fd1"
+  },
+  "docs/SOURCE-MAP.md": {
+    "bytes": 4602,
+    "sha256": "dc502b6b0d0ddcc114d10143043e91bdd61c57fa8962e31d0a824247d061edff"
+  },
+  "docs/VALIDATION.md": {
+    "bytes": 4233,
+    "sha256": "d7e646927d5c7ea5aa1f29f16c9e9fca691546f0832bdae739b27a4d40058749"
+  },
+  "docs/INTEGRATION.md": {
+    "bytes": 4251,
+    "sha256": "1e6cba7f082453c52efac2ee762fcd281d7855ba7579a3a947524db71fb71520"
+  },
+  "assets/favicon.svg": {
+    "bytes": 165,
+    "sha256": "e161304878f84a167b561fd9f70007812db42c5be79a30b76ae83ffc3f69dea8"
+  },
+  "assets/platform.css": {
+    "bytes": 32390,
+    "sha256": "0e5b6219c3aae933c3c3d733f7d71da86b37b5a0642b6b1d0595cb4618267ad8"
+  },
+  "assets/platform.js": {
+    "bytes": 744717,
+    "sha256": "18704698877aacf940c49e22240e58df61df762ddc2dd7d0dcd76789ac315c2c"
+  },
+  "scripts/build-flat.cjs": {
+    "bytes": 4404,
+    "sha256": "10b96051ed43c8795ed87b70a41c17d6ab09fca1678caf8d52e9ad8cc9e47e39"
+  },
+  "lib/domain.mjs": {
+    "bytes": 8318,
+    "sha256": "572cce79dcfd38c61ead853478d352a3df34cd195ddffa012fc96213c436f75c"
+  },
+  "lib/data.mjs": {
+    "bytes": 10001,
+    "sha256": "b8307f1c67586190bc54a0656a606a760ab02fa5faf8237fcb7ab7300b331316"
+  },
+  "components/design.css": {
+    "bytes": 32390,
+    "sha256": "0e5b6219c3aae933c3c3d733f7d71da86b37b5a0642b6b1d0595cb4618267ad8"
+  },
+  "components/SmartPlatform.js": {
+    "bytes": 64352,
+    "sha256": "6f92b011f2a9fa3eb5d92a244fc59313005c19653e17fd34b460e8d606f3cb04"
+  },
+  "tests/domain.test.mjs": {
+    "bytes": 4497,
+    "sha256": "8aec99ebc79f8aee428167aceb6379114ba18007a765fa7216b83eaf77539dfa"
+  },
+  "tests/ui.test.mjs": {
+    "bytes": 7323,
+    "sha256": "239b313beb98ce8d47b8f688676875e63c802f900aaa62c92b61ce53af44d923"
+  },
+  "app/layout.js": {
+    "bytes": 370,
+    "sha256": "3af53c6ab33bdee13f57558ad7a2adeaddc366c6c58754c396904f9abd06e3d7"
+  },
+  "app/globals.css": {
+    "bytes": 137,
+    "sha256": "f405bf063cf469a99acdfea46055d3c2e364400a95a96e7235cc6cc4fcb129f9"
+  },
+  "app/page.js": {
+    "bytes": 164,
+    "sha256": "385c594908a1fcd6982780be85a80851c95a9dab871a6a8c02e205d04f0e025a"
+  },
+  ".github/workflows/pages.yml": {
+    "bytes": 756,
+    "sha256": "a9c914c9a1f2dacb3fe5b561d5d2f6039bee10115ac784f25d8ead67ed6638b6"
+  },
+  ".github/workflows/validate-next.yml": {
+    "bytes": 787,
+    "sha256": "2adc2f8ad26270a87b91b00192c3f0dd955490176e06dc30adb54cef0990fb73"
+  }
+}

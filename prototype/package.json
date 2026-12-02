@@ -1,0 +1,25 @@
+{
+  "name": "smart-contract-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SMART CM workspace \u2014 illustrative art-of-the-possible prototype",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test tests/*.test.mjs",
+    "preview": "python3 -m http.server 3000",
+    "build:flat": "node scripts/build-flat.cjs"
+  },
+  "dependencies": {
+    "next": "latest",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "tailwindcss": "latest",
+    "@tailwindcss/postcss": "latest",
+    "postcss": "^8.5.6"
+  },
+  "type": "module"
+}

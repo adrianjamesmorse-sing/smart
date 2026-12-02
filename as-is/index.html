@@ -228,6 +228,12 @@
     .step-card .step-label { color:var(--artifact-primary-brand); }
     .step-card strong { display:block; margin:4px 0; font-size:16px; }
     .step-card p { margin:0; color:var(--artifact-text-secondary); font-size:13px; }
+    .cm-actions { display:grid; gap:6px; margin-top:9px; }
+    .cm-actions > div { display:grid; grid-template-columns:92px minmax(0,1fr); gap:9px; padding-top:6px; border-top:1px solid var(--artifact-border-light); }
+    .cm-actions > div > span { color:var(--artifact-text-secondary); font-size:9px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+    .cm-actions p { font-size:12px; line-height:1.42; }
+    .cm-actions b { color:var(--artifact-text-primary); }
+    @media (max-width:560px) { .cm-actions > div { grid-template-columns:1fr; gap:2px; } }
     .cm-steps .flow-arrow { height:32px; }
     .final-step { width:min(760px,94%); margin:0 auto; border:1px solid var(--artifact-border-dark); border-radius:7px; background:var(--artifact-background-light); color:var(--artifact-text-primary); padding:15px 18px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
     .final-step .step-label { color:var(--artifact-primary-brand); }
@@ -305,6 +311,15 @@
     .why-card { min-width:0; border:1px solid color-mix(in srgb, var(--artifact-negative) 40%, var(--artifact-border-light)); border-radius:8px; padding:13px 14px; background:var(--artifact-negative-background); color:var(--artifact-text-primary); }
     .why-card h4 { margin:0 0 7px; font-size:13.5px; font-weight:700; color:var(--artifact-negative); }
     .why-card p { margin:0; font-size:12.5px; line-height:1.45; }
+    .exec-conclusion { margin:24px 0 16px; padding:16px 18px; border:1px solid var(--artifact-border-light); border-left:3px solid var(--artifact-primary-brand); border-radius:8px; background:var(--artifact-background-light); color:var(--artifact-text-primary); }
+    .exec-conclusion .exec-subhead { margin-bottom:6px; }
+    .exec-conclusion-lead { margin:0 0 14px; font-size:14px; line-height:1.45; }
+    .conc-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .conc-item { min-width:0; border:1px solid var(--artifact-border-light); border-radius:7px; padding:12px 13px; background:var(--artifact-background); color:var(--artifact-text-primary); }
+    .conc-n { display:block; color:var(--artifact-primary-brand); font-family:"SF Mono",Consolas,monospace; font-size:11px; font-weight:700; letter-spacing:.08em; }
+    .conc-item h4 { margin:4px 0 6px; font-size:13.5px; font-weight:700; }
+    .conc-item p { margin:0; font-size:12.5px; line-height:1.45; }
+    @media (max-width: 900px) { .conc-grid { grid-template-columns:1fr; } }
     .exec-basis { margin:0; font-size:11.5px; color:var(--artifact-text-secondary); }
     @media (max-width: 900px) { .exec-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .exec-why { grid-template-columns:1fr; } }
     @media (max-width: 640px) {
@@ -327,7 +342,7 @@
       button, [role="button"] { display:none !important; }
     }
   </style>
-<meta name="glean-provenance" content="{&quot;generation_id&quot;:&quot;fe47b996e00e49a5928c81b60fc4861f.24&quot;,&quot;generated_at&quot;:&quot;2026-12-01T18:07:36Z&quot;,&quot;model&quot;:&quot;Glean Assistant 571.123&quot;}"></head>
+<meta name="glean-provenance" content="{&quot;generation_id&quot;:&quot;fe47b996e00e49a5928c81b60fc4861f.35&quot;,&quot;generated_at&quot;:&quot;2026-12-02T10:38:26Z&quot;,&quot;model&quot;:&quot;Glean Assistant 572.141&quot;}"></head>
 <body>
   <main class="dashboard" data-glean-id="dashboard-main">
     <header class="topline" data-glean-id="dashboard-header">
@@ -340,8 +355,8 @@
     </header>
 
     <section aria-labelledby="input-stage" data-glean-id="function-inputs">
-      <div class="section-heading"><span class="stage-label" id="input-stage">01 / Function inputs</span><button type="button" class="pain-badge" data-stage="s01" aria-expanded="false" aria-controls="sp-s01">5 pain points</button><span class="rule"></span></div>
-      <div class="stage-pain" id="sp-s01" data-glean-id="stage-pain-s01" hidden=""><div class="stage-pain-title">Pain points</div><ul><li><span class="pp-fn">Finance</span><span>Weekly debt snapshot can be stale by review time.</span></li><li><span class="pp-fn">QHSE</span><span>CCI completion checked site by site in Mitti and logged by hand; about two hours each month.</span></li><li><span class="pp-fn">HR</span><span>Absence report takes about two hours to run; exports omit line managers and episode counts.</span></li><li><span class="pp-fn">Ops</span><span>Vantify KPIs read from a separate instance per client, often as screenshots.</span></li><li><span class="pp-fn">All</span><span>Pack built from six or more systems, mostly Excel exports or Jet Reports.</span></li></ul></div>
+      <div class="section-heading"><span class="stage-label" id="input-stage">01 / Function inputs</span><button type="button" class="pain-badge" data-stage="s01" aria-expanded="false" aria-controls="sp-s01">6 pain points</button><span class="rule"></span></div>
+      <div class="stage-pain" id="sp-s01" data-glean-id="stage-pain-s01" hidden=""><div class="stage-pain-title">Pain points</div><ul><li><span class="pp-fn">Finance</span><span>Maintenance margin needs manual labour-to-site allocation; Jet is rigid for cross-table reporting; some SharePoint reports are created manually; weekly debt can be stale by review time.</span></li><li><span class="pp-fn">QHSE</span><span>CCI completion checked site by site in Mitti and logged by hand; about two hours each month.</span></li><li><span class="pp-fn">HR</span><span>Absence report takes about two hours to run and freezes the session if used meanwhile; exports omit line managers and episode counts.</span></li><li><span class="pp-fn">HR</span><span>Named absence and Bradford Factor data visible to all CMs, with no role-based access.</span></li><li><span class="pp-fn">Ops</span><span>Vantify KPIs read from a separate instance per client, often as screenshots.</span></li><li><span class="pp-fn">All</span><span>Pack built from 16–17 Excel inputs across seven sources plus CM input, mostly Excel exports or Jet Reports.</span></li></ul></div>
       <p class="section-hint">Open each box to view current systems, owner actions and operating rules.</p>
       <div class="function-grid" aria-label="Four function inputs">
         <article class="function-card" data-glean-id="function-finance">
@@ -352,14 +367,14 @@
               <div class="funnel-box-content"><ul>
                 <li>ERP live since October 2026, accessed through Dynamics 365 Business Central (SMS).</li>
                 <li>Feeds debt, WIP, cost analysis, consumables, comprehensive, maintenance tracker, credits, overtime, quotes and month-end billing.</li>
-              </ul><div class="box-pain"><div class="box-pain-title">Pain points</div><ul><li>Budgets not always set up in the ERP; costs can sit on the wrong code; contract values may not match signed cost sheets.</li><li>Holiday &amp; sickness budgets exist only for new sites.</li></ul></div></div>
+              </ul><div class="box-pain"><div class="box-pain-title">Pain points</div><ul><li>Budgets not always set up in the ERP; costs can sit on the wrong code; contract values may not match signed cost sheets.</li><li>Holiday &amp; sickness budgets exist only for new sites.</li><li>Maintenance-revenue margin is not visible because labour is not allocated to sites. The future system can support this, but linking labour to sites and payroll—and allocating labour split across sites—will be manual and time-consuming in the current process.</li></ul></div></div>
             </details>
             <details class="funnel-box system-box" data-glean-id="finance-system-jet">
               <summary><span class="box-kind">System</span><strong class="box-title">Jet Reports</strong><span class="pain-dot" title="Pain points" aria-label="Has pain points"></span><span class="box-toggle" aria-hidden="true">+</span></summary>
               <div class="funnel-box-content"><ul>
                 <li>Excel add-in that extracts Evision 365 reports: Debt, WIP, MC Cost vs Budget, MC Tracker, Posted Timesheet Batches, Outstanding Quotations and Month End Billing.</li>
                 <li>Credits are extracted directly from Posted Sales Credit Memos.</li>
-              </ul><div class="box-pain"><div class="box-pain-title">Pain points</div><ul><li>Weekly debt snapshot can be stale by review time.</li></ul></div></div>
+              </ul><div class="box-pain"><div class="box-pain-title">Pain points</div><ul><li>Weekly debt snapshot can be stale by review time.</li><li>Jet Reports is rigid and limited for building reports across multiple tables; complex reports can take hours to run, so reliance on it should be reduced.</li></ul></div></div>
             </details>
             <details class="funnel-box system-box" data-glean-id="finance-system-sharepoint">
               <summary><span class="box-kind">System</span><strong class="box-title">SharePoint</strong><span class="pain-dot" title="Pain points" aria-label="Has pain points"></span><span class="box-toggle" aria-hidden="true">+</span></summary>
@@ -367,7 +382,7 @@
                 <li>Expenses_Labour report in Smart Reports – Eque2 – Documents, populated monthly by People &amp; Culture.</li>
                 <li>Revenue list (monthly file) for renewals and maintenance contract values.</li>
                 <li>Invoices in Query log, populated weekly by the AP team.</li>
-              </ul><div class="box-pain"><div class="box-pain-title">Pain points</div><ul><li>Renewals and the extra-works ratio rely on lookups between ERP extracts and SharePoint files (contract value ÷ 12).</li></ul></div></div>
+              </ul><div class="box-pain"><div class="box-pain-title">Pain points</div><ul><li>Renewals and the extra-works ratio rely on lookups between ERP extracts and SharePoint files (contract value ÷ 12).</li><li>Some required reports are created manually and stored in SharePoint.</li></ul></div></div>
             </details>
             <details class="funnel-box owner-box" data-glean-id="finance-owner-actions">
               <summary><span class="box-kind">Owners</span><strong class="box-title">Owner actions</strong><span class="pain-dot" title="Pain points" aria-label="Has pain points"></span><span class="box-toggle" aria-hidden="true">+</span></summary>
@@ -428,7 +443,7 @@
               <summary><span class="box-kind">System</span><strong class="box-title">Exelsys (HR)</strong><span class="pain-dot" title="Pain points" aria-label="Has pain points"></span><span class="box-toggle" aria-hidden="true">+</span></summary>
               <div class="funnel-box-content"><ul>
                 <li>Starters, Leavers and Absence reports exported from the system; the Starters report also feeds probations.</li>
-              </ul><div class="box-pain"><div class="box-pain-title">Pain points</div><ul><li>Exports omit line managers and episode counts; both are added manually each month.</li><li>Absence report takes about two hours to run.</li></ul></div></div>
+              </ul><div class="box-pain"><div class="box-pain-title">Pain points</div><ul><li>Exports omit line managers and episode counts; both are added manually each month.</li><li>Absence report takes about two hours to run and freezes the session if used meanwhile.</li><li>Named absence and Bradford Factor data visible to all CMs, with no role-based access.</li></ul></div></div>
             </details>
             <details class="funnel-box system-box" data-glean-id="hr-system-agency">
               <summary><span class="box-kind">System</span><strong class="box-title">Evision 365 Business Central</strong><span class="pain-dot" title="Pain points" aria-label="Has pain points"></span><span class="box-toggle" aria-hidden="true">+</span></summary>
@@ -539,7 +554,7 @@
                 <dt>Report &amp; extraction</dt><dd>WIP Report · Jet Report</dd>
                 <dt>Manual prep</dt><dd>Paste the WIP data, refresh the pivot by response code, filter to manager and explain aged jobs with costs incurred.</dd>
                 <dt>Prepared by</dt><dd>CM</dd>
-                <dt class="pain-dt">Pain points</dt><dd class="pain-dd"><ul><li>Manual filtering finds ~40–50 negative-margin or over-budget jobs each month; miscoded jobs also surface.</li></ul></dd>
+                <dt class="pain-dt">Pain points</dt><dd class="pain-dd"><ul><li>Manual filtering finds ~40–50 negative-margin or over-budget jobs each month; a similar number of miscoded jobs also surface, with no direct financial impact.</li></ul></dd>
               </dl></div>
             </details>
             <details class="funnel-box tab-box" data-glean-id="tab-f003-1">
@@ -803,7 +818,7 @@
                 <dt>Report &amp; extraction</dt><dd>Absence Report · exported from the system</dd>
                 <dt>Manual prep</dt><dd>Filter to the month’s sickness, add the Bradford Factor manually for those employees and add missing line managers.</dd>
                 <dt>Prepared by</dt><dd>People Team (Polly Carter)</dd>
-                <dt class="pain-dt">Pain points</dt><dd class="pain-dd"><ul><li>Line managers and episode counts missing from the export and added manually each month.</li><li>Bradford Factor calculated by hand; the report takes about two hours to run.</li></ul></dd>
+                <dt class="pain-dt">Pain points</dt><dd class="pain-dd"><ul><li>Line managers and episode counts missing from the export and added manually each month.</li><li>Bradford Factor calculated by hand; the report takes about two hours to run and freezes the session if used meanwhile.</li></ul></dd>
               </dl></div>
             </details>
           </div>
@@ -876,10 +891,10 @@
     <section class="master-wrap" aria-labelledby="master-title" data-glean-id="master-pack">
       <div class="master-card">
         <div class="stage-label">03 / Consolidation · master pack</div>
-        <button type="button" class="pain-badge" data-stage="s03" aria-expanded="false" aria-controls="sp-s03">3 pain points</button>
-        <div class="stage-pain" id="sp-s03" data-glean-id="stage-pain-s03" hidden=""><div class="stage-pain-title">Pain points</div><ul><li><span class="pp-fn">Pack</span><span>About 50 tabs assembled by hand with lookups and manual calculations — circa 2 days each month.</span></li><li><span class="pp-fn">Pack</span><span>Data copy-pasted into the pack; formatting and score flagging done manually.</span></li><li><span class="pp-fn">Pack</span><span>Scoring Matrix is outdated and grades some measures unfairly, as weighting is missing.</span></li></ul></div>
+        <button type="button" class="pain-badge" data-stage="s03" aria-expanded="false" aria-controls="sp-s03">4 pain points</button>
+        <div class="stage-pain" id="sp-s03" data-glean-id="stage-pain-s03" hidden=""><div class="stage-pain-title">Pain points</div><ul><li><span class="pp-fn">Pack</span><span>About 50 tabs assembled by hand with lookups and manual calculations — circa 2 days each month.</span></li><li><span class="pp-fn">Pack</span><span>Data copy-pasted into the pack; formatting and score flagging done manually.</span></li><li><span class="pp-fn">Pack</span><span>Scoring Matrix is outdated and grades some measures unfairly, as weighting is missing.</span></li><li><span class="pp-fn">Pack</span><span>~50 tabs of lookups and active formulas, copied 58 times, will slow down and become unstable as volumes grow.</span></li></ul></div>
         <h2 class="master-title" id="master-title">Monthly pack master</h2>
-        <p class="master-owner">Robynne Evans consolidates the function inputs into a master pack of about 50 tabs — circa 2 days each month.</p>
+        <p class="master-owner">Robynne Evans consolidates the function inputs into one master pack with all company data. The master itself is not reviewed; each CM reviews their own copy.</p>
         <div class="master-rules">
           <span>Data copy-pasted into pack</span>
           <span>Formatting done manually</span>
@@ -891,42 +906,47 @@
 
     <div class="flow-arrow" aria-hidden="true">↓</div>
 
-    <section class="review-gate" data-glean-id="management-validation">
-      <span class="step-label">04 / Management review</span><button type="button" class="pain-badge" data-stage="s04" aria-expanded="false" aria-controls="sp-s04">2 pain points</button>
-      <strong>Review and validate the master pack</strong>
-      <p>Accuracy and consistency check before the master is duplicated to CMs.</p>
-      <div class="gate-grid" data-glean-id="management-validation-detail">
-        <div class="gate-item" data-glean-id="gate-who"><span class="gate-k">Who</span><span>Operational Finance (pack owner) sends the pack back out to managers, who check their data.</span></div>
-        <div class="gate-item" data-glean-id="gate-purpose"><span class="gate-k">Purpose</span><span>Confirm the figures are accurate and consistent before the review meeting.</span></div>
-        <div class="gate-item gate-why" data-glean-id="gate-why"><span class="gate-k">Why it is needed</span><span>Low trust in source data: nothing is quality-checked before extraction, and site-to-manager allocations are often wrong after staff changes.</span></div>
-      </div>
-      <div class="stage-pain" id="sp-s04" data-glean-id="stage-pain-s04" hidden=""><div class="stage-pain-title">Pain points</div><ul><li><span class="pp-fn">Pack</span><span>Check usually happens shortly before the meeting, leaving little time to fix errors.</span></li><li><span class="pp-fn">Data</span><span>Errors corrected in local copies, not in the source system, so they recur the next month.</span></li></ul></div>
-    </section>
 
-    <div class="flow-arrow" aria-hidden="true">↓</div>
 
     <section class="cm-stage" aria-labelledby="cm-heading" data-glean-id="cm-pack-distribution">
       <div class="duplicate-line" data-glean-id="master-duplicate-line">
-        <span class="stage-label">05 / Duplicate master</span>
-        <strong id="cm-heading">58 master file duplicates completed</strong>
-        <span>Each CM receives one copy; all copies follow the same workflow.</span>
+        <span class="stage-label">04 / Duplicate master</span>
+        <strong id="cm-heading">Each CM duplicates the master and renames it</strong>
+        <span>58 copies, one per CM; all copies follow the same workflow.</span>
       </div>
       <div class="branch-lines" aria-hidden="true" data-glean-id="cm-workflow-branches">
         <svg viewBox="0 0 1000 70" preserveAspectRatio="none"><path d="M0 0 H1000 M100 0 V40 M350 0 V40 M650 0 V40 M900 0 V40 M100 40 H900 M500 40 V70"></path></svg>
       </div>
       <div class="cm-steps">
         <article class="step-card" data-glean-id="cm-completes-pack">
-          <span class="step-label">06 / CM completion</span><button type="button" class="pain-badge" data-stage="s06" aria-expanded="false" aria-controls="sp-s06">4 pain points</button>
-          <strong>Each CM completes their copy</strong>
-          <p>Fills the self-populated sections and prepares to explain shortfalls.</p>
-          <div class="stage-pain" id="sp-s06" data-glean-id="stage-pain-s06" hidden=""><div class="stage-pain-title">Pain points</div><ul><li><span class="pp-fn">Pack</span><span>Common data sets must be filtered by each CM and let everyone see others’ performance.</span></li><li><span class="pp-fn">Ops</span><span>Statutory compliance, client meetings and CM/CS meetings are self-populated, so evidence is editable and not system-verified.</span></li><li><span class="pp-fn">HR</span><span>Org chart self-populated; annual leave tracker rarely completed.</span></li><li><span class="pp-fn">Pack</span><span>Mobile portfolios do not fit the single-site view and need bundling.</span></li></ul></div>
+          <span class="step-label">05 / CM completion</span><button type="button" class="pain-badge" data-stage="s06" aria-expanded="false" aria-controls="sp-s06">4 pain points</button>
+          <strong>Each CM filters, completes and checks their own copy</strong>
+          <p>Duplicate and rename the master, filter each tab by CM name or site, check all relevant sites, complete required entries and prepare to explain shortfalls.</p>
+          <div class="cm-actions" data-glean-id="cm-completion-actions">
+            <div><span>Filter &amp; review</span><p><b>OP001 · Elogs (Vantify):</b> log into the relevant client instance, open Reports → Service providers, filter by site, then enter or review reactive, PPM and quote completion in the prepared pack table.</p></div>
+            <div><span>Complete manually</span><p><b>HR01 · Org chart; OP002 · Statutory Compliance; OP003 · Monthly Meetings / Reports; OP004 · CM / CS Meetings.</b> Update the team structure, compliance dates and evidence, client meeting/report evidence, and CM/CS meeting evidence and actions.</p></div>
+            <div><span>Site-by-site check</span><p><b>QHSE001 · Contract compliance inspection schedule:</b> check inspection completion at each site and update the pack table. The tab overview describes this as a manual step but does not name its owner.</p></div>
+          </div>
+          <div class="stage-pain" id="sp-s06" data-glean-id="stage-pain-s06" hidden=""><div class="stage-pain-title">Pain points</div><ul><li><span class="pp-fn">Pack</span><span>The pack is generic rather than tailored to each CM, who must filter and sort to find their own information. Shared data can also expose other CMs’ performance—and potentially sensitive information—to people who do not need access.</span></li><li><span class="pp-fn">Ops</span><span>Statutory compliance, client meetings and CM/CS meetings are self-populated, so evidence is editable and not system-verified.</span></li><li><span class="pp-fn">HR</span><span>Org chart self-populated; annual leave tracker rarely completed.</span></li><li><span class="pp-fn">Pack</span><span>Mobile portfolios do not fit the single-site view and need bundling.</span></li></ul></div>
+        </article>
+        <div class="flow-arrow" aria-hidden="true">↓</div>
+        <article class="step-card" data-glean-id="cm-accuracy-check">
+          <span class="step-label">06 / CM accuracy check</span><button type="button" class="pain-badge" data-stage="s04" aria-expanded="false" aria-controls="sp-s04">2 pain points</button>
+          <strong>Each CM validates their own pack</strong>
+          <p>Each CM reviews their filtered copy for accuracy and consistency before the review meeting.</p>
+          <div class="gate-grid" data-glean-id="management-validation-detail">
+            <div class="gate-item" data-glean-id="gate-who"><span class="gate-k">Who</span><span>Each CM, on their own copy; errors are flagged back to Robynne.</span></div>
+            <div class="gate-item" data-glean-id="gate-purpose"><span class="gate-k">Purpose</span><span>Confirm their figures are accurate and consistent, mainly site and manager allocations, before the review meeting.</span></div>
+            <div class="gate-item gate-why" data-glean-id="gate-why"><span class="gate-k">Why it is needed</span><span>Low trust in source data: nothing is quality-checked before extraction, and site-to-manager allocations are often wrong after staff changes.</span></div>
+          </div>
+          <div class="stage-pain" id="sp-s04" data-glean-id="stage-pain-s04" hidden=""><div class="stage-pain-title">Pain points</div><ul><li><span class="pp-fn">Pack</span><span>Check usually happens shortly before the meeting, leaving little time to fix errors.</span></li><li><span class="pp-fn">Data</span><span>Errors corrected in local copies, not in the source system, so they recur the next month.</span></li></ul></div>
         </article>
         <div class="flow-arrow" aria-hidden="true">↓</div>
         <article class="step-card" data-glean-id="cm-review-meeting">
           <span class="step-label">07 / Management review</span><button type="button" class="pain-badge" data-stage="s08" aria-expanded="false" aria-controls="sp-s08">5 pain points</button>
           <strong>45-minute review session</strong>
           <p>The CM walks through the pack with their BUD, Operational Finance and relevant support functions; measures are scored and actions agreed.</p>
-          <div class="stage-pain" id="sp-s08" data-glean-id="stage-pain-s08" hidden=""><div class="stage-pain-title">Pain points</div><ul><li><span class="pp-fn">Pack</span><span>Limited review time; the most pertinent matters often get too little attention.</span></li><li><span class="pp-fn">Pack</span><span>Reviewers see a lot of data with little prioritisation and few or no KPI trends.</span></li><li><span class="pp-fn">Pack</span><span>1 / 0.5 / 0 scoring is hard to apply strictly; linked measures are read in isolation.</span></li><li><span class="pp-fn">Data</span><span>Reviews pick up base-data errors: training shown outstanding when complete, hazards missing from exports, budgets not set up, costs on the wrong code, ERP contract values not matching cost sheets.</span></li><li><span class="pp-fn">QHSE</span><span>Stale or inaccurate LMS profiles take up review time.</span></li></ul></div>
+          <div class="stage-pain" id="sp-s08" data-glean-id="stage-pain-s08" hidden=""><div class="stage-pain-title">Pain points</div><ul><li><span class="pp-fn">Pack</span><span>The 45-minute review can become a tick-box exercise focused on getting through every tab, leaving too little time for the key concerns.</span></li><li><span class="pp-fn">Pack</span><span>Reviewers see a lot of data with little prioritisation and few or no KPI trends.</span></li><li><span class="pp-fn">Pack</span><span>Unweighted 1 / 0.5 / 0 scoring compares unlike contracts unfairly; linked measures are read in isolation.</span></li><li><span class="pp-fn">Data</span><span>Reviews pick up base-data errors: training shown outstanding when complete, hazards missing from exports, budgets not set up, costs on the wrong code, ERP contract values not matching cost sheets.</span></li><li><span class="pp-fn">QHSE</span><span>Stale or inaccurate LMS profiles take up review time.</span></li></ul></div>
         </article>
         <div class="flow-arrow" aria-hidden="true">↓</div>
         <section class="final-step" data-glean-id="actions-next-month">
@@ -945,14 +965,14 @@
       <div class="section-heading"><span class="stage-label">09 / Executive summary</span><span class="rule"></span></div>
 
       <div class="exec-bottomline" data-glean-id="exec-bottom-line">
-        <p>The monthly pack absorbs an estimated 58–116 contract-manager days a month, yet most review actions fix data errors instead of improving contracts. The Excel model will not survive further growth.</p>
+        <p>Preparing the monthly pack takes an estimated 175–230 contract-manager hours a month, plus about 2 days of central build. Across 58 monthly reviews, around 48 hours are spent in 45-minute meetings that can become a tab-by-tab tick-box exercise, leaving too little time for priority concerns. Senior managers also lack a useful cross-business view of trends and outliers. The current Excel model will not scale with growth.</p>
         <p>Effort, error risk and file load all rise with every new site, contract and CM. Source systems are already slowing extraction.</p>
       </div>
 
       <div class="exec-kpis" data-glean-id="exec-kpis">
-        <div class="exec-kpi" data-glean-id="exec-kpi-prep-effort"><span class="v">58–116</span><span class="l">CM days / month to build packs</span><span class="d">58 CMs × 1–2 days each, plus central build of the master pack.</span></div>
+        <div class="exec-kpi" data-glean-id="exec-kpi-prep-effort"><span class="v">175–230 h</span><span class="l">CM preparation / month</span><span class="d">58 CMs × 3–4 hours each (estimate).</span></div>
         <div class="exec-kpi" data-glean-id="exec-kpi-review-time"><span class="v">~48 h</span><span class="l">Leadership review time / month</span><span class="d">58 separate 45-minute reviews, under 5 minutes per section.</span></div>
-        <div class="exec-kpi" data-glean-id="exec-kpi-anomalies"><span class="v">80–100</span><span class="l">Finance anomalies / month</span><span class="d">40–50 negative-margin or over-budget jobs, plus a similar number of miscoded jobs.</span></div>
+        <div class="exec-kpi" data-glean-id="exec-kpi-anomalies"><span class="v">80–100</span><span class="l">Finance anomalies / month</span><span class="d">40–50 negative-margin or over-budget jobs, plus a similar number of miscoded jobs with no direct financial impact.</span></div>
         <div class="exec-kpi" data-glean-id="exec-kpi-inputs"><span class="v">16–17</span><span class="l">Excel inputs per cycle</span><span class="d">Merged into a ~50-tab master, then copied 58 times.</span></div>
       </div>
 
@@ -963,50 +983,65 @@
           <tr data-glean-id="exec-p1-data-trust">
             <td class="rank">P1</td>
             <td class="issue"><strong>Data cannot be trusted</strong><span class="sev sev-critical">Critical</span></td>
-            <td><ul><li>80–100 finance anomalies a month; no quality check before extraction.</li><li>Most frequent error: wrong site-to-manager assignment, driven by staff turnover.</li><li>Fixes made in local copies, not the source system, so errors recur next month.</li><li>CM-entered fields (compliance, meetings) are unverified and often filled on review day.</li></ul></td>
+            <td><ul><li>Finance manually reviews WIP and finds about 40–50 jobs a month with negative margins or costs above expectations/quotes; a similar number of coding errors are also found, with no direct financial impact.</li><li>E-Vision has no data-quality check before extraction; errors are caught during CM reviews. Site-to-manager changes not corrected in the source system can recur in the next month’s pack.</li></ul></td>
             <td>Most meeting actions are corrections, not commercial decisions. Budgets set up wrongly in the ERP cannot be managed. Scores range from ~100% to ~7% and are not comparable.</td>
           </tr>
           <tr data-glean-id="exec-p2-manual-effort">
             <td class="rank">P2</td>
             <td class="issue"><strong>Manual rebuild every month</strong><span class="sev sev-critical">Critical</span></td>
-            <td><ul><li>58–116 CM days a month on pack population, plus prep time before each review.</li><li>~48 hours of leadership time across 58 reviews.</li><li>Pack rebuilt from scratch; prior actions carried forward by hand.</li><li>Repeat hand calculations: Bradford Factor, length of service, line managers, CCI checks (~2 h).</li></ul></td>
+            <td><ul><li>Populating one full pack takes a CM about 1–2 days; additional preparation takes “a good few hours.”</li><li>The pack is rebuilt from scratch each month, and prior-month actions are brought into the next pack.</li><li>Manual CCI review takes about 2 uninterrupted hours; HR also calculates Bradford Factor and adds length-of-service information by hand.</li></ul></td>
             <td>Senior and CM capacity goes into copy-paste and lookups rather than running contracts. Effort grows in step with every new CM and site. Know-how sits with a few individuals.</td>
           </tr>
           <tr data-glean-id="exec-p3-excel-limit">
             <td class="rank">P3</td>
-            <td class="issue"><strong>Excel is reaching its limits</strong><span class="sev sev-critical">Critical</span></td>
-            <td><ul><li>~50-tab master built on lookups and active formulas, duplicated 58 times.</li><li>Excel memory limits with active formulas cause freezing and crashes.</li><li>Fixed formulas (e.g. OP001) break beyond four sites.</li><li>Master edited by CMs in error and reverted by hand.</li></ul></td>
-            <td>Every new contract adds rows, formulas and file weight. As SMART grows, the workbook becomes slower, then unusable. One crash or broken formula can delay all 58 reviews.</td>
+            <td class="issue"><strong>Excel will not scale with growth</strong><span class="sev sev-high">High</span></td>
+            <td><ul><li>A master pack containing company data is copied for each CM, who filters it to their own sites.</li><li>Some CMs have changed the master pack itself; the pack owner then had to change it back and save it.</li></ul></td>
+            <td>Every new contract adds rows, formulas and file weight. As SMART grows, the workbook will get slower and harder to maintain. One broken formula in the master is copied into all 58 packs.</td>
           </tr>
           <tr data-glean-id="exec-p4-system-performance">
             <td class="rank">P4</td>
             <td class="issue"><strong>Source systems slow down extraction</strong><span class="sev sev-high">High</span></td>
-            <td><ul><li>HR absence report takes ~2 hours to run and freezes the session if it is used in the meantime.</li><li>Multi-table Jet Reports on the ERP can take hours.</li><li>Vantify runs as a separate instance per client; KPIs are often taken from screenshots.</li><li>HR-to-LMS sync lags after role changes.</li></ul></td>
+            <td><ul><li>The HR absence report takes about 2 hours to run; if used before it finishes, it can freeze the session.</li><li>Jet Reports that pull across multiple ERP tables can take hours.</li><li>Vantify reports are exported from multiple instances and consolidated into one location.</li></ul></td>
             <td>Extraction time is already a constraint before any analysis starts. Higher data volumes will lengthen run times and push the pack deadline back further.</td>
           </tr>
           <tr data-glean-id="exec-p5-timing">
             <td class="rank">P5</td>
-            <td class="issue"><strong>Issues surface a month late</strong><span class="sev sev-high">High</span></td>
-            <td><ul><li>Monthly snapshot only; CMs cannot act until the pack is compiled and distributed.</li><li>Debt data goes stale when reviews run 2+ weeks after month-end; CMs swap in newer weekly reports, so packs become inconsistent.</li><li>No trends or cross-tab view (e.g. Bradford Factor not linked to sickness budget).</li></ul></td>
-            <td>Margin leakage, overdue debt and compliance gaps are spotted after the fact. With 45 minutes per review, anomalies and past corrections go unchecked across cycles.</td>
+            <td class="issue"><strong>No timely, cross-business view of performance</strong><span class="sev sev-high">High</span></td>
+            <td><ul><li>CMs cannot see their data or act until the monthly pack is compiled and distributed; the pack has no trend analysis.</li><li>Tabs are reviewed in isolation, for example, a high Bradford Factor is not linked to its impact on the sickness budget.</li><li>When a review is a couple of weeks after month-end, CMs may use a newer weekly debt report, so pack figures can differ.</li></ul></td>
+            <td>Margin leakage, overdue debt and compliance gaps can be spotted late. Without consolidated management views, leaders have limited visibility into emerging performance issues and opportunities.</td>
+          </tr>
+          <tr data-glean-id="exec-p6-review-focus">
+            <td class="rank">P6</td>
+            <td class="issue"><strong>Reviews are a tick-box exercise</strong><span class="sev sev-high">High</span></td>
+            <td><ul><li>There are 58 CM review meetings, each 45 minutes long.</li><li>Reviews proceed through the tabs without prioritising major risks.</li></ul></td>
+            <td>Review time is spent completing the pack rather than discussing priority concerns, decisions and actions; risks and opportunities receive too little attention.</td>
           </tr>
           <tr data-glean-id="exec-p6-control">
-            <td class="rank">P6</td>
+            <td class="rank">P7</td>
             <td class="issue"><strong>Weak control over sensitive data</strong><span class="sev sev-medium">Medium</span></td>
-            <td><ul><li>All pack data sits in Excel with no role-based access.</li><li>Margin and WIP visible to all recipients.</li><li>Statutory compliance self-declared; upload presence does not prove correctness.</li></ul></td>
-            <td>Commercial data can leave with departing staff. Compliance assurance relies on challenge in the meeting rather than system evidence.</td>
+            <td><ul><li>The Excel pack was described as visible to everyone; the WIP report is still distributed broadly, although it should go only to people who need it for their business unit.</li><li>For Vantify uploads, the check confirms only that a file exists; the file could be empty.</li></ul></td>
+            <td>Commercial and personal HR data is exposed beyond those who need it and can leave with departing staff. Compliance assurance relies on challenge in the meeting rather than system evidence.</td>
           </tr>
         </tbody>
       </table>
 
       <h3 class="exec-subhead" data-glean-id="exec-why-title">Why this way of working cannot continue</h3>
       <div class="exec-why" data-glean-id="exec-why">
-        <div class="why-card" data-glean-id="exec-why-cost"><h4>Cost scales with growth</h4><p>Each new CM adds a pack copy, 1–2 days of preparation and a 45-minute review. Each new site adds rows, lookups and checks. There is no economy of scale.</p></div>
-        <div class="why-card" data-glean-id="exec-why-platform"><h4>The platform will break first</h4><p>Excel is already freezing and crashing under active formulas, and source extracts already take hours. More data makes both worse, until the pack cannot be produced on time.</p></div>
-        <div class="why-card" data-glean-id="exec-why-decisions"><h4>Reviews do not drive decisions</h4><p>Meetings are spent validating numbers rather than acting on them. Without trusted data, trends or follow-up tracking, the same issues return every month.</p></div>
-        <div class="why-card" data-glean-id="exec-why-trends"><h4>No view of where the business is heading</h4><p>Each pack is a one-month snapshot looking backwards, with no trend analysis. Actions stay contract by contract, with no company-wide plan to grow profit. Without trends, leadership cannot make informed decisions about the future.</p></div>
+        <div class="why-card" data-glean-id="exec-why-cost"><h4>Cost scales with growth</h4><p>Each new CM adds a pack copy, 3–4 hours of preparation and a 45-minute review. Each new site adds rows, lookups and checks. There is no economy of scale.</p></div>
+        <div class="why-card" data-glean-id="exec-why-platform"><h4>The platform will not keep up</h4><p>Source extracts already take hours, and the HR absence report freezes if used while running. A ~50-tab master of lookups and active formulas, copied 58 times, will slow down and become unstable as volumes grow.</p></div>
+        <div class="why-card" data-glean-id="exec-why-decisions"><h4>Reviews focus on completing the tabs</h4><p>The 45-minute session prioritises getting through each tab, leaving too little time for priority concerns, decisions and actions.</p></div>
+        <div class="why-card" data-glean-id="exec-why-trends"><h4>No cross-business view of performance</h4><p>Each pack is a one-month CM-level snapshot with few trends or linked measures. Senior managers lack a useful business-unit/company-wide view to compare performance, identify outliers and recurring issues, and track initiative progress.</p></div>
       </div>
-      <p class="exec-basis" data-glean-id="exec-basis">Effort figures are estimates based on 58 CMs, 1–2 days of pack population per CM and 45-minute reviews. Anomaly counts are monthly averages.</p>
+      <div class="exec-conclusion" data-glean-id="exec-conclusion">
+        <h3 class="exec-subhead">Conclusion: change the way of working, not just fix the pain points</h3>
+        <p class="exec-conclusion-lead">The goal is not to fix today’s pain points one by one, but to change ways of working and create a new monthly review process.</p>
+        <div class="conc-grid">
+          <div class="conc-item" data-glean-id="exec-conclusion-speed"><span class="conc-n">01</span><h4>Faster, simpler pack preparation</h4><p>Cut manual extraction, copy-paste and rebuilds so the pack is ready sooner, with less effort and fewer errors.</p></div>
+          <div class="conc-item" data-glean-id="exec-conclusion-accountability"><span class="conc-n">02</span><h4>Clear manager accountability</h4><p>Give each manager visibility of their own performance and actions, so ownership is explicit and progress is tracked.</p></div>
+          <div class="conc-item" data-glean-id="exec-conclusion-manage"><span class="conc-n">03</span><h4>Review meetings focus on business decisions</h4><p>Managers trust the data from the outset, so review meetings focus on business decisions and actions—not reporting or data quality.</p></div>
+        </div>
+      </div>
+
     </section>
 
 
@@ -1057,4 +1092,4 @@
     });
   </script>
 
-<footer data-glean-ai-provenance="visible" role="contentinfo">Co-authored with AI from Glean · gen:fe47b996e00e49a5928c81b60fc4861f.24 · 2026-12-01T18:07:36Z</footer></body></html>
+<footer data-glean-ai-provenance="visible" role="contentinfo">Co-authored with AI from Glean · gen:fe47b996e00e49a5928c81b60fc4861f.35 · 2026-12-02T10:38:26Z</footer></body></html>

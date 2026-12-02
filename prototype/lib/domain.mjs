@@ -1,4 +1,5 @@
-import {SITES,SNAPSHOTS,MEASURES,PERIODS,TODAY} from './data.mjs';
+import {SITES,SNAPSHOTS,PRIOR_SNAPSHOTS,HISTORY_PERIODS,MEASURES,PERIODS,TODAY,TRADES} from './data.mjs';
+const ALL_PERIODS=[...HISTORY_PERIODS,...PERIODS],ALL_SNAPSHOTS=[...PRIOR_SNAPSHOTS,...SNAPSHOTS];
 export const money=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:0}).format(n||0);
 export const shortMoney=n=>Math.abs(n)>=1000?'£'+(n/1000).toFixed(1)+'k':money(n);
 export const pct=(n,d)=>d?100*n/d:0;
@@ -10,7 +11,7 @@ export const forecastLabour=r=>actualLabour(r)+r.committed;
 export const gapHours=r=>Math.max(0,r.required-r.available-r.cover);
 export function scopedSites(user,filters={}){return SITES.filter(s=>(user.scope==='all'||s.cm===user.scope)&&(!filters.cm||s.cm===filters.cm)&&(!filters.client||s.client===filters.client)&&(!filters.site||s.id===filters.site)&&(!filters.q||(s.name+' '+s.client+' '+s.contract+' '+s.manager).toLowerCase().includes(filters.q.toLowerCase())));}
 export function rowsFor(sites,period){const ids=new Set(sites.map(s=>s.id));return SNAPSHOTS.filter(r=>ids.has(r.siteId)&&r.period===period);}
-export function aggregate(rows){const budget=sum(rows,'labourBudget'),actual=rows.reduce((s,r)=>s+actualLabour(r),0),forecast=actual+sum(rows,'committed');return {revenue:sum(rows,'revenue'),budget,actual,forecast,variance:forecast-budget,debt:sum(rows,'debt'),older:sum(rows,'older'),wip:sum(rows,'wip'),agency:sum(rows,'agency'),ot:sum(rows,'ot'),ppm:pct(sum(rows,'ppmDone'),sum(rows,'ppmDue')),training:pct(sum(rows,'trainingDone'),sum(rows,'trainingDue')),compliance:pct(sum(rows,'certificates'),sum(rows,'certificatesDue')),gap:rows.reduce((n,r)=>n+gapHours(r),0),required:sum(rows,'required'),available:sum(rows,'available')+sum(rows,'cover')};}
+export function aggregate(rows){const budget=sum(rows,'labourBudget'),actual=rows.reduce((s,r)=>s+actualLabour(r),0),forecast=actual+sum(rows,'committed');return {revenue:sum(rows,'revenue'),budget,actual,forecast,variance:forecast-budget,debt:sum(rows,'debt'),older:sum(rows,'older'),wip:sum(rows,'wip'),agency:sum(rows,'agency'),ot:sum(rows,'ot'),ppm:pct(sum(rows,'ppmDone'),sum(rows,'ppmDue')),training:pct(sum(rows,'trainingDone'),sum(rows,'trainingDue')),compliance:pct(sum(rows,'certificates'),sum(rows,'certificatesDue')),gap:rows.reduce((n,r)=>n+gapHours(r),0),required:sum(rows,'required'),available:sum(rows,'available')+sum(rows,'cover'),...(m=>({gm:m.gm,gmPct:m.gmPct,marginRevenue:m.revenue}))(marginTotals(rows))};}
 export function exceptions(rows){return rows.flatMap(r=>{const s=SITES.find(s=>s.id===r.siteId),out=[];
  const add=(code,title,value,detail,priority=2)=>out.push({id:s.id+'-'+code,siteId:s.id,site:s.name,code,title,value,detail,priority});
  if(r.certificates<r.certificatesDue)add('OP002','Statutory evidence missing',(r.certificatesDue-r.certificates)+' item','Completion is not proof of compliant paperwork.',0);
@@ -56,11 +57,85 @@ export function measure(r,m,actions=[]){const site=SITES.find(s=>s.id===r.siteId
  case 'cover':value=r.cover+' hrs cover';target=(r.leave+r.absence)+' leave / sick hrs';watch=gapHours(r)>0;break;
  case 'quotes':value=money(r.quotes)+' · '+r.quoteCount+' open';target='Review conversion / age';watch=r.quoteCount>5;break;
  case 'ew':value=pct(r.ew,r.revenue).toFixed(1)+'%';target=money(r.ew)+' extra works';break;
+ case 'gm':{const g=margin(r),low=g.types.filter(t=>t.gmPct<t.target*100);value=g.gmPct.toFixed(1)+'%';target=low.length?low.map(t=>t.short).join(', ')+' below target':'All revenue types at target';bad=g.gmPct<GM_TARGET*100;watch=low.length>0;break;}
  }
  return {value,target,status:bad?'Attention':watch?'Review':'On track'};
 }
-export function packRows(sites,period,actions,category='All',code=''){return rowsFor(sites,period).flatMap(r=>MEASURES.filter(m=>(category==='All'||m.category===category)&&(!code||m.code===code)).map(m=>({id:r.siteId+'-'+m.code,siteId:r.siteId,site:SITES.find(s=>s.id===r.siteId).name,manager:SITES.find(s=>s.id===r.siteId).manager,client:SITES.find(s=>s.id===r.siteId).client,...m,...measure(r,m,actions)})));}
+export function packRows(sites,period,actions,category='All',code=''){return rowsFor(sites,period).flatMap(r=>MEASURES.filter(m=>(category==='All'||m.category===category)&&(!code||m.code===code)).map(m=>{const site=SITES.find(s=>s.id===r.siteId),score=scoreMeasure(site,period,m,actions);return {id:r.siteId+'-'+m.code,siteId:r.siteId,site:site.name,manager:site.manager,client:site.client,...m,...measure(r,m,actions),score,scoreLabel:score==null?'Not scored':SCORE_LABELS[score]};}));}
 export function trend(sites,key){return PERIODS.map(period=>({period,value:aggregate(rowsFor(sites,period))[key]}));}
-export function eligibleCover(engineers,sites,targetSite,skill,allocations=[]){const ids=new Set(sites.map(s=>s.id));return engineers.filter(e=>ids.has(e.siteId)&&e.siteId!==targetSite&&e.training&&e.skill===skill&&e.free-allocations.filter(a=>a.engineerId===e.id).reduce((n,a)=>n+a.hours,0)>0).map(e=>({...e,remaining:e.free-allocations.filter(a=>a.engineerId===e.id).reduce((n,a)=>n+a.hours,0)}));}
+export function eligibleCover(engineers,sites,targetSite,skill,allocations=[]){const ids=new Set(sites.map(s=>s.id));return engineers.filter(e=>ids.has(e.siteId)&&e.siteId!==targetSite&&isCompliant(e)&&e.skill===skill&&e.free-allocations.filter(a=>a.engineerId===e.id).reduce((n,a)=>n+a.hours,0)>0).map(e=>({...e,remaining:e.free-allocations.filter(a=>a.engineerId===e.id).reduce((n,a)=>n+a.hours,0)}));}
 export function csv(rows){if(!rows.length)return '';const keys=Object.keys(rows[0]);const safe=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};return [keys.map(safe).join(','),...rows.map(r=>keys.map(k=>safe(r[k])).join(','))].join('\r\n');}
 export function agenda(items){const n=Math.min(items.length,4);const mins=n?Math.floor(35/n):0;return [{title:'Previous actions & carry-forward',minutes:5},...items.slice(0,n).map((e,i)=>({title:e.site+' · '+e.title,minutes:mins+(i===0?35-mins*n:0),exception:e})),...(n?[]:[{title:'Portfolio review — no rule-based exceptions',minutes:35}]),{title:'Confirm decisions, owners & dates',minutes:5}];}
+
+/* ---------- Gross margin by revenue type ----------
+   Maintenance labour is not allocated to sites in Evision today, so maintenance-contract labour is MODELLED
+   from rostered hours x loaded rate. Extra works and reactive labour are job-coded. All figures are synthetic. */
+export const GM_TARGET=.30;
+export const REVENUE_TYPES=[
+ {key:'mc',label:'Maintenance contract',short:'Maintenance',target:.30,allocation:'Modelled from roster'},
+ {key:'ew',label:'Extra works',short:'Extra works',target:.25,allocation:'Job-coded'},
+ {key:'reactive',label:'Reactive (chargeable)',short:'Reactive',target:.35,allocation:'Job-coded'}];
+export function margin(r){const labour=forecastLabour(r);
+ const parts={mc:{revenue:r.revenue,labour:Math.round(labour*.86),subcontract:r.subcontract,materials:r.consumables+r.comprehensive},
+  ew:{revenue:r.ew,labour:Math.round(labour*.09),subcontract:r.ewSubcontract,materials:Math.round(r.ew*.1)},
+  reactive:{revenue:r.reactiveRevenue,labour:Math.round(labour*.05),subcontract:Math.round(r.reactiveRevenue*.12),materials:Math.round(r.reactiveRevenue*.14)}};
+ const types=REVENUE_TYPES.map(t=>{const p=parts[t.key],cost=p.labour+p.subcontract+p.materials,gm=p.revenue-cost;return {...t,...p,cost,gm,gmPct:pct(gm,p.revenue)};});
+ const revenue=sum(types,'revenue'),cost=sum(types,'cost');
+ return {types,revenue,cost,gm:revenue-cost,gmPct:pct(revenue-cost,revenue),labour:sum(types,'labour'),subcontract:sum(types,'subcontract'),materials:sum(types,'materials'),
+  leakage:{agencyPremium:Math.round(r.agency*.35),overtimePremium:Math.round(r.ot/3),miscoded:r.miscoded,negativeJobs:r.negativeJobs}};}
+export function marginTotals(rows){const ms=rows.map(margin);const types=REVENUE_TYPES.map(t=>{const xs=ms.map(m=>m.types.find(x=>x.key===t.key));const o={...t,revenue:sum(xs,'revenue'),labour:sum(xs,'labour'),subcontract:sum(xs,'subcontract'),materials:sum(xs,'materials')};o.cost=o.labour+o.subcontract+o.materials;o.gm=o.revenue-o.cost;o.gmPct=pct(o.gm,o.revenue);return o;});
+ const revenue=sum(types,'revenue'),cost=sum(types,'cost');
+ return {types,revenue,cost,gm:revenue-cost,gmPct:pct(revenue-cost,revenue),labour:sum(types,'labour'),subcontract:sum(types,'subcontract'),materials:sum(types,'materials'),
+  leakage:{agencyPremium:ms.reduce((n,m)=>n+m.leakage.agencyPremium,0),overtimePremium:ms.reduce((n,m)=>n+m.leakage.overtimePremium,0),miscoded:ms.reduce((n,m)=>n+m.leakage.miscoded,0),negativeJobs:ms.reduce((n,m)=>n+m.leakage.negativeJobs,0)}};}
+export function marginBy(sites,period,level='contract'){const key=s=>level==='client'?s.client:level==='division'?s.division:s.name;const groups={};
+ sites.forEach(s=>{(groups[key(s)]??=[]).push(s);});
+ return Object.entries(groups).map(([name,ss])=>{const now=marginTotals(rowsFor(ss,period)),i=PERIODS.indexOf(period),prev=i>0?marginTotals(rowsFor(ss,PERIODS[i-1])):null;
+  return {name,sites:ss,ids:ss.map(s=>s.id),...now,prevPct:prev?prev.gmPct:null};}).sort((a,b)=>a.gmPct-b.gmPct);}
+
+/* ---------- 0-4 trend-aware scoring (replaces legacy 0 / 0.5 / 1) ----------
+   4 Sustained: met this month and the two before.   3 Met: met this month.
+   2 Watch: near threshold, or not met with an in-date action.   1 Not met: no plan.
+   0 Persistent: not met three months running.   Informational measures are not scored. */
+export const SCORE_LABELS=['Persistent','Not met','Watch','Met','Sustained'];
+export const INFO_MEASURES=new Set(['expenses','maintenance','ew']);
+export const DEFAULT_WEIGHTS={QHSE:25,People:20,Operations:25,Finance:20,Review:10};
+export function scoreMeasure(site,period,m,actions=[]){if(INFO_MEASURES.has(m.key))return null;const i=ALL_PERIODS.indexOf(period);if(i<0)return null;
+ const statusAt=p=>{const r=ALL_SNAPSHOTS.find(x=>x.siteId===site.id&&x.period===p);return r?measure(r,m,actions).status:null;};
+ const now=statusAt(period),hist=[ALL_PERIODS[i-1],ALL_PERIODS[i-2]].filter(Boolean).map(statusAt);
+ if(now==='On track')return hist.length===2&&hist.every(x=>x==='On track')?4:3;
+ if(now==='Review')return 2;
+ if(hist.length===2&&hist.every(x=>x==='Attention'))return 0;
+ const plan=actions.some(a=>a.siteId===site.id&&a.code===m.code&&a.period<=period&&a.status!=='Done'&&a.due>=TODAY);
+ return plan?2:1;}
+const avg=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
+export function contractScore(site,period,actions=[],weights=DEFAULT_WEIGHTS){const sections={};
+ MEASURES.forEach(m=>{const s=scoreMeasure(site,period,m,actions);if(s!=null)(sections[m.category]??=[]).push(s);});
+ const bySection=Object.fromEntries(Object.entries(sections).map(([k,v])=>[k,avg(v)]));
+ const keys=Object.keys(bySection).filter(k=>(weights[k]||0)>0),w=keys.reduce((n,k)=>n+weights[k],0);
+ return {overall:w?keys.reduce((n,k)=>n+bySection[k]*weights[k],0)/w:null,sections:bySection};}
+export function portfolioScore(sites,period,actions=[],weights=DEFAULT_WEIGHTS){const xs=sites.map(s=>contractScore(s,period,actions,weights));
+ const sec={};xs.forEach(x=>Object.entries(x.sections).forEach(([k,v])=>(sec[k]??=[]).push(v)));
+ return {overall:avg(xs.map(x=>x.overall).filter(x=>x!=null)),sections:Object.fromEntries(Object.entries(sec).map(([k,v])=>[k,avg(v)]))};}
+export function scoreTrend(sites,actions=[],weights=DEFAULT_WEIGHTS){return PERIODS.map(period=>({period,value:portfolioScore(sites,period,actions,weights).overall??0}));}
+
+/* ---------- Workforce availability and skills ----------
+   Compliantly available = at work and not on leave or sick, mandatory TalentLMS training complete,
+   and every required qualification in date. Free hours are this month's spare capacity. */
+export const qualValid=(p,asOf=TODAY)=>p.quals.every(q=>q.expires>=asOf);
+export const isCompliant=(p,asOf=TODAY)=>p.status==='Available'&&p.training&&qualValid(p,asOf);
+export function readiness(p,asOf=TODAY){const reasons=[];if(p.status!=='Available')reasons.push(p.status);if(!p.training)reasons.push('Training '+p.trainingPct+'%');
+ p.quals.filter(q=>q.expires<asOf).forEach(q=>reasons.push(q.name+' expired'));
+ return {state:reasons.length?(p.status!=='Available'?'Unavailable':'Not compliant'):'Ready',reasons};}
+export const bradford=p=>p.sickOcc*p.sickOcc*p.sickDays;
+export function serviceYears(p,asOf=TODAY){return (new Date(asOf)-new Date(p.start))/(365.25*864e5);}
+export function expiringQuals(people,asOf=TODAY,days=90){const limit=new Date(new Date(asOf).getTime()+days*864e5).toISOString().slice(0,10);
+ return people.flatMap(p=>p.quals.filter(q=>q.expires<=limit).map(q=>({person:p,qual:q.name,expires:q.expires,expired:q.expires<asOf}))).sort((a,b)=>a.expires.localeCompare(b.expires));}
+export function workforceFor(sites,people){const ids=new Set(sites.map(s=>s.id));return people.filter(p=>ids.has(p.siteId));}
+export function availability(people,rows){const contracted=sum(people,'contracted'),atWork=sum(people.filter(p=>p.status==='Available'),'contracted'),
+ compliant=sum(people.filter(p=>isCompliant(p)),'contracted'),spare=sum(people.filter(p=>isCompliant(p)),'free');
+ return {headcount:people.length,contracted,atWork,compliant,spare,required:sum(rows,'required'),notCompliant:atWork-compliant,away:contracted-atWork};}
+export function skillsMatrix(sites,people){return TRADES.map(trade=>({trade,cells:sites.map(s=>{const team=people.filter(p=>p.siteId===s.id&&p.skill===trade),ok=team.filter(p=>isCompliant(p)).length,needed=s.trades.includes(trade);
+ return {siteId:s.id,site:s.name,needed,people:team.length,compliant:ok,state:needed?(ok>=2?'Resilient':ok===1?'Single point':'Gap'):team.length?'Spare':'None'};})}));}
+export const AGENCY_RATE=38;
+export function agencySwap(rows,people){const agencyHours=Math.round(sum(rows,'agency')/AGENCY_RATE),ready=people.filter(p=>isCompliant(p)),spare=sum(ready,'free'),
+ rate=ready.length?sum(ready,'rate')/ready.length:0,hours=Math.min(agencyHours,spare);return {agencyHours,spare,hours,saving:Math.round(hours*(AGENCY_RATE-rate))};}

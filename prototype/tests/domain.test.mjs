@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {PEOPLE,SITES,SNAPSHOTS,PERIODS,MEASURES,INITIAL_ACTIONS,ENGINEERS} from '../lib/data.mjs';
-import {scopedSites,rowsFor,aggregate,forecastLabour,actualLabour,gapHours,packRows,exceptions,agenda,eligibleCover,csv,trend,isOverdue} from '../lib/domain.mjs';
+import {PEOPLE,SITES,SNAPSHOTS,PERIODS,MEASURES,INITIAL_ACTIONS,ENGINEERS,WORKFORCE,ACCESS} from '../lib/data.mjs';
+import {scopedSites,rowsFor,aggregate,forecastLabour,actualLabour,gapHours,packRows,exceptions,agenda,eligibleCover,csv,trend,isOverdue,margin,marginTotals,marginBy,scoreMeasure,contractScore,portfolioScore,DEFAULT_WEIGHTS,isCompliant,readiness,bradford,skillsMatrix,availability,expiringQuals,agencySwap} from '../lib/domain.mjs';
 test('synthetic dataset has unique site/period keys and full monthly coverage',()=>{assert.equal(new Set(SNAPSHOTS.map(r=>r.siteId+r.period)).size,54);assert.equal(SNAPSHOTS.length,SITES.length*PERIODS.length);});
 test('CM scope cannot be widened by another CM filter',()=>{assert.equal(scopedSites(PEOPLE[0]).length,3);assert.equal(scopedSites(PEOPLE[0],{cm:'jamie'}).length,0);assert.ok(scopedSites(PEOPLE[0]).every(s=>s.cm==='alex'));});
 test('director and admin can view all synthetic contracts',()=>{assert.equal(scopedSites(PEOPLE[2]).length,9);assert.equal(scopedSites(PEOPLE[3]).length,9);});
@@ -19,3 +19,21 @@ test('cover candidates require scope, skill, training and spare hours',()=>{cons
 test('overdue status uses fixed demo date and excludes Done',()=>{assert.equal(isOverdue({due:'2026-10-29',status:'Open'}),true);assert.equal(isOverdue({due:'2026-10-30',status:'Open'}),false);assert.equal(isOverdue({due:'2026-10-20',status:'Done'}),false);});
 test('monthly trend follows same scope and ascending periods',()=>{const t=trend(SITES.slice(0,3),'forecast');assert.equal(t.length,6);assert.deepEqual(t.map(x=>x.period),PERIODS);assert.equal(t.at(-1).value,aggregate(rowsFor(SITES.slice(0,3),'2026-10')).forecast);});
 test('CSV quotes fields and neutralises spreadsheet formula injection',()=>{const result=csv([{Action:'=HYPERLINK("bad")',Text:'a,b\nc'}]);assert.ok(result.includes("'=HYPERLINK"));assert.ok(result.includes('"a,b\nc"'));assert.equal(csv([]),'');});
+
+test('gross margin reconciles by revenue type and in total',()=>{for(const r of SNAPSHOTS){const m=margin(r);m.types.forEach(t=>{assert.equal(t.cost,t.labour+t.subcontract+t.materials);assert.equal(t.gm,t.revenue-t.cost);});assert.equal(m.gm,m.types.reduce((n,t)=>n+t.gm,0));}
+ const rows=rowsFor(SITES,'2026-10'),tot=marginTotals(rows);assert.equal(tot.revenue,rows.reduce((n,r)=>n+margin(r).revenue,0));assert.ok(Math.abs(tot.gmPct-100*tot.gm/tot.revenue)<1e-9);});
+test('margin rollups by client and division cover every contract once',()=>{for(const level of ['contract','client','division']){const g=marginBy(SITES,'2026-10',level);assert.equal(g.reduce((n,x)=>n+x.sites.length,0),9);}assert.equal(marginBy(SITES,'2026-10','division').length,3);});
+test('0-4 score rules: sustained, met, watch, not met and persistent',()=>{const m=MEASURES.find(m=>m.key==='certificates');
+ assert.equal(scoreMeasure(SITES[1],'2026-10',m,[]),4);assert.equal(scoreMeasure(SITES[1],'2026-05',m,[]),4);assert.equal(scoreMeasure(SITES[1],'2026-03',m,[]),3);
+ assert.equal(scoreMeasure(SITES[0],'2026-10',m,[]),0);assert.equal(scoreMeasure(SITES[0],'2026-03',m,[]),1);
+ assert.equal(scoreMeasure(SITES[0],'2026-03',m,[{siteId:'S01',code:'OP002',period:'2026-03',status:'Open',due:'2026-12-01'}]),2);
+ assert.equal(scoreMeasure(SITES[0],'2026-10',MEASURES.find(m=>m.key==='expenses'),[]),null);});
+test('contract scores stay within 0-4 and weights change the result',()=>{for(const s of SITES){const c=contractScore(s,'2026-10',INITIAL_ACTIONS);assert.ok(c.overall>=0&&c.overall<=4);}
+ const a=portfolioScore(SITES,'2026-10',INITIAL_ACTIONS).overall,b=portfolioScore(SITES,'2026-10',INITIAL_ACTIONS,{...DEFAULT_WEIGHTS,QHSE:0,People:50}).overall;assert.notEqual(a.toFixed(4),b.toFixed(4));});
+test('compliantly available needs work status, training and in-date qualifications',()=>{const by=id=>WORKFORCE.find(p=>p.id===id);assert.equal(isCompliant(by('ENG-02')),true);assert.equal(isCompliant(by('ENG-04')),false);assert.equal(isCompliant(by('ENG-07')),false);assert.equal(isCompliant(by('ENG-09')),false);
+ assert.ok(readiness(by('ENG-09')).reasons.some(r=>r.includes('expired')));assert.equal(readiness(by('ENG-07')).state,'Unavailable');});
+test('Bradford factor is occurrences squared times days',()=>{assert.equal(bradford({sickOcc:4,sickDays:9}),144);assert.equal(bradford({sickOcc:0,sickDays:0}),0);});
+test('skills matrix flags gaps and single points of failure',()=>{const m=skillsMatrix(SITES,WORKFORCE),cell=(t,s)=>m.find(r=>r.trade===t).cells.find(c=>c.siteId===s);assert.equal(cell('Fire & security','S07').state,'Gap');assert.equal(cell('Electrical','S01').state,'Single point');assert.equal(cell('Fire & security','S01').state,'Gap');});
+test('availability, expiry and agency swap are internally consistent',()=>{const a=availability(WORKFORCE,rowsFor(SITES,'2026-10'));assert.equal(a.contracted,a.atWork+a.away);assert.ok(a.compliant<=a.atWork);
+ const e=expiringQuals(WORKFORCE);assert.ok(e.some(x=>x.expired));assert.ok(e.every((x,i)=>i===0||x.expires>=e[i-1].expires));const s=agencySwap(rowsFor(SITES,'2026-10'),WORKFORCE);assert.ok(s.hours<=s.spare&&s.hours<=s.agencyHours);});
+test('every profile has an access rule; only leadership sees aggregate people data',()=>{for(const p of PEOPLE)assert.ok(ACCESS[p.id]);assert.deepEqual(PEOPLE.filter(p=>ACCESS[p.id].people==='aggregate').map(p=>p.id),['lead']);});

@@ -25,16 +25,20 @@ Alternatively, set Pages to **Deploy from a branch → main → /(root)**. All r
 - **Alex Morgan, CM**: three fictional contracts. Start with the overview, then inspect Willow Tower's labour or statutory evidence exception.
 - **Jamie Ellis, CM**: a different three-contract portfolio.
 - **Sam Reed, BUD**: all nine fictional contracts; filter by manager or client.
-- **Taylor Quinn, Admin**: all contracts plus connection simulations, mapping requests, read-only rules, AI preferences and local activity.
+- **Taylor Quinn, Admin**: all contracts plus connection simulations, mapping requests, rules, central scoring weights, AI preferences and local activity.
+- **Avery Stone, Finance Director**: all nine contracts with gross margin rolled up by contract, client and division. Workforce data is shown as totals only, with no named absence data.
 - Switch profiles using the name at the bottom of the navigation. The Microsoft button is visual only, with no redirects or authentication.
 
 | Area | Working demonstration |
 | --- | --- |
-| Shared CM pack | 32 measure views per contract; QHSE, People, Operations, Finance and prior actions; no cloned packs |
+| Gross margin | Margin by revenue type (maintenance contract, extra works, reactive), a revenue-to-margin waterfall, contract, client and division rollups by profile, and margin leakage. Maintenance labour is modelled from roster hours × loaded rate until Evision allocates labour to sites |
+| Workforce | Compliantly available people (at work, TalentLMS training complete, qualifications in date), skills coverage matrix, named team cards for line managers, expiring qualifications, Bradford Factor with adjustable threshold, agency-to-internal margin lever, cover planning, labour cost against budget |
+| 0–4 scoring | Trend-aware score per measure (4 sustained, 3 met, 2 watch or plan in place, 1 not met, 0 persistent), section and contract scores, centrally held weights with live preview. Replaces the legacy 0 / 0.5 / 1 |
+| Shared CM pack | 33 measure views per contract; QHSE, People, Operations, Finance and prior actions; no cloned packs |
 | Filters & views | Period, manager, client, contract, text search, exception-only mode; pack grouping, sorting, column toggles and personal saved views |
 | Context | Click a measure or exception to inspect values, proposed source, snapshot timestamp, notes and actions |
 | Labour & cover | Budget, salary, agency, overtime, commitments, variance, leave, absence, vacancies, training and skill-matched internal cover scenarios |
-| Trends | Six synthetic monthly snapshots; weighted performance rates; contract comparison; cost, debt, WIP and service trends |
+| Trends | Animated area chart with hover values, a mover (dumbbell) view and a contract × month score heatmap. No trend tables |
 | Notes | Create and edit measure-linked notes or decisions; retain history across review periods; convert a note into an action |
 | Key actions | Owners, due dates, priorities, statuses, carry-forward and completion evidence; CSV export |
 | Review room | Exception-led 45-minute agenda, start/pause/reset clock, linked decisions/actions, local point-in-time snapshots and JSON download |
@@ -53,7 +57,8 @@ Demo clock: **30 October 2026**. Available periods: **May–October 2026**. Brow
 - Cover allocations are monthly what-if scenarios. They reduce the displayed planning gap but do not alter source hours, costs or a roster. Shift conflicts, travel, site approval, qualifications and working-time limits require production validation.
 - Snapshot records are point-in-time copies within this UI, not tamper-proof records. The local activity log is not a secure audit service.
 - “Evidence present” does **not** mean evidence is correct or compliance has been technically verified. No documents are actually uploaded or assessed.
-- Attention thresholds are illustrative and are **not SMART-approved**. The legacy 0 / 0.5 / 1 weighted scoring model has not been presented as a new approved performance score.
+- Attention thresholds, margin targets (30 / 25 / 35%) and default section weights are illustrative and **not SMART-approved**. The 0–4 rules need sign-off.
+- Gross margin figures are synthetic. Maintenance labour is modelled, not actual. The agency saving assumes a £38/hr agency rate.
 - The green/charcoal/white treatment is a **brand-led approximation**, not a certified extraction of SMART's website design tokens. Replace the illustrative wordmark and confirm official assets before external publication. Palette tokens are at the top of `components/design.css`.
 
 ## Next.js + Tailwind source
@@ -92,7 +97,7 @@ scripts/build-flat.cjs          Offline flat-distribution packer
 
 ## Validation included
 
-**57 automated tests passed**: 17 domain/calculation checks, 33 real React server-render combinations and seven headless handler/state integration checks. Checks cover scope isolation, empty views, weighted rates, labour reconciliation, agenda timing, cover eligibility, CSV safety, filters, note-to-action conversion, evidence gating, saved views, snapshots and simulated admin controls.
+**88 automated tests passed**: 26 domain/calculation checks, 51 React server-render combinations and 11 headless handler/state integration checks. Checks cover scope isolation, empty views, weighted rates, labour reconciliation, agenda timing, cover eligibility, CSV safety, filters, note-to-action conversion, evidence gating, saved views, snapshots and simulated admin controls.
 
 The production JavaScript bundle also passed Node syntax checking. **No real-browser visual, accessibility or cross-browser test was available**; the UI-state harness is not Playwright. A manual browser checklist is in `docs/VALIDATION.md`. Next.js/Tailwind build validation is outstanding as described above.
 

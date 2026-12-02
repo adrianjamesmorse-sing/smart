@@ -4,7 +4,8 @@
 
 - Node.js v22.23.5.
 - Bundled React 19.3.0, React DOM 19.3.0 and Scheduler 0.28.0 production CommonJS runtime.
-- `node --test tests/*.test.mjs`: **57 passed, 0 failed**.
+- `node --test tests/*.test.mjs`: **88 passed, 0 failed** (v0.2).
+- v0.2: flat build loaded in headless Chromium at 1440px and 390px (CM and Finance Director profiles). No console errors, no horizontal overflow, no external requests.
 - `node --check assets/platform.js`: production flat bundle parses.
 - Source ESM syntax checked explicitly with `node --input-type=module --check`.
 - No source-module calls to fetch, XHR, WebSocket, vendor endpoints or model APIs.

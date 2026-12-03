@@ -95,6 +95,11 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.5',date:'2026-12-03',title:'Scores explained: "How is this scored?", labelled figures, targets in the CM pack',items:[
+  'My overview: a "How is this scored?" button under the contract score opens a panel that builds the score step by step: KPI trend scores, section averages, section weights, then the average across contract managers in view. It also lists the KPIs losing the most points.',
+  'Every figure now says what it measures: "1 HSE KPI red this review", "% of points", "Trend score 3.4 of 4", "Change vs last review" and clearer column headings in the contract pulse table.',
+  'CM pack: each section % shows the points behind it and the target, e.g. "4 of 5 points · target 5 of 5 (100%, all KPIs green)". The pack sets no section target below 100%, so none is shown.',
+  'CM pack: each KPI shows its green target from the pack under its name. The cumulative line shows points out of 30, and the G/A/R key is explained.']},
  {version:'2.4',date:'2026-12-03',title:'Contract list: full portfolio only',items:[
   'Removed the "Full portfolio" and "Needs attention" view filters above the contract list. The list always shows the full portfolio in your scope.',
   'The count of contract managers in view stays. Red and amber items are still ranked under "Needs your attention" on the overview.']},

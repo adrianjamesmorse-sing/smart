@@ -95,6 +95,10 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.6',date:'2026-12-03',title:'Less text, more data',items:[
+  'Removed text that repeated what is already on screen: section and contract pulse subtitles, the CM pack section subtitles (the cards above show the same figures), the cumulative card caption, the Red, Amber and Done card notes, and the Teams and Renewals subtitles.',
+  'Removed slogans, instructions and build notes: "Know where to focus.", the prototype banner, page subtitles on Key actions, Trends, Finance and People, and the notes in the org chart, assistant and profile menu.',
+  'Kept the warning that finance totals may be understated.']},
  {version:'2.5',date:'2026-12-03',title:'Scores explained: "How is this scored?", labelled figures, targets in the CM pack',items:[
   'My overview: a "How is this scored?" button under the contract score opens a panel that builds the score step by step: KPI trend scores, section averages, section weights, then the average across contract managers in view. It also lists the KPIs losing the most points.',
   'Every figure now says what it measures: "1 HSE KPI red this review", "% of points", "Trend score 3.4 of 4", "Change vs last review" and clearer column headings in the contract pulse table.',

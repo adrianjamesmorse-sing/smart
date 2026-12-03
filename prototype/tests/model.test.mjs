@@ -37,7 +37,7 @@ test('assistant routes questions and respects scope',()=>{
  const bud=M.ask(D,users.bud,'Who needs attention first?');assert.ok(bud.table.rows.every(r=>['Alex Alpha','Bea Bravo'].includes(r[0])));
  assert.match(M.ask(D,{group:'cm',name:'Nobody'},'anything').text,/no contracts in scope/);
  for(const q of M.SUGGESTED){const r=M.ask(D,users.admin,q);assert.ok(r.text&&!r.text.includes('NaN')&&!r.text.includes('undefined'),q);}});
-test('groups and changelog are complete',()=>{assert.ok(GROUPS.length>=8);assert.ok(GROUPS.every(g=>g.id&&g.name&&g.scope));assert.equal(CHANGELOG[0].version,'2.5');assert.ok(CHANGELOG.every(c=>c.date&&c.items.length));});
+test('groups and changelog are complete',()=>{assert.ok(GROUPS.length>=8);assert.ok(GROUPS.every(g=>g.id&&g.name&&g.scope));assert.equal(CHANGELOG[0].version,'2.6');assert.ok(CHANGELOG.every(c=>c.date&&c.items.length));});
 test('vault: round trip, wrong password fails, ciphertext hides content',async()=>{const box=await seal({hello:'Alex Alpha'},'pass-1');assert.ok(!JSON.stringify(box).includes('Alex'));assert.deepEqual(await open(box,'pass-1'),{hello:'Alex Alpha'});await assert.rejects(open(box,'wrong'));});
 
 test('agency workers link to their CM',()=>{assert.deepEqual(M.agencyOf(D,cm('a')).map(x=>x.name),['Gil Agency']);assert.equal(M.agencyOf(D,cm('b')).length,0);});

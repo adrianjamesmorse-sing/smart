@@ -50,7 +50,10 @@ function Signal({label,value,fmt='int',suffix='',prev,deltaFmt,goodUp=true,serie
 const pts=n=>{const r=Math.round(n*2)/2;return Number.isInteger(r)?String(r):r.toFixed(1);};
 const secPts=(v,n)=>v==null?'No score':pts(v*n)+' of '+n+' points · target '+n;
 function TrafficLight({state}){const label={red:'Red',amber:'Amber',green:'Green'}[state];return h('span',{className:'tlight',role:'img','aria-label':label,title:label},['red','amber','green'].map(c=>h('i',{key:c,className:cx(c,c===state&&'on')})));}
-const GAR=({v})=>v==null?h('span',{className:'muted'},'–'):h(Badge,{tone:v>=1?'success':v>=.5?'warning':'danger'},v>=1?'G':v>=.5?'A':'R');
+const garState=v=>v>=1?'green':v>=.5?'amber':'red';
+const GAR=({v})=>v==null?h('span',{className:'muted'},'–'):h(TrafficLight,{state:garState(v)});
+const TL_KEY=[['green','Met the green target','1 point'],['amber','Partly met','0.5 points'],['red','Not met','0 points']];
+function TrafficKey(){return h('span',{className:'tl-key'},TL_KEY.map(([c,l,p])=>h('span',{key:c,className:'tl-key-item'},h(TrafficLight,{state:c}),h('span',null,h('b',null,l),' · '+p))));}
 const pctCell=v=>v==null?h('span',{className:'muted'},'–'):h('span',{className:v<.75?'negative':v>=.85?'positive':''},pct(v));
 
 /* Five example profiles until the real group breakdown is known. Names come from the decrypted data. */
@@ -153,7 +156,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
   return h('div',{className:'page-content'},sectionTitle(cm.name,(cm.contracts||'Contracts not listed')+' · BUD '+cm.bud+" · Op'D "+cm.opd+(lm?' · '+monthLong(lm)+' review':''),h('div',{className:'flex items-center gap-2'},h(Button,{icon:'spark',onClick:()=>askAI('Summarise '+cm.name)},'Summarise'))),
    !lm?h('section',{className:'panel'},h(Empty,{title:'No completed review',text:'This contract manager has no review in the pack up to '+monthLong(M)+'.'})):h(React.Fragment,null,
    h('div',{className:'stats-grid'},SECTIONS.map(s=>h(Stat,{key:s.key,label:s.long.toUpperCase(),value:pct(sectionPct(cm,s.key,lm)),detail:h(React.Fragment,null,secPts(sectionPct(cm,s.key,lm),sectionKpis(s.key).length),h('br'),'Trend score '+(sectionScore4(D,cm,s.key,lm)??0).toFixed(1)+' of 4 · '+scoreLabel(sectionScore4(D,cm,s.key,lm))),tone:sectionPct(cm,s.key,lm)<.75?'adverse':''}))),
-   h('div',{className:'info-block'},h(Icon,{name:'info'}),h('p',null,'Cumulative '+pct(cumPct(cm,lm),1)+' ('+(cumPct(cm,lm)==null?'–':pts(cumPct(cm,lm)*30))+' of 30 points) · contract score '+(overall4(D,cm,lm,weights)??0).toFixed(1)+' of 4 · G = 1 point, A = 0.5, R = 0')),
+   h('div',{className:'info-block'},h(Icon,{name:'info'}),h('p',null,'Cumulative '+pct(cumPct(cm,lm),1)+' ('+(cumPct(cm,lm)==null?'–':pts(cumPct(cm,lm)*30))+' of 30 points) · contract score '+(overall4(D,cm,lm,weights)??0).toFixed(1)+' of 4'),h(TrafficKey)),
    SECTIONS.map(s=>h('section',{className:'panel',key:s.key},sectionTitle(s.long),
     table(['KPI and green target',...hist.map(monthLabel),'Trend score (0–4)',''],sectionKpis(s.key).map(k=>{const v=cm.kpi?.[lm]?.[k.code],a={id:cm.id+':'+k.code,cmId:cm.id,cm:cm.name,code:k.code,kpi:k,month:lm,value:v,score:kpiScore4(D,cm,k.code,lm),run:redRun(D,cm,k.code,lm)};
      return h('tr',{key:k.code},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>setWhy(a)},k.code+' · '+k.title),h('small',null,'Target: '+k.g),k.flag&&h('small',null,k.flag)),...hist.map(m=>h('td',{key:m},h(GAR,{v:cm.kpi?.[m]?.[k.code]}))),h('td',null,h(ScorePips,{score:a.score})),h('td',null,v!=null&&v<1?whyBtn(a):h(Button,{kind:'ghost compact','aria-label':'Rule for '+k.code,onClick:()=>setWhy(a)},'Rule')));})))),
@@ -284,7 +287,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
    h('div',{className:'drawer-top'},h('span',{className:'eyebrow'},(e?'AI INSIGHT / ':'')+k.code+' / '+(SECTIONS.find(s=>s.key===k.section)?.long||'').toUpperCase()),h(Button,{kind:'ghost',icon:'close','aria-label':'Close detail',onClick:()=>setWhy(null)})),
    h('h2',null,k.title),h('p',{className:'muted'},why.cm+' · '+monthLong(why.month)),
    h('div',{className:'drawer-value'},h('strong',null,v==null?'Not scored':v>=1?'Green':v>=.5?'Amber':'Red'),h(ScorePips,{score:why.score})),
-   h('div',{className:'source-box'},h('b',null,'THE RULE, FROM THE PACK'),h('p',null,'Green (1): '+k.g),k.a&&h('p',null,'Amber (0.5): '+k.a),h('p',null,'Red (0): '+k.r),h('small',null,'Source: '+k.source+' · '+k.tab+' tab · owner '+(k.owner||'–'))),
+   h('div',{className:'source-box'},h('b',null,'THE RULE, FROM THE PACK'),h('p',{className:'tl-rule'},h(TrafficLight,{state:'green'}),h('span',null,'Met (1 point): '+k.g)),k.a&&h('p',{className:'tl-rule'},h(TrafficLight,{state:'amber'}),h('span',null,'Partly met (0.5): '+k.a)),h('p',{className:'tl-rule'},h(TrafficLight,{state:'red'}),h('span',null,'Not met (0): '+k.r)),h('small',null,'Source: '+k.source+' · '+k.tab+' tab · owner '+(k.owner||'–'))),
    e&&h(React.Fragment,null,h('div',{className:'section-head'},h('h3',null,'Why this is an action')),h('ul',{className:'why-facts'},e.facts.map((f,i)=>h('li',{key:i},f))),h('div',{className:'info-block'},h(Icon,{name:'spark'}),h('p',null,h('b',null,'What gets it back to green. '),e.next))),
    ev?.summary&&!e&&h('p',{className:'caption'},ev.summary),
    ev?.rows?.length?h(React.Fragment,null,h('div',{className:'section-head'},h('h3',null,'Evidence from the pack')),table(ev.cols,ev.rows.map((r,i)=>h('tr',{key:i},r.map((c,j)=>h('td',{key:j},c)))))):null,
@@ -1036,6 +1039,10 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.10',date:'2026-12-03',title:'Traffic lights replace G / A / R letters',items:[
+  'CM pack: each month in the KPI grid shows a traffic light instead of the letters G, A and R.',
+  'A key above the grid explains the colours: green = met the green target (1 point), amber = partly met (0.5), red = not met (0).',
+  'The Rule and Why? panels show the same lights next to each rule, and the history line uses colour names. The Finance and People tables use the lights too, so the style is the same everywhere.']},
  {version:'2.9',date:'2026-12-03',title:'Traffic lights in Key actions',items:[
   'The Key actions table shows the same traffic light as "Needs your attention" instead of the words Red and Amber.']},
  {version:'2.8',date:'2026-12-03',title:'Traffic lights in "Needs your attention"',items:[
@@ -1231,7 +1238,7 @@ function explain(D,act){
  const facts=[];
  facts.push(`${monthLong(m)} review scored ${k.code} ${act.value>=.5?'amber (0.5)':'red (0)'}: ${act.value>=.5?(k.a||'working towards'):k.r}.`);
  if(act.run>=2)facts.push(`Red for ${act.run} reviews running${act.run>=3?', so it is now Persistent (0 on the 0–4 scale)':''}.`);
- const greens=hist.filter(h=>h.v>=1).length;facts.push(`History: ${hist.map(h=>monthLabel(h.m)+' '+(h.v==null?'–':gar(h.v))).join(', ')} (${greens} of ${hist.length} green).`);
+ const greens=hist.filter(h=>h.v>=1).length;facts.push(`History: ${hist.map(h=>monthLabel(h.m)+' '+(h.v==null?'–':{G:'green',A:'amber',R:'red'}[gar(h.v)])).join(', ')} (${greens} of ${hist.length} green).`);
  if(peer!=null)facts.push(`${pct(peer)} of reviewed CMs were green on ${k.code} this month${peer>=.7?', so this is specific to this contract rather than a business-wide issue':peer<.4?', so this looks like a business-wide issue worth fixing centrally':''}.`);
  facts.push(`It costs ${pct(lost,1)} on the ${sec.label} section score and ${pct((1-act.value)/30,1)} on the cumulative score.`);
  const ev=evidence(D,cm,k.code);if(ev&&ev.summary)facts.push(ev.summary);

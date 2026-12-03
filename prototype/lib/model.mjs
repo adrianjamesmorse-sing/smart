@@ -119,7 +119,7 @@ export function explain(D,act){
  const facts=[];
  facts.push(`${monthLong(m)} review scored ${k.code} ${act.value>=.5?'amber (0.5)':'red (0)'}: ${act.value>=.5?(k.a||'working towards'):k.r}.`);
  if(act.run>=2)facts.push(`Red for ${act.run} reviews running${act.run>=3?', so it is now Persistent (0 on the 0–4 scale)':''}.`);
- const greens=hist.filter(h=>h.v>=1).length;facts.push(`History: ${hist.map(h=>monthLabel(h.m)+' '+(h.v==null?'–':gar(h.v))).join(', ')} (${greens} of ${hist.length} green).`);
+ const greens=hist.filter(h=>h.v>=1).length;facts.push(`History: ${hist.map(h=>monthLabel(h.m)+' '+(h.v==null?'–':{G:'green',A:'amber',R:'red'}[gar(h.v)])).join(', ')} (${greens} of ${hist.length} green).`);
  if(peer!=null)facts.push(`${pct(peer)} of reviewed CMs were green on ${k.code} this month${peer>=.7?', so this is specific to this contract rather than a business-wide issue':peer<.4?', so this looks like a business-wide issue worth fixing centrally':''}.`);
  facts.push(`It costs ${pct(lost,1)} on the ${sec.label} section score and ${pct((1-act.value)/30,1)} on the cumulative score.`);
  const ev=evidence(D,cm,k.code);if(ev&&ev.summary)facts.push(ev.summary);

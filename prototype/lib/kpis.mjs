@@ -95,6 +95,10 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.10',date:'2026-12-03',title:'Traffic lights replace G / A / R letters',items:[
+  'CM pack: each month in the KPI grid shows a traffic light instead of the letters G, A and R.',
+  'A key above the grid explains the colours: green = met the green target (1 point), amber = partly met (0.5), red = not met (0).',
+  'The Rule and Why? panels show the same lights next to each rule, and the history line uses colour names. The Finance and People tables use the lights too, so the style is the same everywhere.']},
  {version:'2.9',date:'2026-12-03',title:'Traffic lights in Key actions',items:[
   'The Key actions table shows the same traffic light as "Needs your attention" instead of the words Red and Amber.']},
  {version:'2.8',date:'2026-12-03',title:'Traffic lights in "Needs your attention"',items:[

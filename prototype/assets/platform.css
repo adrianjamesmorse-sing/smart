@@ -331,3 +331,4 @@ button.org-card:hover{border-color:#c9d3ad;background:#fafbf7}.org-card.top{back
 
 /* v2.8 traffic light */
 .tlight{display:inline-flex;gap:4px;align-items:center;padding:4px 6px;border-radius:999px;background:#f1f2ec;flex-shrink:0}.tlight i{width:10px;height:10px;border-radius:50%;background:#dcdfd5}.tlight i.red.on{background:#c0503d;box-shadow:0 0 0 3px rgba(192,80,61,.18)}.tlight i.amber.on{background:#dfa526;box-shadow:0 0 0 3px rgba(223,165,38,.2)}.tlight i.green.on{background:#8fb339;box-shadow:0 0 0 3px rgba(143,179,57,.22)}.exception-row.all-green{cursor:default}
+.info-block{flex-wrap:wrap}.tl-key{display:flex;flex-wrap:wrap;gap:8px 20px;width:100%;margin-top:8px;padding-left:34px;font-size:11px;color:#5d6656}.tl-key-item{display:inline-flex;align-items:center;gap:8px}.tl-key-item b{font-weight:600;color:#3f4a37}.tl-rule{display:flex;align-items:flex-start;gap:10px}.tl-rule .tlight{margin-top:1px}

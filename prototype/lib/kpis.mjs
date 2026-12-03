@@ -95,6 +95,8 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.15',date:'2026-12-03',title:'Larger text',items:[
+  'Body text, tables, captions, labels and buttons are 1–2 px larger on every page (e.g. table text 11 → 13 px, column headings 9 → 11 px). Headings and headline figures are unchanged.']},
  {version:'2.14',date:'2026-12-03',title:'Colour key: "Met"',items:[
   'The colour key reads "Met · 1 point" instead of "Met the green target", matching "Partly met" and "Not met".']},
  {version:'2.13',date:'2026-12-03',title:'Plans on actions, cost of each warning, clearer Why? header',items:[

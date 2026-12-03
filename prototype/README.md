@@ -10,8 +10,9 @@ Open `index.html` in a modern browser, or serve the folder:
 python3 -m http.server 3000
 ```
 
-1. **Unlock** with the password from the Singulier team. This decrypts the pack data in your browser.
-2. **Sign in as** a person: pick a profile group (Board, Op'D, BUD, AGM, AD, CM, Finance, QHSE, People, Admin), then a name. With SSO this step is automatic.
+Choose one of five example profiles (contract manager, business unit director, operations director, central team or administrator), enter the password from the Singulier team and select **Continue with Microsoft**. The password decrypts the pack data in your browser. The example people are picked from the pack data; switch profile from the menu at the bottom left. With SSO, the profile comes from Entra groups.
+
+The design is the v0.3 design (login, layout and stylesheet). v2 adds only a small block of styles for the org chart and assistant thread.
 
 ## What is in v2
 

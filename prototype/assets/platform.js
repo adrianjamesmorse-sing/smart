@@ -2,214 +2,246 @@
 (function(){'use strict';const modules={0:function(module,exports,__require){
 const React = __require(1); const {useState,useEffect,useRef}=React;
 const {KPIS,SECTIONS,GROUPS,CHANGELOG,SCORE_LABELS}=__require(2);
-const {sum,avg,pct,money,shortMoney,monthLabel,monthLong,niceDate,norm,initials,DEFAULT_WEIGHTS,KPI_BY_CODE,sectionKpis,monthsOf,latest,prevMonth,cmById,reviewed,reviewedMonths,gar,kpiScore4,sectionScore4,overall4,scoreLabel,scoreTone,pctTone,sectionPct,cumPct,lastReviewed,scopeCms,tree,teamOf,portfolio,rollup,series,peerRate,redRun,kpiHistory,projection,derivedActions,explain,evidence,movers,ask,SUGGESTED}=__require(3);
+const {sum,avg,pct,money,shortMoney,monthLabel,monthLong,niceDate,norm,initials,DEFAULT_WEIGHTS,sectionKpis,monthsOf,latest,prevMonth,cmById,reviewed,reviewedMonths,kpiScore4,sectionScore4,overall4,scoreLabel,sectionPct,cumPct,lastReviewed,scopeCms,tree,teamOf,portfolio,rollup,series,redRun,derivedActions,explain,evidence,movers,ask,SUGGESTED}=__require(3);
 const {open}=__require(4);
 const h=React.createElement;
 const cx=(...s)=>s.filter(Boolean).join(' ');
-const P={home:'M3 11l9-8 9 8 M5 10v10h14V10',review:'M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5',trend:'M3 3v18h18 M6 16l5-6 4 3 6-8',org:'M10 3h4v4h-4z M3 17h4v4H3z M10 17h4v4h-4z M17 17h4v4h-4z M12 7v5 M5 17v-3h14v3 M12 12v5',people:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M17 4a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-3.87',coin:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5 M12 6v2 M12 16v2',action:'M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 13l2 2 5-5',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',spark:'M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z',close:'m6 6 12 12 M18 6 6 18',chevron:'m9 5 7 7-7 7',down:'m6 9 6 6 6-6',lock:'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4',send:'M22 2 11 13 M22 2l-7 20-4-9-9-4z',logout:'M9 21H5V3h4 M16 17l5-5-5-5 M21 12H9',search:'M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 11v5 M12 8h.01',menu:'M3 6h18 M3 12h18 M3 18h18'};
-const Icon=({n,s=16})=>h('svg',{width:s,height:s,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:P[n]||P.info}));
-const Btn=({kind,icon,children,...p})=>h('button',{type:'button',className:cx('btn',kind),...p},icon&&h(Icon,{n:icon,s:15}),children);
-const Pill=({v})=>h('span',{className:cx('gar',v==null?'na':gar(v)),title:v==null?'Not scored':v>=1?'Green (1)':v>=.5?'Amber (0.5)':'Red (0)'},v==null?'–':gar(v));
-const Tone=({t,children})=>h('span',{className:cx('tag',t)},children);
-const S4=({v})=>h('span',{className:cx('s4',scoreTone(v)),title:scoreLabel(v)},v==null?'–':v.toFixed(1));
-function Ring({v,label,sub,size=132,tone}){const r=size/2-9,c=2*Math.PI*r,f=v==null?0:Math.max(0,Math.min(1,v));
- return h('div',{className:'ring',style:{width:size,height:size}},h('svg',{viewBox:`0 0 ${size} ${size}`,width:size,height:size},h('circle',{cx:size/2,cy:size/2,r,className:'ring-bg'}),h('circle',{cx:size/2,cy:size/2,r,className:cx('ring-fg',tone||pctTone(v)),style:{strokeDasharray:c,strokeDashoffset:c*(1-f),'--c':c},transform:`rotate(-90 ${size/2} ${size/2})`})),h('div',{className:'ring-label'},h('strong',null,label),sub&&h('small',null,sub)));}
-function Spark({vals,w=120,hgt=32}){const v=vals.map(x=>x==null?null:x),pts=v.map((x,i)=>x==null?null:[i/(Math.max(1,v.length-1))*w,hgt-3-x*(hgt-6)]).filter(Boolean);if(pts.length<2)return h('svg',{width:w,height:hgt});
- return h('svg',{width:w,height:hgt,viewBox:`0 0 ${w} ${hgt}`,className:'spark'},h('path',{d:'M'+pts.map(p=>p.join(',')).join(' L'),pathLength:1,className:'draw'}),h('circle',{cx:pts[pts.length-1][0],cy:pts[pts.length-1][1],r:3}));}
-function Area({pts,height=180,fmt=pct}){const W=900,H=height,pad=28,vals=pts.map(p=>p.v).filter(x=>x!=null);if(vals.length<2)return h('p',{className:'muted'},'Not enough reviews to draw a trend.');
- const lo=Math.max(0,Math.min(...vals)-.08),hi=Math.min(1,Math.max(...vals)+.04),X=i=>pad+i*(W-2*pad)/(pts.length-1),Y=v=>H-pad-(v-lo)/(hi-lo||1)*(H-2*pad);
- const line=pts.map((p,i)=>p.v==null?null:[X(i),Y(p.v)]).filter(Boolean);
- return h('svg',{viewBox:`0 0 ${W} ${H}`,className:'area',preserveAspectRatio:'none'},h('defs',null,h('linearGradient',{id:'ag',x1:0,x2:0,y1:0,y2:1},h('stop',{offset:'0',stopColor:'var(--green)',stopOpacity:.35}),h('stop',{offset:'1',stopColor:'var(--green)',stopOpacity:0}))),
-  h('path',{d:'M'+line.map(p=>p.join(',')).join(' L')+` L${line[line.length-1][0]},${H-pad} L${line[0][0]},${H-pad} Z`,fill:'url(#ag)'}),h('path',{d:'M'+line.map(p=>p.join(',')).join(' L'),className:'draw area-line',pathLength:1}),
-  pts.map((p,i)=>h('g',{key:i,className:'hover-col'},h('rect',{x:X(i)-20,y:0,width:40,height:H,fill:'transparent'}),p.v!=null&&h('circle',{cx:X(i),cy:Y(p.v),r:4}),h('text',{x:X(i),y:H-8,textAnchor:'middle',className:'axis'},p.label),p.v!=null&&h('text',{x:X(i),y:Y(p.v)-10,textAnchor:'middle',className:'tip'},fmt(p.v)))));}
-function Bar({v,tone}){return h('span',{className:'bar'},h('span',{className:cx('bar-fill',tone||pctTone(v)),style:{width:Math.round((v||0)*100)+'%'}}));}
-function Table({cols,rows,onRow,empty='Nothing to show.'}){if(!rows.length)return h('p',{className:'muted empty'},empty);return h('div',{className:'table-wrap'},h('table',null,h('thead',null,h('tr',null,cols.map((c,i)=>h('th',{key:i},c)))),h('tbody',null,rows.map((r,i)=>h('tr',{key:i,onClick:onRow?()=>onRow(i):undefined,className:onRow?'clickable':undefined},r.map((c,j)=>h('td',{key:j},c)))))));}
-const Card=({title,sub,right,children,className})=>h('section',{className:cx('card',className)},(title||right)&&h('header',{className:'card-head'},h('div',null,title&&h('h3',null,title),sub&&h('p',{className:'caption'},sub)),right),children);
+/* ---------- v0.3 building blocks (design unchanged) ---------- */
+const paths={grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',pack:'M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5',people:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M17 4a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-3.87',trend:'M3 3v18h18 M6 16l5-6 4 3 6-8',check:'M4 12l5 5L20 6',action:'M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 13l2 2 5-5',org:'M10 3h4v4h-4z M3 17h4v4H3z M10 17h4v4h-4z M17 17h4v4h-4z M12 7v5 M5 17v-3h14v3 M12 12v5',plug:'M8 3v5 M16 3v5 M5 8h14v3a7 7 0 0 1-14 0z M12 18v4',chevron:'m9 5 7 7-7 7',arrow:'M4 12h16 M14 6l6 6-6 6',down:'m6 9 6 6 6-6',search:'M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',close:'m6 6 12 12 M6 18 18 6',clock:'M12 7v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',shield:'m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6z M8 12l3 3 5-6',logout:'M9 3H3v18h6 M10 12h11 M17 8l4 4-4 4',filter:'M3 5h18l-7 8v6l-4 2v-8z',info:'M12 11v6 M12 7h.01 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',spark:'m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',coin:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M15 9h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9 M12 7v2 M12 17v-2'};
+function Icon({name,size=18}){return h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.6,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:paths[name]||paths.grid}));}
+function Button({children,icon,kind='secondary',className='',...props}){return h('button',{type:'button',...props,className:cx('btn',kind,className)},icon&&h(Icon,{name:icon,size:16}),children);}
+function Badge({children,tone=''}){return h('span',{className:cx('badge',tone||({'Red':'danger','Amber':'warning','Green':'success','Done':'success','Open':'neutral','In progress':'info'}[children]))},children);}
+function Select({label,value,onChange,options,disabled=false}){return h('label',{className:'select-field'},label&&h('span',null,label),h('select',{'aria-label':label||'Select option',value,disabled,onChange:e=>onChange(e.target.value)},options.map(o=>h('option',{key:typeof o==='string'?o:o.value,value:typeof o==='string'?o:o.value},typeof o==='string'?o:o.label))));}
+function Field({label,children,hint}){return h('label',{className:'field'},h('span',null,label),children,hint&&h('small',null,hint));}
+function Empty({title='Nothing in this view',text='Change the filters to see more of your portfolio.'}){return h('div',{className:'empty'},h(Icon,{name:'filter',size:28}),h('h3',null,title),h('p',null,text));}
+function Stat({label,value,detail,tone='',onClick}){return h(onClick?'button':'div',{className:cx('stat',tone),onClick},h('span',{className:'eyebrow'},label),h('strong',null,value),h('span',{className:'stat-detail'},detail));}
+function Modal({title,onClose,children}){return h('div',{className:'overlay',onMouseDown:e=>{if(e.target===e.currentTarget)onClose();}},h('section',{className:'modal',role:'dialog','aria-modal':true,'aria-label':title,tabIndex:-1},h('div',{className:'modal-head'},h('h2',null,title),h(Button,{icon:'close',kind:'ghost','aria-label':'Close dialog',onClick:onClose})),children));}
+const FMT={money:shortMoney,pct:n=>(Number(n)||0).toFixed(1)+'%',int:n=>String(Math.round(Number(n)||0)),score:n=>(Number(n)||0).toFixed(1)};
+function Count({value,fmt='int'}){const v=Number.isFinite(value)?value:0;return h('span',{className:'count','data-count':String(Math.round(v*100)/100),'data-fmt':fmt},FMT[fmt](v));}
+function Delta({now,prev,fmt='pct',goodUp=true}){if(prev==null||now==null||!Number.isFinite(prev))return h('span',{className:'delta flat'},'No prior review');const d=now-prev,flat=Math.abs(d)<.005,up=d>0,good=up===goodUp;
+ const a=Math.abs(d),txt=fmt==='money'?shortMoney(a):fmt==='pp'?a.toFixed(1)+' pp':fmt==='score'?a.toFixed(1):fmt==='int'?String(Math.round(a)):a.toFixed(1);
+ return h('span',{className:cx('delta',flat?'flat':good?'good':'bad')},h('span',{'aria-hidden':true},flat?'→':up?'▲':'▼'),' '+txt+(flat?'':' vs last review'));}
+function AreaChart({series,format=FMT.pct,target,title='Trend',height=190,compact=false,color='#7f9b2e'}){if(series.length<2)return null;
+ const W=compact?600:1000,H=height,pl=compact?4:52,pr=compact?4:16,pt=compact?8:16,pb=compact?6:30,vals=series.map(s=>Number(s.value)||0),all=[...vals,...(target!=null?[target]:[])];
+ let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*.3||Math.abs(hi)*.1||1;lo-=pad;hi+=pad*.5;
+ const x=i=>pl+i*((W-pl-pr)/Math.max(1,vals.length-1)),y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb),step=(W-pl-pr)/Math.max(1,vals.length-1);
+ const line=vals.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' '),area=line+' L'+x(vals.length-1).toFixed(1)+' '+(H-pb)+' L'+x(0).toFixed(1)+' '+(H-pb)+' Z',gid='g'+String(title).replace(/[^a-z0-9]/gi,'')+(compact?'c':'');
+ return h('svg',{key:vals.map(v=>v.toFixed(2)).join('|'),className:cx('area-chart',compact&&'compact'),viewBox:'0 0 '+W+' '+H,role:'img','aria-label':title+': '+series.map(s=>monthLabel(s.period)+' '+format(s.value)).join('; ')},
+  h('defs',null,h('linearGradient',{id:gid,x1:0,y1:0,x2:0,y2:1},h('stop',{offset:'0%',stopColor:color,stopOpacity:.32}),h('stop',{offset:'100%',stopColor:color,stopOpacity:0}))),
+  !compact&&[0,.5,1].map(n=>{const v=hi-(hi-lo)*n,yy=pt+n*(H-pt-pb);return h('g',{key:n},h('line',{x1:pl,x2:W-pr,y1:yy,y2:yy,className:'grid-line'}),h('text',{x:pl-8,y:yy+4,textAnchor:'end',className:'axis-text'},format(v)));}),
+  target!=null&&h('g',{className:'target-line'},h('line',{x1:pl,x2:W-pr,y1:y(target),y2:y(target)}),!compact&&h('text',{x:W-pr,y:y(target)-6,textAnchor:'end'},'Target '+format(target))),
+  h('path',{d:area,fill:'url(#'+gid+')',className:'chart-area'}),
+  h('path',{d:line,fill:'none',stroke:color,strokeWidth:compact?2.5:3,strokeLinejoin:'round',strokeLinecap:'round',pathLength:1,className:'chart-line'}),
+  h('circle',{cx:x(vals.length-1),cy:y(vals.at(-1)),r:compact?3.5:5,fill:color,className:'chart-dot'}),
+  !compact&&series.map((s,i)=>h('text',{key:'m'+i,x:x(i),y:H-8,textAnchor:'middle',className:'axis-text'},monthLabel(s.period).split(' ')[0])),
+  series.map((s,i)=>{const tx=Math.min(W-pr-62,Math.max(pl+62,x(i))),ty=Math.max(34,y(s.value)-12);return h('g',{key:'h'+i,className:'hover-col'},h('rect',{x:x(i)-step/2,y:0,width:step||W,height:H,fill:'transparent'}),h('line',{x1:x(i),x2:x(i),y1:pt,y2:H-pb,className:'hover-line'}),h('circle',{cx:x(i),cy:y(s.value),r:compact?4:6,className:'hover-dot',stroke:color}),
+   !compact&&h('g',{className:'tip'},h('rect',{x:tx-60,y:ty-26,width:120,height:24,rx:6}),h('text',{x:tx,y:ty-10,textAnchor:'middle'},monthLabel(s.period).split(' ')[0]+' · '+format(s.value))));}));}
+function Ring({value,max=100,size=104,stroke=9,children,tone=''}){const r=(size-stroke)/2,c=2*Math.PI*r,f=Math.max(0,Math.min(1,(Number(value)||0)/max)),off=c*(1-f),mid=size/2;
+ return h('div',{className:cx('ring',tone),style:{width:size,height:size}},h('svg',{key:String(Math.round(f*1000)),viewBox:'0 0 '+size+' '+size,width:size,height:size,'aria-hidden':true},
+  h('circle',{cx:mid,cy:mid,r,className:'ring-track',strokeWidth:stroke,fill:'none'}),
+  h('circle',{cx:mid,cy:mid,r,className:'ring-value',strokeWidth:stroke,fill:'none',strokeDasharray:c.toFixed(2),strokeDashoffset:off.toFixed(2),strokeLinecap:'round',transform:'rotate(-90 '+mid+' '+mid+')',style:{'--c':c.toFixed(2)}})),
+  h('div',{className:'ring-centre'},children));}
+function ScorePips({score,label=true}){if(score==null)return h('span',{className:'pips none'},'Not scored');const s=Math.max(0,Math.min(4,Math.round(score)));
+ return h('span',{className:cx('pips','s'+s),title:(Number.isInteger(score)?score:score.toFixed(1))+' / 4 · '+SCORE_LABELS[s]},h('span',{className:'pip-row','aria-hidden':true},[0,1,2,3].map(i=>h('i',{key:i,className:i<s?'on':''}))),label&&h('b',null,Number.isInteger(score)?score+' · '+SCORE_LABELS[s]:score.toFixed(1)));}
+function Meter({segments}){const total=segments.reduce((n,s)=>n+s[0],0)||1;return h('div',{className:'meter'},segments.map(([v,cls],i)=>v>0&&h('span',{key:i,className:cls,style:{width:(v/total*100)+'%',animationDelay:i*90+'ms'}})));}
+function Signal({label,value,fmt='int',suffix='',prev,deltaFmt,goodUp=true,series,target,caption,tone='',segments,onClick}){
+ return h('button',{type:'button',className:cx('signal',tone),onClick},h('span',{className:'eyebrow'},label),h('div',{className:'signal-main'},h('strong',null,h(Count,{value,fmt}),suffix&&h('small',null,suffix)),prev!==undefined&&h(Delta,{now:value,prev,fmt:deltaFmt||fmt,goodUp})),
+  series?h(AreaChart,{series,compact:true,height:62,target,title:label,format:FMT[fmt]}):segments?h(Meter,{segments}):null,h('span',{className:'stat-detail'},caption));}
+const GAR=({v})=>v==null?h('span',{className:'muted'},'–'):h(Badge,{tone:v>=1?'success':v>=.5?'warning':'danger'},v>=1?'G':v>=.5?'A':'R');
+const pctCell=v=>v==null?h('span',{className:'muted'},'–'):h('span',{className:v<.75?'negative':v>=.85?'positive':''},pct(v));
 
-function SmartPlatform({initialData=null,initialUser=null,initialPage='home'}){
+/* Five example profiles until the real group breakdown is known. Names come from the decrypted data. */
+const ROLES=[['cm','Contract manager'],['bud','Business unit director'],['opd','Operations director'],['central','Central team (Finance, QHSE, People)'],['admin','Administrator']];
+function examples(D){
+ const t=tree(D),M=latest(D),rev=c=>reviewed(c,M)?1:0;
+ const opd=t.slice().sort((a,b)=>b.buds.reduce((n,x)=>n+x.cms.length,0)-a.buds.reduce((n,x)=>n+x.cms.length,0))[0];
+ const bud=opd?.buds.slice().sort((a,b)=>sum(b.cms.map(rev))-sum(a.cms.map(rev))||b.cms.length-a.cms.length)[0];
+ const cm=bud?.cms.filter(c=>rev(c)&&!/account/i.test(c.title||'')).sort((a,b)=>teamOf(D,b).length-teamOf(D,a).length)[0]||bud?.cms[0];
+ return {cm:cm&&{key:'cm',group:'cm',name:cm.name,role:cm.title||'Contract Manager'},bud:bud&&{key:'bud',group:'bud',name:bud.name,role:'Business Unit Director'},opd:opd&&{key:'opd',group:'opd',name:opd.name,role:'Operations Director'},
+  central:{key:'central',group:'finance',name:'Central team',role:'Finance, QHSE and People'},admin:{key:'admin',group:'admin',name:'Platform admin',role:'Administrator'}};
+}
+
+function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'}){
  const [D,setD]=useState(initialData);
  const [user,setUser]=useState(initialUser);
+ const [persona,setPersona]=useState('cm');
  const [pass,setPass]=useState('');
- const [err,setErr]=useState('');
+ const [passError,setPassError]=useState('');
  const [busy,setBusy]=useState(false);
  const [page,setPage]=useState(initialPage);
  const [month,setMonth]=useState(null);
- const [focusCm,setFocusCm]=useState(null);
+ const [cmF,setCmF]=useState('');
+ const [attention,setAttention]=useState(false);
  const [aiOpen,setAiOpen]=useState(false);
  const [thread,setThread]=useState([]);
  const [q,setQ]=useState('');
  const [why,setWhy]=useState(null);
  const [weights,setWeights]=useState(DEFAULT_WEIGHTS);
  const [assign,setAssign]=useState({});
- const [adminTab,setAdminTab]=useState('groups');
- const [open_,setOpen_]=useState({});
+ const [adminTab,setAdminTab]=useState('Profile groups');
  const [statuses,setStatuses]=useState({});
- const [pick,setPick]=useState({group:'cm',name:''});
  const [orgQ,setOrgQ]=useState('');
- const [navOpen,setNavOpen]=useState(false);
- const [trendSec,setTrendSec]=useState('cum');
- const [actFilter,setActFilter]=useState('all');
+ const [openOrg,setOpenOrg]=useState({});
+ const [menu,setMenu]=useState(false);
+ const [trendKey,setTrendKey]=useState('cum');
+ const [actionState,setActionState]=useState('All');
+ const [actionQuery,setActionQuery]=useState('');
+ const [modal,setModal]=useState(null);
  const threadRef=useRef(null);
  useEffect(()=>{if(threadRef.current)threadRef.current.scrollTop=threadRef.current.scrollHeight;},[thread,aiOpen]);
+ useEffect(()=>{if(typeof window==='undefined'||!document.querySelectorAll)return;const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('[data-count]').forEach(el=>{const key=el.dataset.count,target=Number(key),fmt=FMT[el.dataset.fmt]||FMT.int;if(el.dataset.shown===key)return;const from=Number(el.dataset.shown)||0;el.dataset.shown=key;const node=el.firstChild;if(reduce||!node||node.nodeType!==3||!Number.isFinite(target))return;const final=node.nodeValue,t0=performance.now(),dur=800;const tick=t=>{if(el.dataset.count!==key)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);node.nodeValue=k<1?fmt(from+(target-from)*e):final;if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);});});
 
- async function unlock(){setErr('');setBusy(true);try{const box=typeof window!=='undefined'?window.__SMART_VAULT__:null;if(!box)throw new Error('missing');const data=await open(box,pass.trim());setD(data);}catch(e){setErr(e.message==='missing'?'The data file did not load. Refresh the page.':'That password is not right. Ask the Singulier team for access.');}setBusy(false);}
+ const enter=(data,key)=>{const ex=examples(data)[key];if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setAttention(false);setWhy(null);setThread([]);setMonth(null);};
+ async function signIn(){setPassError('');if(D){enter(D,persona);setPass('');return;}setBusy(true);
+  try{const box=typeof window!=='undefined'?window.__SMART_VAULT__:null;if(!box)throw new Error('missing');const data=await open(box,pass.trim());setD(data);setPass('');enter(data,persona);}
+  catch(e){setPassError(e.message==='missing'?'The data file did not load. Refresh the page.':'That password is not right. Ask the Singulier team for access.');}setBusy(false);}
 
- // ---------- sign-in ----------
- if(!D)return h('main',{className:'login'},h('div',{className:'login-card'},h('div',{className:'brand'},h('span',{className:'logo'},'S'),h('div',null,h('strong',null,'SMART'),h('small',null,'Contract Review'))),
-  h('h1',null,'Contract review, live.'),h('p',{className:'muted'},'Built from the October 2026 contract review pack. The data is encrypted; your password unlocks it in this browser only.'),
-  h('label',{className:'field'},h('span',null,'Password'),h('input',{type:'password',value:pass,autoFocus:true,onChange:e=>setPass(e.target.value),onKeyDown:e=>{if(e.key==='Enter')unlock();},'aria-label':'Password'})),
-  err&&h('p',{className:'error',role:'alert'},err),
-  h(Btn,{kind:'primary wide',icon:'lock',onClick:unlock,disabled:busy||!pass},busy?'Unlocking…':'Unlock'),
-  h('p',{className:'caption'},'Prototype. In the build, sign-in is Microsoft single sign-on and your profile group comes from Entra.')));
+ if(!user||!D)return h('main',{className:'login'},h('section',{className:'login-brand'},h('div',{className:'wordmark'},'smart',h('i',null,'/')),h('span',{className:'login-kicker'},'CONTRACT WORKSPACE'),h('h1',null,'Less checking.',h('br'),'More managing.'),h('p',null,'Your contracts. Your people. The things that need your attention.'),h('div',{className:'login-lines'},h('span',null,'01 / SEE THE EXCEPTIONS'),h('span',null,'02 / MAKE THE DECISION'),h('span',null,'03 / FOLLOW IT THROUGH')),h('div',{className:'login-foot'},'PASSION. INTEGRITY. EMPOWERMENT.')),
+  h('section',{className:'login-panel'},h('div',{className:'login-form'},h(Badge,{tone:'demo'},'ART OF THE POSSIBLE'),h('h2',null,'A clearer view of',h('br'),'every contract.'),h('p',{className:'muted'},'Explore the workspace as a contract manager, business unit director, operations director, central team or administrator.'),
+   h(Select,{label:'Demo profile',value:persona,onChange:setPersona,options:ROLES.map(([value,label])=>({value,label}))}),
+   h(Field,{label:'Password'},h('input',{type:'password',autoComplete:'current-password',value:pass,'aria-invalid':!!passError,'aria-label':'Password',onChange:e=>{setPass(e.target.value);setPassError('');},onKeyDown:e=>{if(e.key==='Enter')signIn();}})),
+   passError&&h('p',{className:'form-error',role:'alert'},passError),
+   h(Button,{kind:'primary login-button',disabled:busy,onClick:signIn},h('span',{className:'microsoft-mark'},h('i'),h('i'),h('i'),h('i')),busy?'Unlocking…':'Continue with Microsoft',h(Icon,{name:'arrow'})),
+   h('p',{className:'login-notice'},h(Icon,{name:'shield',size:16}),'Visual SSO only. The password decrypts the October 2026 contract review pack in this browser. Nothing is sent anywhere.'),
+   h('div',{className:'login-preview'},h('div',null,h('b',null,'01'),h('span',null,'One shared view')),h('div',null,h('b',null,'02'),h('span',null,'No cloned packs')),h('div',null,h('b',null,'03'),h('span',null,'Actions that stay visible'))))));
 
- const months=monthsOf(D),M=month||latest(D);
- const people=directory(D,assign);
- if(!user){const opts=people.filter(p=>p.group===pick.group);
-  return h('main',{className:'login'},h('div',{className:'login-card'},h('div',{className:'brand'},h('span',{className:'logo'},'S'),h('div',null,h('strong',null,'SMART'),h('small',null,'Contract Review'))),
-   h('h2',null,'Sign in as'),h('p',{className:'muted'},'Pick a profile group and a person. With SSO this happens automatically.'),
-   h('div',{className:'group-pick'},GROUPS.map(g=>h('button',{key:g.id,type:'button',className:cx('chip',pick.group===g.id&&'on'),'aria-pressed':pick.group===g.id,onClick:()=>setPick({group:g.id,name:''})},g.name,h('small',null,people.filter(p=>p.group===g.id).length)))),
-   h('label',{className:'field'},h('span',null,'Person'),h('select',{value:pick.name,onChange:e=>setPick({...pick,name:e.target.value}),'aria-label':'Person'},h('option',{value:''},opts.length?'Choose…':'No one assigned yet'),opts.map(p=>h('option',{key:p.name,value:p.name},p.name+(p.title?' · '+p.title:''))))),
-   h(Btn,{kind:'primary wide',disabled:!pick.name,onClick:()=>{setUser({name:pick.name,group:pick.group});setPage('home');}},'Continue')));}
-
- const G=GROUPS.find(g=>g.id===user.group)||GROUPS[0];
- const cms=scopeCms(D,user),rows=portfolio(D,cms,M,weights),ru=rollup(rows);
+ const months=monthsOf(D),M=month||latest(D),prev=prevMonth(D,M);
+ const isAdmin=user.group==='admin';
+ const allScope=scopeCms(D,user);
+ const redNow=c=>{const lm=lastReviewed(D,c,M);return !!lm&&KPIS.some(k=>(c.kpi?.[lm]?.[k.code]??1)<.5);};
+ const cms=allScope.filter(c=>(!cmF||c.id===cmF)&&(!attention||redNow(c)));
  const single=cms.length===1;
+ const rows=portfolio(D,cms,M,weights),ru=rollup(rows),ruPrev=prev?rollup(portfolio(D,cms,prev,weights)):null;
  const acts=derivedActions(D,cms,M).map(a=>({...a,status:statuses[a.id]||a.status}));
  const fin=finTotals(D,cms),wf=wfTotals(D,cms);
- const isCentral=['finance','qhse','people','admin','board'].includes(user.group);
- const nav=[['home','Overview','home'],['review','Contract review','review'],['actions','Actions','action'],['trends','Trends','trend'],['finance','Finance','coin'],['people','People','people'],['org','Org chart','org'],...(user.group==='admin'||user.group==='board'?[['admin','Admin','gear']]:[])];
- const go=(p,cm)=>{setPage(p);if(cm)setFocusCm(cm);setNavOpen(false);setWhy(null);};
- const askAI=text=>{const t=(text||q).trim();if(!t)return;const a=ask(D,user,t,weights);setThread(th=>[...th,{q:t,a}]);setQ('');setAiOpen(true);};
+ const nav=[['overview','grid','My overview'],['review','pack','CM pack'],['actions','action','Key actions'],['trends','trend','Trends'],['finance','coin','Finance'],['people','people','People'],['org','org','Org chart']];
+ const go=p=>{setPage(p);setMenu(false);setWhy(null);};
+ const openCm=id=>{setCmF(id);go('review');};
+ const askAI=text=>{const t=(text||q).trim();if(!t)return;const a=ask(D,user,t,weights);setThread(th=>[...th,{q:t,a}]);setQ('');setAiOpen(true);setWhy(null);};
+ const ex=examples(D);
+ function table(headers,body){return h('div',{className:'table-wrap'},h('table',null,h('thead',null,h('tr',null,headers.map((x,i)=>h('th',{key:i},x)))),h('tbody',null,body)));}
+ function sectionTitle(title,subtitle,right){return h('div',{className:'section-head'},h('div',null,h('h2',null,title),subtitle&&h('p',{className:'muted'},subtitle)),right);}
+ const whyBtn=(a,label='Why?')=>h(Button,{kind:'ghost compact',icon:'spark','aria-label':'Why '+a.cm+' '+a.code,onClick:e=>{e.stopPropagation?.();setWhy(a);}},label);
 
- function scopeHead(title,sub){return h('div',{className:'page-head'},h('div',null,h('p',{className:'eyebrow'},G.view.toUpperCase()+' · '+monthLong(M).toUpperCase()),h('h1',null,title),sub&&h('p',{className:'muted'},sub)),
-  h('label',{className:'month'},h('span',{className:'caption'},'Review month'),h('select',{value:M,onChange:e=>setMonth(e.target.value),'aria-label':'Review month'},months.slice().reverse().map(m=>h('option',{key:m,value:m},monthLong(m))))));}
+ function overview(){const ser=series(D,cms,months).filter(s=>s.m<=M&&s.cum!=null).map(s=>({period:s.m,value:s.cum*100}));
+  const red=acts.filter(a=>a.value<.5),open_=acts.filter(a=>a.status!=='Done'),persistent=acts.filter(a=>a.run>=3),hseRed=red.filter(a=>a.kpi.section==='HSE');
+  return h('div',{className:'page-content'},
+  h('section',{className:'overview-hero'},h('div',null,h('span',{className:'eyebrow'},(single?cms[0].name:'YOUR PORTFOLIO').toUpperCase()+' / '+monthLong(M).toUpperCase()),h('h1',null,'Know where to focus.'),h('p',null,ru.reviewed+' of '+ru.n+' contract managers reviewed. '+acts.length+' red or amber KPIs. One shared view.'),h(Button,{kind:'dark',icon:'pack',onClick:()=>go('review')},'Open the CM pack',h(Icon,{name:'arrow',size:16}))),
+   h('div',{className:'hero-score'},h(Ring,{value:ru.score||0,max:4,size:128,stroke:11,tone:'on-dark'},h('strong',null,h(Count,{value:ru.score||0,fmt:'score'})),h('small',null,'of 4')),h('div',{className:'hero-score-text'},h('b',null,'Contract score'),h('p',null,ru.score==null?'No completed reviews in view.':scoreLabel(ru.score)+' on average across '+ru.reviewed+' reviewed contract managers.'),h(Delta,{now:ru.score,prev:ruPrev?.score,fmt:'score'}),h('span',{className:'hero-flags'},h('b',null,String(hseRed.length).padStart(2,'0')),' health & safety reds')))),
+  h('div',{className:'signal-grid'},
+   h(Signal,{label:'Cumulative score',value:ru.cum==null?0:ru.cum*100,fmt:'pct',prev:ruPrev?.cum==null?undefined:ruPrev.cum*100,deltaFmt:'pp',series:ser.length>1?ser:null,caption:'Points ÷ 30 KPIs, as on the pack Summary tab',onClick:()=>go('trends')}),
+   h(Signal,{label:'Debt over 60 days',value:(fin.debtOver60Share||0)*100,fmt:'pct',segments:fin.debtTotal?[[fin.debtTotal-(fin.debtOver60||0),'ok'],[fin.debtOver60||0,'bad']]:[],caption:fin.debtTotal?'of '+shortMoney(fin.debtTotal)+' debt (F001)':'No debt rows for this scope',tone:fin.debtOver60Share>.2?'adverse':'',onClick:()=>go('finance')}),
+   h(Signal,{label:'Open actions',value:open_.length,segments:[[open_.length-red.filter(a=>a.status!=='Done').length,'warn'],[red.filter(a=>a.status!=='Done').length,'bad']],caption:persistent.length+' persistent · '+hseRed.length+' HSE red',tone:persistent.length?'adverse':'',onClick:()=>go('actions')}),
+   h(Signal,{label:'E-learning outstanding',value:wf.elearn||0,segments:[[wf.headcount||0,'ok'],[wf.vacancies||0,'warn']],caption:(wf.elearnPeople||0)+' people (QHSE003) · '+(wf.vacancies||0)+' vacancies in HR01',onClick:()=>go('people')})),
+  h('div',{className:'overview-columns'},h('section',{className:'panel'},sectionTitle('Needs your attention','Red and amber KPIs, ranked by severity, repeat failures and H&S weight.',h(Badge,{tone:'neutral'},acts.length+' actions')),
+    acts.length?h('div',{className:'exceptions'},acts.slice(0,6).map((a,i)=>h('button',{key:a.id,type:'button',className:'exception-row',style:{animationDelay:i*60+'ms'},onClick:()=>setWhy(a),'aria-label':'Why '+a.cm+' '+a.code},h('span',{className:cx('exception-index',(a.run>=3||a.kpi.section==='HSE')&&'critical')},String(i+1).padStart(2,'0')),h('div',{className:'exception-main'},h('b',null,a.code+' '+a.kpi.title+(a.run>=3?' · persistent':a.run===2?' · red twice':'')),h('span',null,a.cm+' · '+monthLabel(a.month))),h('strong',null,a.value<.5?'Red':'Amber'),h(Icon,{name:'chevron',size:16})))):h(Empty,{title:'Everything green',text:'No red or amber KPIs in this view.'}),
+    h(Button,{kind:'text',icon:'action',onClick:()=>go('actions')},'All key actions')),
+   h('section',{className:'panel'},sectionTitle('Section scores','Share of points scored in each section of the pack · '+monthLong(M)),h('div',{className:'type-bars'},SECTIONS.map((s,i)=>{const v=ru.sections[s.key];return h('div',{className:'type-bar',key:s.key},h('div',{className:'split'},h('b',null,s.long),h('span',{className:v!=null&&v<.75?'negative':'positive'},pct(v))),h('div',{className:'tbar'},h('span',{className:v!=null&&v<.75?'below':'',style:{width:Math.round((v||0)*100)+'%',animationDelay:i*120+'ms'}})),h('small',{className:'muted'},sectionKpis(s.key).length+' KPIs · 0–4 average '+(avg(rows.filter(r=>r.reviewed).map(r=>sectionScore4(D,r.cm,s.key,M)))??0).toFixed(1)));})),h(Button,{kind:'text',icon:'pack',onClick:()=>go('review')},'Open the CM pack'))),
+  h('section',{className:'panel'},sectionTitle('Contract pulse','One line per contract manager. Select a name to open their pack.',h(Button,{kind:'text',onClick:()=>go('trends')},'Trends',h(Icon,{name:'arrow',size:14}))),
+   table(['Contract manager','HSE','HR','Ops','Finance','Cumulative','Score','Change'],rows.slice().sort((a,b)=>(a.score??9)-(b.score??9)).map(r=>h('tr',{key:r.cm.id},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>openCm(r.cm.id)},r.cm.name),h('small',null,(r.cm.contracts||'Contracts not listed')+' · '+r.cm.bud)),...SECTIONS.map(s=>h('td',{key:s.key},pctCell(r.sections[s.key]))),h('td',null,r.reviewed?pct(r.cum,1):h(Badge,{tone:'neutral'},'Not reviewed')),h('td',null,h(ScorePips,{score:r.score})),h('td',{className:r.delta==null?'':r.delta>=0?'positive':'negative'},r.delta==null?'–':(r.delta>=0?'+':'')+(r.delta*100).toFixed(1)+' pp'))))),
+  !cms.length&&h(Empty));}
 
- function actionRow(a,compact){return h('div',{key:a.id,className:cx('act',a.value<.5?'red':'amber')},
-  h('div',{className:'act-main'},h('div',{className:'act-top'},h(Pill,{v:a.value}),h('strong',null,a.code),h('span',null,a.kpi.title),a.run>=3&&h(Tone,{t:'bad'},'Persistent'),a.run===2&&h(Tone,{t:'watch'},'Red twice')),
-   h('p',{className:'caption'},single?a.kpi.tab:a.cm+' · '+a.kpi.tab+' · '+monthLabel(a.month))),
-  h('div',{className:'act-side'},!compact&&h('select',{value:a.status,'aria-label':'Status for '+a.cm+' '+a.code,onChange:e=>setStatuses({...statuses,[a.id]:e.target.value})},['Open','In progress','Done'].map(s=>h('option',{key:s},s))),
-   h(Btn,{kind:'ai compact',icon:'spark',onClick:()=>setWhy(a),'aria-label':'Why '+a.cm+' '+a.code},'Why?')));}
+ function review(){const cm=cms.find(c=>c.id===cmF)||cms[0];if(!cm)return h('div',{className:'page-content'},h(Empty));
+  const lm=reviewed(cm,M)?M:lastReviewed(D,cm,M),hist=reviewedMonths(D,cm,M).slice(-6),logged=(D.loggedActions||[]).filter(a=>a.cmId===cm.id);
+  return h('div',{className:'page-content'},sectionTitle(cm.name,(cm.contracts||'Contracts not listed')+' · BUD '+cm.bud+" · Op'D "+cm.opd+(lm?' · '+monthLong(lm)+' review':''),h('div',{className:'flex items-center gap-2'},h(Button,{icon:'spark',onClick:()=>askAI('Summarise '+cm.name)},'Summarise'))),
+   !lm?h('section',{className:'panel'},h(Empty,{title:'No completed review',text:'This contract manager has no review in the pack up to '+monthLong(M)+'.'})):h(React.Fragment,null,
+   h('div',{className:'stats-grid'},SECTIONS.map(s=>h(Stat,{key:s.key,label:s.long.toUpperCase(),value:pct(sectionPct(cm,s.key,lm)),detail:'0–4 '+(sectionScore4(D,cm,s.key,lm)??0).toFixed(1)+' · '+scoreLabel(sectionScore4(D,cm,s.key,lm)),tone:sectionPct(cm,s.key,lm)<.75?'adverse':''}))),
+   h('div',{className:'info-block'},h(Icon,{name:'info'}),h('p',null,'Cumulative '+pct(cumPct(cm,lm),1)+' · contract score '+(overall4(D,cm,lm,weights)??0).toFixed(1)+' of 4 ('+scoreLabel(overall4(D,cm,lm,weights))+'). G/A/R is the pack\'s own scoring; the 0–4 score adds the trend over the last three reviews. Select a KPI for its rule and evidence.')),
+   SECTIONS.map(s=>h('section',{className:'panel',key:s.key},sectionTitle(s.long,sectionKpis(s.key).length+' KPIs · '+pct(sectionPct(cm,s.key,lm))+' this review'),
+    table(['KPI',...hist.map(monthLabel),'Score',''],sectionKpis(s.key).map(k=>{const v=cm.kpi?.[lm]?.[k.code],a={id:cm.id+':'+k.code,cmId:cm.id,cm:cm.name,code:k.code,kpi:k,month:lm,value:v,score:kpiScore4(D,cm,k.code,lm),run:redRun(D,cm,k.code,lm)};
+     return h('tr',{key:k.code},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>setWhy(a)},k.code+' · '+k.title),h('small',null,k.tab+' tab'+(k.flag?' · '+k.flag:''))),...hist.map(m=>h('td',{key:m},h(GAR,{v:cm.kpi?.[m]?.[k.code]}))),h('td',null,h(ScorePips,{score:a.score,label:false})),h('td',null,v!=null&&v<1?whyBtn(a):h(Button,{kind:'ghost compact','aria-label':'Rule for '+k.code,onClick:()=>setWhy(a)},'Rule')));})))),
+   h('section',{className:'panel'},sectionTitle('Actions logged in the pack','From the Notes and Actions workbook.'),logged.length?table(['KPI','Action','Owner','Due','Status'],logged.map((a,i)=>h('tr',{key:i},h('td',null,a.kpi||'–'),h('td',null,a.text),h('td',null,a.owner||'–'),h('td',null,a.due?niceDate(a.due):'–'),h('td',null,a.status?h(Badge,null,a.status):'–')))):h(Empty,{title:'No logged actions',text:'Nothing logged for this contract manager in the October workbook.'}))));}
 
- // ---------- pages ----------
- function home(){
-  const ser=series(D,cms,months).map(s=>({label:monthLabel(s.m),v:s.cum}));
-  const p=single?projection(D,cms[0],M):null;
-  const prev=prevMonth(D,M),ruPrev=prev?rollup(portfolio(D,cms,prev,weights)):null;
-  const delta=ru.cum!=null&&ruPrev?.cum!=null?ru.cum-ruPrev.cum:null;
-  return h('div',{className:'page'},scopeHead(single?cms[0].name:G.view,single?`${cms[0].contracts||''} · BUD ${cms[0].bud} · Op'D ${cms[0].opd}`:`${ru.reviewed} of ${ru.n} contract managers reviewed`),
-   h('div',{className:'hero'},
-    h(Card,{className:'hero-score'},h('div',{className:'hero-inner'},h(Ring,{v:ru.cum,label:pct(ru.cum,1),sub:'Cumulative',size:150}),
-     h('div',null,h('p',{className:'eyebrow'},'0–4 SCORE'),h('div',{className:'big'},h(S4,{v:ru.score}),h('span',null,scoreLabel(ru.score))),
-      delta!=null&&h('p',{className:cx('delta',delta>=0?'up':'down')},(delta>=0?'▲ ':'▼ ')+Math.abs(delta*100).toFixed(1)+' pts vs '+monthLabel(prev)),
-      p&&h('p',{className:'caption'},`On current trend: about ${pct(p.proj)} in 3 months.`),
-      h(Btn,{kind:'ai compact',icon:'spark',onClick:()=>askAI(single?`How is ${cms[0].name} doing?`:'Who needs attention first this month?')},'Ask about this')))),
-    h('div',{className:'sections'},SECTIONS.map(s=>{const v=ru.sections[s.key];const sp=series(D,cms,months).map(x=>x.sections[s.key]);return h('button',{key:s.key,type:'button',className:cx('sec-tile',pctTone(v)),onClick:()=>go('review')},h('span',{className:'eyebrow'},s.label.toUpperCase()),h('strong',null,pct(v)),h(Spark,{vals:sp}),h('small',null,s.long));}))),
-   h('div',{className:'grid-2'},
-    h(Card,{title:'Look at first',sub:'Red and amber KPIs ranked by severity, repeat failures and H&S weight.',right:h(Btn,{kind:'text',onClick:()=>go('actions')},'All '+acts.length)},
-     acts.length?h('div',{className:'acts'},acts.slice(0,6).map(a=>actionRow(a,true))):h('p',{className:'muted'},'Everything green. Nothing to chase.')),
-    h(Card,{title:'Middle-layer KPIs',sub:'The weekly measures the Ops Director tracks, rolled up for this scope.'},
-     h('div',{className:'kpi-strip'},
-      kpiTile('Debt over 60 days',pct(fin.debtOver60Share),'of total debt '+shortMoney(fin.debtTotal),'F001',fin.debtOver60Share==null?'none':fin.debtOver60Share>.2?'bad':'good'),
-      kpiTile('WIP over 60 days',pct(fin.wipOver60Share),'of WIP '+shortMoney(fin.wipTotal),'F003',fin.wipOver60Share==null?'none':fin.wipOver60Share>.2?'bad':'good'),
-      kpiTile('Open H&S actions',wf.openHs??'–',(wf.openHsOverdue??0)+' past due','QHSE002',wf.openHsOverdue?'bad':'good'),
-      kpiTile('E-learning outstanding',wf.elearn??'–','modules across '+(wf.elearnPeople??0)+' people','QHSE003',wf.elearn?'watch':'good'),
-      kpiTile('Vacancies',wf.vacancies??'–','in HR01 team lists','HR01',wf.vacancies?'watch':'good'),
-      kpiTile('Renewals due',fin.renewalsSoon??'–','next 6 months','F007',fin.renewalsSoon?'watch':'good')))),
-   !single&&h(Card,{title:'Portfolio',sub:'Click a contract manager to open their review.',right:h(Area,{pts:ser,height:90})},
-    h(Table,{cols:['Contract manager','Contracts','BUD','HSE','HR','Ops','Finance','Cumulative','0–4','Change'],rows:rows.slice().sort((a,b)=>(a.score??9)-(b.score??9)).map(r=>[h('strong',null,r.cm.name),h('span',{className:'clip'},r.cm.contracts||'–'),r.cm.bud,...SECTIONS.map(s=>cell(r.sections[s.key])),r.reviewed?h('span',{className:'cum'},h(Bar,{v:r.cum}),pct(r.cum,1)):h(Tone,{t:'none'},'Not reviewed'),h(S4,{v:r.score}),r.delta==null?'–':h('span',{className:r.delta>=0?'up':'down'},(r.delta>=0?'+':'')+(r.delta*100).toFixed(1))]),
-     onRow:i=>{const sorted=rows.slice().sort((a,b)=>(a.score??9)-(b.score??9));go('review',sorted[i].cm.id);}})));
- }
- function kpiTile(label,val,sub,code,tone){return h('div',{key:label,className:cx('kpi',tone)},h('span',{className:'eyebrow'},code),h('strong',null,val),h('span',null,label),h('small',null,sub));}
- const cell=v=>v==null?h('span',{className:'muted'},'–'):h('span',{className:cx('pct',pctTone(v))},pct(v));
+ function actionPage(){const shown=acts.filter(a=>(actionState==='All'||actionState==='Not done'&&a.status!=='Done'||actionState==='Persistent'&&a.run>=3||actionState==='HSE'&&a.kpi.section==='HSE'||actionState==='Done'&&a.status==='Done')&&(a.cm+' '+a.code+' '+a.kpi.title).toLowerCase().includes(actionQuery.toLowerCase()));
+  return h('div',{className:'page-content'},sectionTitle('Key actions','Every red or amber KPI in the latest review becomes an action. "Why?" shows the reasons without opening the tabs.'),
+   h('div',{className:'stats-grid small-stats'},h(Stat,{label:'Red',value:acts.filter(a=>a.value<.5).length,detail:'Scored 0 in the pack',tone:'adverse'}),h(Stat,{label:'Amber',value:acts.filter(a=>a.value>=.5).length,detail:'Scored 0.5 in the pack'}),h(Stat,{label:'Persistent',value:acts.filter(a=>a.run>=3).length,detail:'Red three reviews running'}),h(Stat,{label:'Done',value:acts.filter(a=>a.status==='Done').length,detail:'Marked done in this browser'})),
+   h('div',{className:'list-toolbar'},h('div',{className:'segmented'},['All','Not done','Persistent','HSE','Done'].map(s=>h('button',{key:s,type:'button',className:cx(actionState===s&&'active'),onClick:()=>setActionState(s)},s))),h('input',{className:'search-input',placeholder:'Search actions or CM…','aria-label':'Search actions',value:actionQuery,onChange:e=>setActionQuery(e.target.value)})),
+   h('section',{className:'panel'},shown.length?table(['Action','Contract manager','Review','Severity','Status',''],shown.slice(0,150).map(a=>h('tr',{key:a.id},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>setWhy(a)},a.code+' · '+a.title),h('small',null,a.kpi.tab+' tab')),h('td',null,a.cm),h('td',null,monthLabel(a.month)),h('td',null,h(Badge,null,a.value<.5?'Red':'Amber'),a.run>=3?h('small',null,'Persistent'):a.run===2?h('small',null,'Red twice'):null),
+    h('td',null,h('select',{value:a.status,'aria-label':'Status for '+a.cm+' '+a.code,onChange:e=>setStatuses({...statuses,[a.id]:e.target.value})},['Open','In progress','Done'].map(s=>h('option',{key:s},s)))),h('td',null,whyBtn(a))))):h(Empty,{title:'No matching actions'})));}
 
- function review(){
-  const cm=cmById(D,focusCm)&&cms.some(c=>c.id===focusCm)?cmById(D,focusCm):cms[0];if(!cm)return h('div',{className:'page'},h('p',null,'No contracts in scope.'));
-  const lm=reviewed(cm,M)?M:lastReviewed(D,cm,M),hist=reviewedMonths(D,cm,M).slice(-6);
-  const logged=(D.loggedActions||[]).filter(a=>a.cmId===cm.id);
-  return h('div',{className:'page'},h('div',{className:'page-head'},h('div',null,h('p',{className:'eyebrow'},'CONTRACT REVIEW · '+monthLong(lm).toUpperCase()),h('h1',null,cm.name),h('p',{className:'muted'},`${cm.contracts||'Contracts not listed'} · BUD ${cm.bud} · Op'D ${cm.opd}`)),
-    h('div',{className:'head-right'},!single&&h('select',{value:cm.id,onChange:e=>setFocusCm(e.target.value),'aria-label':'Contract manager'},cms.map(c=>h('option',{key:c.id,value:c.id},c.name))),h(Btn,{kind:'ai',icon:'spark',onClick:()=>askAI(`Summarise ${cm.name}`)},'Summarise'))),
-   !lm?h(Card,null,h('p',null,'No completed review in the pack for this contract manager.')):h(React.Fragment,null,
-   h('div',{className:'review-strip'},h(Ring,{v:cumPct(cm,lm),label:pct(cumPct(cm,lm),1),sub:'Cumulative',size:112}),SECTIONS.map(s=>h('div',{key:s.key,className:'rs'},h('span',{className:'eyebrow'},s.label.toUpperCase()),h('strong',{className:pctTone(sectionPct(cm,s.key,lm))},pct(sectionPct(cm,s.key,lm))),h(S4,{v:sectionScore4(D,cm,s.key,lm)}))),
-    h('div',{className:'rs'},h('span',{className:'eyebrow'},'0–4 OVERALL'),h('strong',null,(overall4(D,cm,lm,weights)??0).toFixed(1)),h('small',null,scoreLabel(overall4(D,cm,lm,weights))))),
-   SECTIONS.map(s=>h(Card,{key:s.key,title:s.long,sub:`${sectionKpis(s.key).length} KPIs · ${pct(sectionPct(cm,s.key,lm))} this month`},
-    h('div',{className:'kpi-table'},h('div',{className:'kt-head'},h('span',null,'KPI'),h('span',{className:'months'},hist.map(m=>h('span',{key:m},monthLabel(m)))),h('span',null,'0–4'),h('span',null,'')),
-     sectionKpis(s.key).map(k=>{const v=cm.kpi?.[lm]?.[k.code],s4=kpiScore4(D,cm,k.code,lm),key=cm.id+k.code,isOpen=open_[key];const a={id:cm.id+':'+k.code,cmId:cm.id,cm:cm.name,code:k.code,kpi:k,month:lm,value:v,score:s4,run:redRun(D,cm,k.code,lm)};
-      return h('div',{key:k.code,className:cx('kt-row',isOpen&&'open')},h('button',{type:'button',className:'kt-main',onClick:()=>setOpen_({...open_,[key]:!isOpen}),'aria-expanded':!!isOpen},h('span',{className:'kt-name'},h('strong',null,k.code),' ',k.title,k.flag&&h(Tone,{t:'none'},k.flag)),h('span',{className:'months'},hist.map(m=>h(Pill,{key:m,v:cm.kpi?.[m]?.[k.code]}))),h(S4,{v:s4}),h(Icon,{n:'down',s:14})),
-       v!=null&&v<1&&h(Btn,{kind:'ai compact kt-why',icon:'spark',onClick:()=>setWhy(a),'aria-label':'Why '+k.code},'Why?'),
-       isOpen&&h('div',{className:'kt-detail'},h('dl',null,h('dt',null,'Green (1)'),h('dd',null,k.g),k.a&&h(React.Fragment,null,h('dt',null,'Amber (0.5)'),h('dd',null,k.a)),h('dt',null,'Red (0)'),h('dd',null,k.r),h('dt',null,'Source'),h('dd',null,k.source+' · tab '+k.tab)),evidenceBlock(cm,k.code)));})))),
-   h(Card,{title:'Actions logged in the pack',sub:'From the Notes and Actions workbook.'},h(Table,{cols:['KPI','Action','Owner','Due','Status'],rows:logged.map(a=>[a.kpi||'–',a.text,a.owner||'–',a.due?niceDate(a.due):'–',a.status||'–']),empty:'No logged actions for this contract manager in the October workbook.'}))));
- }
- function evidenceBlock(cm,code){const ev=evidence(D,cm,code);if(!ev)return h('p',{className:'caption'},'No row-level evidence for this tab in the prototype data.');return h('div',{className:'evidence'},ev.summary&&h('p',null,ev.summary),ev.rows?.length?h(Table,{cols:ev.cols,rows:ev.rows}):null);}
+ function trends(){const defs={cum:'Cumulative',...Object.fromEntries(SECTIONS.map(s=>[s.key,s.long]))},key=defs[trendKey]?trendKey:'cum';
+  const ser=series(D,cms,months).filter(s=>s.m<=M).map(s=>({period:s.m,value:(key==='cum'?s.cum:s.sections[key])})).filter(s=>s.value!=null).map(s=>({...s,value:s.value*100}));
+  const now=ser.at(-1)?.value,before=ser.at(-2)?.value,first=ser[0]?.value,mv=movers(D,cms,M);
+  const moves=rows.filter(r=>r.reviewed).map(r=>({r,now:r.cum*100,prev:r.delta==null?null:(r.cum-r.delta)*100})).sort((a,b)=>Math.abs((b.prev??b.now)-b.now)-Math.abs((a.prev??a.now)-a.now)).slice(0,12);
+  const vals=moves.flatMap(m=>[m.now,m.prev]).filter(v=>v!=null);let lo=Math.min(...vals,100),hi=Math.max(...vals,0);const padv=(hi-lo)*.12||1;lo-=padv;hi+=padv;const L=v=>(v-lo)/(hi-lo||1)*100;
+  const heat=cms.filter(c=>reviewedMonths(D,c,M).length);
+  return h('div',{className:'page-content'},sectionTitle('See the direction, not just the score','Every review month in one place. Hover the chart for values.'),
+   h('div',{className:'metric-pills',role:'tablist','aria-label':'Trend measure'},Object.entries(defs).map(([k,l])=>h('button',{key:k,type:'button',role:'tab','aria-selected':k===key,className:cx(k===key&&'active'),onClick:()=>setTrendKey(k)},l))),
+   h('section',{className:'panel trend-hero'},h('div',{className:'trend-summary'},h('span',{className:'eyebrow'},defs[key].toUpperCase()+' · '+monthLong(M).toUpperCase()),h('strong',{className:'trend-now'},h(Count,{value:now??0,fmt:'pct'})),h(Delta,{now,prev:before,fmt:'pp'}),h('p',{className:cx('direction',ser.length>1&&(now>=first?'good':'bad'))},ser.length<2?'Only one review available':(now>=first?'Improving':'Worsening')+' since '+monthLabel(ser[0].period).split(' ')[0])),h('div',{className:'trend-chart'},h(AreaChart,{series:ser,format:FMT.pct,title:defs[key],height:300}))),
+   h('section',{className:'panel'},sectionTitle('Most improved','Recognition, not a league table. Biggest rise in cumulative score since the first review in range.'),mv.filter(x=>x.delta>0).length?h('div',{className:'kudos-grid'},mv.filter(x=>x.delta>0).slice(0,3).map((x,i)=>h('article',{className:'kudos',key:x.cm.id,style:{animationDelay:i*140+'ms'}},h('span',{className:'kudos-badge'},h(Icon,{name:'spark',size:20})),h('div',{className:'kudos-main'},h('b',null,x.cm.name),h('small',null,x.cm.bud),h('div',{className:'kudos-score'},h('span',null,pct(x.a,1)),h(Icon,{name:'arrow',size:14}),h('span',null,pct(x.b,1)))),h('strong',{className:'kudos-delta'},'+'+(x.delta*100).toFixed(1)),h(Button,{kind:'text',icon:'pack',onClick:()=>openCm(x.cm.id)},'Open pack')))):h(Empty,{title:'No improvers in view',text:'Contract managers appear here when their cumulative score rises.'})),
+   h('div',{className:'two-columns'},h('section',{className:'panel'},sectionTitle('Who moved','Last review (hollow) to this review (solid). Biggest movers first.'),moves.length?h('div',{className:'dumbbells'},moves.map((m,i)=>{const good=m.prev==null||Math.abs(m.now-m.prev)<.005?null:m.now>m.prev;return h('button',{type:'button',className:'db-row',key:m.r.cm.id,onClick:()=>openCm(m.r.cm.id)},h('span',{className:'db-name'},m.r.cm.name,h('small',null,m.r.cm.bud)),h('span',{className:'db-track'},m.prev!=null&&h('span',{className:cx('db-bar',good===false?'bad':'good'),style:{left:Math.min(L(m.prev),L(m.now))+'%',width:Math.abs(L(m.now)-L(m.prev))+'%',animationDelay:i*70+'ms'}}),m.prev!=null&&h('i',{className:'db-prev',style:{left:L(m.prev)+'%'}}),h('i',{className:cx('db-now',good===false&&'bad',good===null&&'flat'),style:{left:L(m.now)+'%','--from':(m.prev!=null?L(m.prev):L(m.now))+'%',animationDelay:i*70+'ms'}})),h('b',null,FMT.pct(m.now)));})):h(Empty)),
+    h('section',{className:'panel'},sectionTitle('Score heatmap','Contract score by month, 0–4. Select a month to report on it.'),h('div',{className:'heatmap',style:{gridTemplateColumns:'minmax(110px,1.5fr) repeat('+months.length+',minmax(36px,1fr))'}},h('span',null),months.map(p=>h('button',{key:p,type:'button',className:cx('hm-head',p===M&&'active'),onClick:()=>setMonth(p)},monthLabel(p).split(' ')[0])),...heat.flatMap((c,ri)=>[h('span',{key:c.id,className:'hm-label'},c.name),...months.map((p,ci)=>{const v=reviewed(c,p)?overall4(D,c,p,weights):null;return h('button',{key:c.id+p,type:'button',className:cx('hm-cell','s'+(v==null?'n':Math.round(v)),p===M&&'current'),style:{animationDelay:Math.min(ri*months.length+ci,80)*22+'ms'},title:c.name+' · '+monthLabel(p)+' · '+(v==null?'not reviewed':v.toFixed(1)+' / 4'),onClick:()=>setMonth(p)},v==null?'—':v.toFixed(1));})])),h('div',{className:'hm-legend'},SCORE_LABELS.map((l,i)=>h('span',{key:l},h('i',{className:'hm-cell s'+i}),i+' '+l))))),!cms.length&&h(Empty));}
 
- function actions(){const list=acts.filter(a=>actFilter==='all'||actFilter==='persistent'&&a.run>=3||actFilter==='hse'&&a.kpi.section==='HSE'||actFilter==='open'&&a.status!=='Done');
-  return h('div',{className:'page'},scopeHead('Actions','Every red or amber KPI from the latest review becomes an action. "Why?" shows the reasons without opening the tabs.'),
-   h('div',{className:'filters'},[['all','All '+acts.length],['open','Not done'],['persistent','Persistent'],['hse','HSE']].map(([k,l])=>h('button',{key:k,type:'button',className:cx('chip',actFilter===k&&'on'),onClick:()=>setActFilter(k)},l))),
-   h(Card,null,list.length?h('div',{className:'acts'},list.slice(0,120).map(a=>actionRow(a,false))):h('p',{className:'muted'},'No actions match.')));}
+ function financePage(){const f=D.finance||{},r=cms.map(c=>({c,x:f[c.id]})).filter(o=>o.x);
+  return h('div',{className:'page-content'},sectionTitle('Finance','F001 debt, F003 WIP, F007 renewals and F011 quotes for this view. Margin by contract needs Evision 365 job costing (see Admin › Data sources).'),
+   h('div',{className:'stats-grid'},h(Stat,{label:'TOTAL DEBT',value:shortMoney(fin.debtTotal),detail:pct(fin.debtOver60Share)+' over 60 days (F001)',tone:fin.debtOver60Share>.2?'adverse':''}),h(Stat,{label:'WIP',value:shortMoney(fin.wipTotal),detail:pct(fin.wipOver60Share)+' over 60 days (F003)',tone:fin.wipOver60Share>.2?'adverse':''}),h(Stat,{label:'OPEN QUOTES',value:shortMoney(fin.quoteValue),detail:(fin.quoteCount??0)+' quotes (F011)'}),h(Stat,{label:'RENEWALS',value:fin.renewals??0,detail:(fin.renewalsSoon??0)+' in the next 6 months (F007)'})),
+   h('section',{className:'panel'},sectionTitle('By contract manager','Totals from the pack tabs. Some large tabs were truncated in the extract, so totals may be understated.'),r.length?table(['Contract manager','Debt','Over 60 days','WIP','Over 60 days','Quotes','Renewals','F001','F003'],r.map(({c,x})=>{const lm=lastReviewed(D,c,M);return h('tr',{key:c.id},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>openCm(c.id)},c.name)),h('td',null,money(x.debt?.total)),h('td',{className:x.debt?.over60Share>.2?'negative':''},pct(x.debt?.over60Share)),h('td',null,money(x.wip?.total)),h('td',{className:x.wip?.over60Share>.2?'negative':''},pct(x.wip?.over60Share)),h('td',null,x.quotes?money(x.quotes.value):'–'),h('td',null,x.renewals?.length||0),h('td',null,h(GAR,{v:c.kpi?.[lm]?.F001})),h('td',null,h(GAR,{v:c.kpi?.[lm]?.F003})));})):h(Empty,{title:'No finance rows',text:'No finance rows matched to these contract managers.'})),
+   h('section',{className:'panel'},sectionTitle('Renewals','F007 renewal list, soonest first.'),(rn=>rn.length?table(['Contract','Contract manager','Renewal date','Status'],rn.map((x,i)=>h('tr',{key:i},h('td',null,x.contract),h('td',null,x.cm),h('td',null,niceDate(x.date)),h('td',null,x.status?h(Badge,{tone:'neutral'},x.status):'–')))):h(Empty,{title:'No renewals listed'}))(r.flatMap(({c,x})=>(x.renewals||[]).map(rn=>({...rn,cm:c.name}))).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,40))));}
 
- function trends(){const ser=series(D,cms,months);const key=trendSec;const pts=ser.map(s=>({label:monthLabel(s.m),v:key==='cum'?s.cum:s.sections[key]}));const mv=movers(D,cms,M);
-  const heat=cms.filter(c=>reviewedMonths(D,c,M).length).sort((a,b)=>(cumPct(b,lastReviewed(D,b,M))||0)-(cumPct(a,lastReviewed(D,a,M))||0));
-  return h('div',{className:'page'},scopeHead('Trends','Seven months of reviews in one place. No more opening thirty spreadsheets.'),
-   h(Card,{right:h('div',{className:'filters',role:'tablist'},[['cum','Cumulative'],...SECTIONS.map(s=>[s.key,s.label])].map(([k,l])=>h('button',{key:k,type:'button',role:'tab','aria-selected':key===k,className:cx('chip',key===k&&'on'),onClick:()=>setTrendSec(k)},l)))},h(Area,{pts,height:220})),
-   h('div',{className:'grid-2'},h(Card,{title:'Most improved',sub:'Cumulative score, first review in range to '+monthLabel(M)+'.'},h('div',{className:'kudos'},mv.slice(0,3).map(x=>h('div',{key:x.cm.id,className:'kudo'},h('span',{className:'avatar'},initials(x.cm.name)),h('div',null,h('strong',null,x.cm.name),h('small',null,pct(x.a,1)+' → '+pct(x.b,1))),h('span',{className:'up'},'+'+(x.delta*100).toFixed(1)))))),
-    h(Card,{title:'Falling',sub:'Biggest drops over the same period.'},h('div',{className:'kudos'},mv.slice().reverse().filter(x=>x.delta<0).slice(0,3).map(x=>h('div',{key:x.cm.id,className:'kudo'},h('span',{className:'avatar warn'},initials(x.cm.name)),h('div',null,h('strong',null,x.cm.name),h('small',null,pct(x.a,1)+' → '+pct(x.b,1))),h('span',{className:'down'},(x.delta*100).toFixed(1))))))),
-   h(Card,{title:'Cumulative score by month',sub:'Blank = no review that month (0% in the pack Summary).'},h('div',{className:'heat-wrap'},h('table',{className:'heat'},h('thead',null,h('tr',null,h('th',null,'Contract manager'),months.map(m=>h('th',{key:m},monthLabel(m))))),h('tbody',null,heat.map(c=>h('tr',{key:c.id,onClick:()=>go('review',c.id),className:'clickable'},h('td',null,c.name),months.map(m=>{const v=reviewed(c,m)?cumPct(c,m):null;return h('td',{key:m,className:cx('hc',pctTone(v)),title:v==null?'Not reviewed':pct(v,1)},v==null?'':Math.round(v*100));}))))))));}
+ function peoplePage(){const w=D.workforce||{},r=cms.map(c=>({c,x:w[c.id]||{},team:teamOf(D,c)}));
+  return h('div',{className:'page-content'},sectionTitle('People','HR01 team lists, QHSE003 e-learning and HR02 movements. Individual absence, leaving reasons and probation outcomes are not in the prototype; counts only.'),
+   h('div',{className:'stats-grid'},h(Stat,{label:'HEADCOUNT',value:wf.headcount??0,detail:'in HR01 team lists'}),h(Stat,{label:'VACANCIES',value:wf.vacancies??0,detail:'open roles in HR01',tone:wf.vacancies?'adverse':''}),h(Stat,{label:'E-LEARNING',value:wf.elearn??0,detail:'modules outstanding (QHSE003)'}),h(Stat,{label:'ABOVE BRADFORD THRESHOLD',value:wf.bradfordOver??0,detail:'people, count only (HR06)'})),
+   h('section',{className:'panel'},sectionTitle('Teams','Select a name to see the team in the org chart.'),table(['Contract manager','Team','Vacancies','E-learning outstanding','Leavers','HR01','HR03','HR06'],r.map(({c,x,team})=>{const lm=lastReviewed(D,c,M);return h('tr',{key:c.id},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>{setOrgQ(c.name);go('org');}},c.name)),h('td',null,team.filter(e=>!e.vacancy).length),h('td',null,team.filter(e=>e.vacancy).length),h('td',null,x.elearn||0),h('td',null,x.leavers||0),h('td',null,h(GAR,{v:c.kpi?.[lm]?.HR01})),h('td',null,h(GAR,{v:c.kpi?.[lm]?.HR03})),h('td',null,h(GAR,{v:c.kpi?.[lm]?.HR06})));}))));}
 
- function finance(){const f=D.finance||{};const r=cms.map(c=>({c,x:f[c.id]})).filter(o=>o.x);
-  return h('div',{className:'page'},scopeHead('Finance','F001 debt, F003 WIP, F007 renewals and F011 quotes for this scope. Margin by contract needs Evision 365 job costing (see Admin › Data sources).'),
-   h('div',{className:'kpi-strip wide'},kpiTile('Total debt',shortMoney(fin.debtTotal),pct(fin.debtOver60Share)+' over 60 days','F001',fin.debtOver60Share>.2?'bad':'good'),kpiTile('WIP',shortMoney(fin.wipTotal),pct(fin.wipOver60Share)+' over 60 days','F003',fin.wipOver60Share>.2?'bad':'good'),kpiTile('Open quotes',shortMoney(fin.quoteValue),(fin.quoteCount??'–')+' quotes','F011','none'),kpiTile('Renewals',fin.renewals??'–',(fin.renewalsSoon??0)+' in next 6 months','F007',fin.renewalsSoon?'watch':'good'),kpiTile('Negative-margin jobs',fin.negJobs??'–','in cost analysis','F003.1',fin.negJobs?'bad':'good')),
-   h(Card,{title:'By contract manager'},h(Table,{cols:['CM','Debt','Over 60d','WIP','Over 60d','Quotes','Renewals','F001','F003'],rows:r.map(({c,x})=>[c.name,money(x.debt?.total),cell2(x.debt?.over60Share),money(x.wip?.total),cell2(x.wip?.over60Share),x.quotes?money(x.quotes.value):'–',x.renewals?.length||0,h(Pill,{v:c.kpi?.[lastReviewed(D,c,M)]?.F001}),h(Pill,{v:c.kpi?.[lastReviewed(D,c,M)]?.F003})]),empty:'No finance rows matched to these contract managers.'})),
-   h(Card,{title:'Renewals (F007)'},h(Table,{cols:['Contract','CM','Renewal date','Status'],rows:r.flatMap(({c,x})=>(x.renewals||[]).map(rn=>[rn.contract,c.name,niceDate(rn.date),rn.status||'–'])).sort((a,b)=>String(a[2]).localeCompare(String(b[2]))).slice(0,40)})));}
- const cell2=v=>v==null?'–':h('span',{className:cx('pct',v>.2?'bad':'good')},pct(v));
+ function orgPage(){const t=tree(D,cms),qq=norm(orgQ);const match=c=>!qq||norm(c.name).includes(qq)||teamOf(D,c).some(e=>norm(e.employee).includes(qq))||norm(c.bud).includes(qq)||norm(c.opd).includes(qq);
+  const cmNode=c=>{const team=teamOf(D,c),lm=lastReviewed(D,c,M),isOpen=openOrg[c.id]||(qq&&team.some(e=>norm(e.employee).includes(qq)));const byRole=team.reduce((m,e)=>((m[e.position||'Other']=m[e.position||'Other']||[]).push(e),m),{});
+   return h('div',{key:c.id,className:'org-node'},h('button',{type:'button',className:'org-card','aria-expanded':!!isOpen,onClick:()=>setOpenOrg({...openOrg,[c.id]:!openOrg[c.id]})},h('span',{className:'avatar'},initials(c.name)),h('span',{className:'org-text'},h('b',null,c.name),h('small',null,(c.title||'Contract Manager')+' · '+(c.contracts||'–'))),h('span',{className:'org-meta'},lm?h(ScorePips,{score:overall4(D,c,lm,weights),label:false}):h(Badge,{tone:'neutral'},'No review'),h('small',null,team.filter(e=>!e.vacancy).length+' staff'+(team.some(e=>e.vacancy)?' · '+team.filter(e=>e.vacancy).length+' vacant':'')))),
+    isOpen&&h('div',{className:'org-team'},team.length?Object.entries(byRole).sort().map(([role,list])=>h('div',{key:role},h('span',{className:'eyebrow'},role.toUpperCase()+' · '+list.length),h('div',{className:'org-people'},list.map((e,i)=>h('span',{key:i,className:cx('org-person',e.vacancy&&'vacant',qq&&norm(e.employee).includes(qq)&&'hit')},e.vacancy?'Vacancy':e.employee))))):h('p',{className:'caption'},'No team listed against this name in HR01.')));};
+  return h('div',{className:'page-content'},sectionTitle('Org chart',"Op'D → BUD → contract manager → team, from the pack's Summary and HR01 tabs. HR01 is built by hand, so gaps here are data gaps."),
+   h('div',{className:'list-toolbar'},h('input',{className:'search-input',value:orgQ,placeholder:'Find a person, CM or BUD…','aria-label':'Find a person',onChange:e=>setOrgQ(e.target.value)}),h('span',{className:'scope-count'},t.reduce((n,o)=>n+o.buds.reduce((m,b)=>m+b.cms.length,0),0)+' contract managers · '+cms.reduce((n,c)=>n+teamOf(D,c).filter(e=>!e.vacancy).length,0)+' people in their HR01 teams')),
+   h('section',{className:'panel org'},t.map(o=>{const ob=o.buds.map(b=>({...b,cms:b.cms.filter(match)})).filter(b=>b.cms.length);if(!ob.length)return null;
+    return h('div',{key:o.name,className:'org-level'},h('div',{className:'org-card top'},h('span',{className:'avatar'},initials(o.name)),h('span',{className:'org-text'},h('b',null,o.name),h('small',null,'Operations Director · '+ob.reduce((n,b)=>n+b.cms.length,0)+' CMs'))),
+     h('div',{className:'org-children'},ob.map(b=>h('div',{key:b.name,className:'org-level'},h('div',{className:'org-card mid'},h('span',{className:'avatar'},initials(b.name)),h('span',{className:'org-text'},h('b',null,b.name),h('small',null,'Business Unit Director · '+b.cms.length+' CMs')),h('span',{className:'org-meta'},pct(avg(b.cms.map(c=>reviewed(c,M)?cumPct(c,M):null))))),h('div',{className:'org-children'},b.cms.map(cmNode))))));})));}
 
- function peoplePage(){const w=D.workforce||{};const r=cms.map(c=>({c,x:w[c.id]||{},team:teamOf(D,c)}));
-  return h('div',{className:'page'},scopeHead('People','HR01 team lists, QHSE003 e-learning and HR02 movements. Individual absence and leaving reasons are not shown in the prototype.'),
-   h('div',{className:'kpi-strip wide'},kpiTile('Headcount',wf.headcount??'–','in HR01 team lists','HR01','none'),kpiTile('Vacancies',wf.vacancies??'–','open roles','HR01',wf.vacancies?'watch':'good'),kpiTile('Starters',wf.starters??'–','this month','HR02','none'),kpiTile('Leavers',wf.leavers??'–',(wf.tupeOut??0)+' TUPE out','HR02',wf.leavers?'watch':'good'),kpiTile('E-learning',wf.elearn??'–','modules outstanding','QHSE003',wf.elearn?'watch':'good'),kpiTile('Above Bradford threshold',wf.bradfordOver??'–','people (count only)','HR06',wf.bradfordOver?'watch':'good')),
-   h(Card,{title:'Teams',sub:'Click a row for the contract manager\'s org chart.'},h(Table,{cols:['CM','Team','Vacancies','E-learning outstanding','HR01','HR03','HR06'],rows:r.map(({c,x,team})=>[c.name,team.filter(e=>!e.vacancy).length,team.filter(e=>e.vacancy).length,x.elearn||0,h(Pill,{v:c.kpi?.[lastReviewed(D,c,M)]?.HR01}),h(Pill,{v:c.kpi?.[lastReviewed(D,c,M)]?.HR03}),h(Pill,{v:c.kpi?.[lastReviewed(D,c,M)]?.HR06})]),onRow:i=>{setOrgQ(r[i].c.name);go('org');}})));}
+ function admin(){if(!isAdmin)return h('div',{className:'page-content'},h(Empty,{title:'Administrator workspace',text:'Switch to the Administrator profile from the profile menu.'}));
+  const people=directory(D,assign),tabs=['Profile groups','Scoring','Data sources','Changelog'];let content;
+  if(adminTab==='Profile groups')content=h('section',{className:'panel'},sectionTitle('Profile groups','One group per layer of the hierarchy, plus central teams. In the build these map to Entra security groups filled by SSO. Until the breakdown is agreed, sign-in offers five examples and people can be assigned here by hand.'),
+   table(['Group','Sees','Example profile','People in the pack'],GROUPS.map(g=>{const members=people.filter(p=>p.group===g.id),e=Object.values(ex).find(x=>x&&x.group===g.id);return h('tr',{key:g.id},h('td',null,h('b',null,g.name),h('small',null,g.desc)),h('td',null,g.view),h('td',null,e?e.name:'–'),h('td',null,members.length?h('select',{'aria-label':'Assign to '+g.name,value:'',onChange:e=>{if(e.target.value)setAssign({...assign,[e.target.value]:g.id});}},h('option',{value:''},members.length+' people · move someone here…'),people.filter(p=>p.group!==g.id).map(p=>h('option',{key:p.name,value:p.name},p.name))):h('span',{className:'muted'},'None yet')));})));
+  if(adminTab==='Scoring')content=h('section',{className:'panel'},sectionTitle('Section weights','Default is the pack\'s own weighting: one point per KPI (HSE 5, HR 6, Ops 5, Finance 14). Change a weight to see every score update.',h(Button,{onClick:()=>setWeights(DEFAULT_WEIGHTS)},'Reset to pack weighting')),
+   SECTIONS.map(s=>h('label',{key:s.key,className:'weight-row'},h('span',null,s.long),h('input',{type:'range',min:0,max:20,value:weights[s.key],onChange:e=>setWeights({...weights,[s.key]:+e.target.value}),'aria-label':s.label+' weight'}),h('b',null,weights[s.key]))),
+   sectionTitle('0–4 score','Built from the pack\'s G/A/R history. Proposed; to agree with SMART.'),h('div',{className:'scale-list'},SCORE_LABELS.map((l,i)=>h('div',{key:l,className:'scale-row'},h(ScorePips,{score:i}),h('p',null,['Red three reviews running','Red this review','Amber this review','Green this review','Green three reviews running'][i])))));
+  if(adminTab==='Data sources')content=h('section',{className:'panel'},sectionTitle('Data sources','What feeds each tab today, and how the build would connect. From the 2 December architecture session.'),table(['System','Tabs','Today','Connection route','Status'],SOURCES.map(s=>h('tr',{key:s[0]},h('td',null,h('b',null,s[0])),h('td',null,s[1]),h('td',null,s[2]),h('td',null,s[3]),h('td',null,h(Badge,{tone:{good:'success',watch:'warning',bad:'danger',none:'neutral'}[s[5]]},s[4]))))),h('p',{className:'caption',style:{padding:'14px 24px'}},'Prototype data: '+(D.meta.source||[]).join('; ')+'. Built '+niceDate(D.meta.built)+'.'));
+  if(adminTab==='Changelog')content=h('section',{className:'panel'},sectionTitle('Changelog','What changed from one version to the next.'),CHANGELOG.map(c=>h('article',{key:c.version,className:'drawer-note changelog-entry'},h('div',{className:'split'},h('b',null,'v'+c.version+' · '+c.title),h('small',null,niceDate(c.date))),h('ul',null,c.items.map((t,i)=>h('li',{key:i},t))))));
+  return h('div',{className:'page-content'},sectionTitle('Administration','Profile groups, scoring rules, data sources and version history.'),h('div',{className:'tab-strip',role:'tablist'},tabs.map(t=>h('button',{key:t,type:'button',role:'tab','aria-selected':adminTab===t,className:cx(adminTab===t&&'active'),onClick:()=>setAdminTab(t)},t.toUpperCase()))),content);}
 
- function org(){const t=tree(D,cms),qq=norm(orgQ);const match=c=>!qq||norm(c.name).includes(qq)||teamOf(D,c).some(e=>norm(e.employee).includes(qq))||norm(c.bud).includes(qq)||norm(c.opd).includes(qq);
-  const cmNode=c=>{const team=teamOf(D,c),lm=lastReviewed(D,c,M),k='org'+c.id,isOpen=open_[k]||(qq&&team.some(e=>norm(e.employee).includes(qq)));const byRole=team.reduce((m,e)=>((m[e.position||'Other']=m[e.position||'Other']||[]).push(e),m),{});
-   return h('div',{key:c.id,className:'node cm'},h('button',{type:'button',className:'node-card',onClick:()=>setOpen_({...open_,[k]:!open_[k]}),'aria-expanded':!!isOpen},h('span',{className:'avatar'},initials(c.name)),h('span',{className:'node-txt'},h('strong',null,c.name),h('small',null,(c.title||'Contract Manager')+' · '+(c.contracts||'–'))),h('span',{className:'node-meta'},lm?h('span',{className:cx('pct',pctTone(cumPct(c,lm)))},pct(cumPct(c,lm))):h(Tone,{t:'none'},'No review'),h('small',null,team.filter(e=>!e.vacancy).length+' staff'+(team.some(e=>e.vacancy)?' · '+team.filter(e=>e.vacancy).length+' vacant':'')))),
-    isOpen&&h('div',{className:'team'},team.length?Object.entries(byRole).sort().map(([role,list])=>h('div',{key:role,className:'role'},h('p',{className:'eyebrow'},role.toUpperCase()+' · '+list.length),h('div',{className:'people'},list.map((e,i)=>h('span',{key:i,className:cx('person',e.vacancy&&'vacant',qq&&norm(e.employee).includes(qq)&&'hit')},e.vacancy?'Vacancy':e.employee))))):h('p',{className:'caption'},'No team listed against this name in HR01.')));};
-  return h('div',{className:'page'},scopeHead('Org chart',"Op'D → BUD → contract manager → team, from the pack's Summary and HR01 tabs. HR01 is the one tab CMs build by hand, so gaps here are data gaps."),
-   h('div',{className:'org-tools'},h('span',{className:'search'},h(Icon,{n:'search'}),h('input',{value:orgQ,placeholder:'Find a person, CM or BUD',onChange:e=>setOrgQ(e.target.value),'aria-label':'Find a person'})),h('span',{className:'caption'},t.reduce((n,o)=>n+o.buds.reduce((m,b)=>m+b.cms.length,0),0)+' contract managers · '+(D.org||[]).filter(e=>!e.vacancy).length+' people in HR01')),
-   h('div',{className:'org'},t.map(o=>{const ob=o.buds.map(b=>({...b,cms:b.cms.filter(match)})).filter(b=>b.cms.length);if(!ob.length)return null;
-    return h('div',{key:o.name,className:'node opd'},h('div',{className:'node-card top'},h('span',{className:'avatar dark'},initials(o.name)),h('span',{className:'node-txt'},h('strong',null,o.name),h('small',null,"Operations Director · "+ob.reduce((n,b)=>n+b.cms.length,0)+' CMs'))),
-     h('div',{className:'children'},ob.map(b=>h('div',{key:b.name,className:'node bud'},h('div',{className:'node-card mid'},h('span',{className:'avatar'},initials(b.name)),h('span',{className:'node-txt'},h('strong',null,b.name),h('small',null,'Business Unit Director · '+b.cms.length+' CMs')),h('span',{className:'node-meta'},h('span',{className:cx('pct',pctTone(avg(b.cms.map(c=>reviewed(c,M)?cumPct(c,M):null))))},pct(avg(b.cms.map(c=>reviewed(c,M)?cumPct(c,M):null)))))),h('div',{className:'children'},b.cms.map(cmNode))))));})));}
+ function whyDrawer(){if(!why)return null;const k=why.kpi,v=why.value,e=v!=null&&v<1?explain(D,why):null,cm=cmById(D,why.cmId),ev=e?e.evidence:evidence(D,cm,k.code);
+  return h('div',{className:'drawer-overlay',onMouseDown:x=>{if(x.target===x.currentTarget)setWhy(null);}},h('aside',{className:'drawer',role:'dialog','aria-modal':true,'aria-label':'Why this action',onKeyDown:x=>{if(x.key==='Escape')setWhy(null);}},
+   h('div',{className:'drawer-top'},h('span',{className:'eyebrow'},(e?'AI INSIGHT / ':'')+k.code+' / '+(SECTIONS.find(s=>s.key===k.section)?.long||'').toUpperCase()),h(Button,{kind:'ghost',icon:'close','aria-label':'Close detail',onClick:()=>setWhy(null)})),
+   h('h2',null,k.title),h('p',{className:'muted'},why.cm+' · '+monthLong(why.month)),
+   h('div',{className:'drawer-value'},h('strong',null,v==null?'Not scored':v>=1?'Green':v>=.5?'Amber':'Red'),h(ScorePips,{score:why.score})),
+   h('div',{className:'source-box'},h('b',null,'THE RULE, FROM THE PACK'),h('p',null,'Green (1): '+k.g),k.a&&h('p',null,'Amber (0.5): '+k.a),h('p',null,'Red (0): '+k.r),h('small',null,'Source: '+k.source+' · '+k.tab+' tab · owner '+(k.owner||'–'))),
+   e&&h(React.Fragment,null,h('div',{className:'section-head'},h('h3',null,'Why this is an action')),h('ul',{className:'why-facts'},e.facts.map((f,i)=>h('li',{key:i},f))),h('div',{className:'info-block'},h(Icon,{name:'spark'}),h('p',null,h('b',null,'What gets it back to green. '),e.next))),
+   ev?.summary&&!e&&h('p',{className:'caption'},ev.summary),
+   ev?.rows?.length?h(React.Fragment,null,h('div',{className:'section-head'},h('h3',null,'Evidence from the pack')),table(ev.cols,ev.rows.map((r,i)=>h('tr',{key:i},r.map((c,j)=>h('td',{key:j},c)))))):null,
+   e&&h('p',{className:'caption'},'Sources: '+e.source.join(', ')+'. Facts are computed from the pack; a language model would only phrase them.'),
+   h('div',{className:'modal-actions'},h(Button,{icon:'spark',onClick:()=>askAI('Why is '+k.code+' failing across the business?')},'Is this business-wide?'),h(Button,{kind:'primary',onClick:()=>{setWhy(null);openCm(why.cmId);}},'Open CM pack'))));}
 
- function admin(){const tabs=[['groups','Profile groups'],['scoring','Scoring'],['sources','Data sources'],['changelog','Changelog']];
-  return h('div',{className:'page'},h('div',{className:'page-head'},h('div',null,h('p',{className:'eyebrow'},'ADMIN'),h('h1',null,'Platform settings'))),
-   h('div',{className:'filters',role:'tablist'},tabs.map(([k,l])=>h('button',{key:k,type:'button',role:'tab','aria-selected':adminTab===k,className:cx('chip',adminTab===k&&'on'),onClick:()=>setAdminTab(k)},l))),
-   adminTab==='groups'&&h(Card,{title:'Profile groups',sub:'One group per layer of the hierarchy, plus central teams. In the build these map to Entra security groups and SSO/SCIM fills them. For now, assign by hand.'},
-    h('div',{className:'groups'},GROUPS.map(g=>{const members=people.filter(p=>p.group===g.id);return h('div',{key:g.id,className:'group'},h('div',{className:'group-head'},h('strong',null,g.name),h(Tone,{t:'none'},members.length+' users'),h('small',{className:'caption'},'Sees: '+g.view)),h('p',{className:'caption'},g.desc),
-     h('div',{className:'people'},members.slice(0,40).map(p=>h('span',{key:p.name,className:'person'},p.name,h('select',{value:p.group,'aria-label':'Group for '+p.name,onChange:e=>setAssign({...assign,[p.name]:e.target.value})},GROUPS.map(x=>h('option',{key:x.id,value:x.id},x.name))))),members.length>40&&h('span',{className:'caption'},'+'+(members.length-40)+' more')));}))),
-   adminTab==='scoring'&&h(Card,{title:'Section weights',sub:'Default = the pack\'s own weighting (one point per KPI: HSE 5, HR 6, Ops 5, Finance 14). Change to see every score update.'},
-    h('div',{className:'weights'},SECTIONS.map(s=>h('label',{key:s.key,className:'weight'},h('span',null,s.long),h('input',{type:'range',min:0,max:20,value:weights[s.key],onChange:e=>setWeights({...weights,[s.key]:+e.target.value}),'aria-label':s.label+' weight'}),h('strong',null,weights[s.key])))),
-    h('div',{className:'scale'},SCORE_LABELS.map((l,i)=>h('div',{key:l},h(S4,{v:i}),h('strong',null,l),h('small',null,['Red three reviews running','Red this review','Amber this review','Green this review','Green three reviews running'][i])))),
-    h(Btn,{kind:'compact',onClick:()=>setWeights(DEFAULT_WEIGHTS)},'Reset to pack weighting')),
-   adminTab==='sources'&&h(Card,{title:'Data sources',sub:'What feeds each tab today, and how the build would connect. Findings from the 2 December architecture session.'},h(Table,{cols:['System','Tabs','Today','Connection route','Status'],rows:SOURCES.map(s=>[h('strong',null,s[0]),s[1],s[2],s[3],h(Tone,{t:s[5]},s[4])])}),h('p',{className:'caption'},'Prototype data: '+(D.meta.source||[]).join('; ')+'. Built '+niceDate(D.meta.built)+'.')),
-   adminTab==='changelog'&&h(Card,{title:'Changelog',sub:'What changed from one version to the next.'},h('div',{className:'changelog'},CHANGELOG.map(c=>h('article',{key:c.version},h('div',{className:'cl-head'},h('span',{className:'version'},'v'+c.version),h('strong',null,c.title),h('small',{className:'caption'},niceDate(c.date))),h('ul',null,c.items.map((t,i)=>h('li',{key:i},t))))))));}
+ function assistant(){if(!aiOpen)return null;
+  return h('div',{className:'drawer-overlay',onMouseDown:x=>{if(x.target===x.currentTarget)setAiOpen(false);}},h('aside',{className:'drawer',role:'dialog','aria-modal':true,'aria-label':'Assistant'},
+   h('div',{className:'drawer-top'},h('span',{className:'eyebrow'},'ASSISTANT / '+(single?cms[0].name:ex[user.key]?.role||user.role).toUpperCase()),h(Button,{kind:'ghost',icon:'close','aria-label':'Close assistant',onClick:()=>setAiOpen(false)})),
+   h('h2',null,'Ask the pack'),h('p',{className:'muted'},'Answers only from the data this profile can see, with the tabs they came from.'),
+   h('div',{className:'ai-thread',ref:threadRef},!thread.length&&h('div',{className:'ai-suggest'},SUGGESTED.map(s=>h('button',{key:s,type:'button',className:'view-chip',onClick:()=>askAI(s)},h(Icon,{name:'spark',size:12}),s))),
+    thread.map((t,i)=>h('div',{key:i},h('p',{className:'ai-question'},t.q),h('article',{className:'drawer-note'},h('p',{className:'ai-answer'},t.a.text),t.a.table&&t.a.table.rows.length?table(t.a.table.cols,t.a.table.rows.map((r,j)=>h('tr',{key:j},r.map((c,n)=>h('td',{key:n},c))))):null,t.a.cite?.length?h('small',null,'Sources: '+t.a.cite.join(', ')):null)))),
+   h('form',{className:'ai-form',onSubmit:x=>{x.preventDefault();askAI();}},h('input',{value:q,onChange:x=>setQ(x.target.value),placeholder:'e.g. Who fell most in Finance?','aria-label':'Ask a question'}),h(Button,{kind:'primary',type:'submit'},'Ask')),
+   h('p',{className:'caption'},'Prototype: a rules engine over the pack answers the question. In the build a language model (e.g. Claude Enterprise) phrases the answer, and can be swapped without changing the data layer.')));}
 
- function whyPanel(){if(!why)return null;const ex=explain(D,why);
-  return h('div',{className:'drawer',role:'dialog','aria-label':'Why this action'},h('div',{className:'drawer-head'},h('div',null,h('p',{className:'eyebrow'},'AI INSIGHT · '+why.code),h('h2',null,why.kpi.title),h('p',{className:'caption'},why.cm+' · '+monthLong(why.month))),h(Btn,{kind:'ghost',icon:'close',onClick:()=>setWhy(null),'aria-label':'Close'})),
-   h('div',{className:'drawer-body'},h('ul',{className:'facts'},ex.facts.map((f,i)=>h('li',{key:i},f))),h('div',{className:'next'},h('strong',null,'What gets it back to green'),h('p',null,ex.next)),
-    ex.evidence?.rows?.length?h(Table,{cols:ex.evidence.cols,rows:ex.evidence.rows}):null,
-    h('p',{className:'cite'},'Sources: '+ex.source.join(', ')),
-    h('div',{className:'drawer-actions'},h(Btn,{kind:'ai',icon:'spark',onClick:()=>askAI('Why is '+why.code+' failing across the business?')},'Is this business-wide?'),h(Btn,{onClick:()=>{setFocusCm(why.cmId);setPage('review');setWhy(null);}},'Open review'))));}
-
- function aiPanel(){return h('aside',{className:cx('ai-panel',aiOpen&&'open'),'aria-label':'AI assistant'},h('div',{className:'ai-head'},h('span',{className:'ai-badge'},h(Icon,{n:'spark'})),h('div',null,h('strong',null,'Ask the pack'),h('small',null,'Answers only from the data you can see')),h(Btn,{kind:'ghost',icon:'close',onClick:()=>setAiOpen(false),'aria-label':'Close assistant'})),
-  h('div',{className:'ai-thread',ref:threadRef},!thread.length&&h('div',{className:'ai-empty'},h('p',null,'Ask about scores, KPIs, trends or people in your scope.'),h('div',{className:'suggest'},SUGGESTED.map(s=>h('button',{key:s,type:'button',className:'chip',onClick:()=>askAI(s)},s)))),
-   thread.map((t,i)=>h('div',{key:i,className:'turn'},h('p',{className:'you'},t.q),h('div',{className:'bot'},h('p',null,t.a.text),t.a.table&&t.a.table.rows.length?h(Table,{cols:t.a.table.cols,rows:t.a.table.rows}):null,t.a.cite?.length?h('p',{className:'cite'},'Sources: '+t.a.cite.join(', ')):null)))),
-  h('form',{className:'ai-input',onSubmit:e=>{e.preventDefault();askAI();}},h('input',{value:q,onChange:e=>setQ(e.target.value),placeholder:'e.g. Who fell most in Finance?','aria-label':'Ask a question'}),h(Btn,{kind:'primary',icon:'send',type:'submit','aria-label':'Send'})),
-  h('p',{className:'ai-foot'},'Prototype: answers come from a rules engine over the pack. In the build a language model (e.g. Claude Enterprise) phrases them, swappable without changing the data layer.'));}
-
- const pages={home,review,actions,trends,finance,people:peoplePage,org,admin};
- return h('div',{className:cx('app',aiOpen&&'ai-on')},
-  h('aside',{className:cx('side',navOpen&&'open')},h('div',{className:'brand'},h('span',{className:'logo'},'S'),h('div',null,h('strong',null,'SMART'),h('small',null,'Contract Review'))),
-   h('nav',null,nav.map(([k,l,i])=>h('button',{key:k,type:'button',className:cx('nav',page===k&&'on'),onClick:()=>go(k),'aria-current':page===k?'page':undefined},h(Icon,{n:i}),l,k==='actions'&&acts.length?h('span',{className:'count'},acts.length):null))),
-   h('div',{className:'me'},h('span',{className:'avatar'},initials(user.name)),h('div',null,h('strong',null,user.name),h('small',null,G.name)),h(Btn,{kind:'ghost',icon:'logout','aria-label':'Sign out',onClick:()=>{setUser(null);setThread([]);}}))),
-  h('main',{className:'main'},h('div',{className:'topbar'},h(Btn,{kind:'ghost menu',icon:'menu','aria-label':'Menu',onClick:()=>setNavOpen(!navOpen)}),h('form',{className:'ask',onSubmit:e=>{e.preventDefault();askAI();}},h(Icon,{n:'spark'}),h('input',{value:q,onChange:e=>setQ(e.target.value),placeholder:'Ask anything about the pack…','aria-label':'Ask the pack'})),h(Btn,{kind:'ai',icon:'spark',onClick:()=>setAiOpen(!aiOpen)},'Assistant')),
-   (pages[page]||home)()),
-  aiPanel(),whyPanel());
+ const renderers={overview,review,actions:actionPage,trends,finance:financePage,people:peoplePage,org:orgPage,admin};
+ const cmOptions=[{value:'',label:allScope.length===1?allScope[0].name:'All contract managers ('+allScope.length+')'},...(allScope.length>1?allScope.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({value:c.id,label:c.name})):[])];
+ const label=page==='admin'?'Administration':nav.find(n=>n[0]===page)?.[2];
+ return h('div',{className:'app-shell'},h('aside',{className:cx('sidebar',menu&&'mobile-open')},h('div',{className:'sidebar-brand'},h(Button,{kind:'ghost mobile-nav-close',icon:'close','aria-label':'Close navigation',onClick:()=>setMenu(false)}),h('div',{className:'wordmark'},'smart',h('i',null,'/')),h('span',null,'CONTRACT WORKSPACE')),
+   h('nav',{'aria-label':'Main navigation'},h('span',{className:'nav-caption'},'WORKSPACE'),nav.map(([key,icon,l])=>h('button',{key,type:'button','aria-label':l,className:cx('nav-item',page===key&&'active'),onClick:()=>go(key)},h(Icon,{name:icon}),l,key==='actions'&&acts.filter(a=>a.run>=3).length>0&&h('span',{className:'nav-count'},acts.filter(a=>a.run>=3).length))),
+    isAdmin&&h('span',{className:'nav-caption manage-caption'},'MANAGE'),isAdmin&&h('button',{type:'button',className:cx('nav-item',page==='admin'&&'active'),onClick:()=>go('admin')},h(Icon,{name:'plug'}),'Admin')),
+   h('div',{className:'sidebar-bottom'},h('div',{className:'sample-status'},h('span'),h('div',null,h('b',null,'Pack data · '+monthLabel(latest(D))),h('small',null,'Encrypted · read-only'))),h('button',{type:'button',className:'profile-button',onClick:()=>{setPersona(user.key||'cm');setModal('profile');}},h('span',{className:'avatar'},initials(user.name)),h('span',null,h('b',null,user.name),h('small',null,user.role)),h(Icon,{name:'down',size:14})))),
+  h('div',{className:'main-shell'},h('header',{className:'topbar'},h('div',{className:'breadcrumb'},h(Button,{kind:'ghost mobile-menu',icon:'grid','aria-label':'Open navigation',onClick:()=>setMenu(m=>!m)}),h('span',null,'Workspace'),h(Icon,{name:'chevron',size:12}),h('b',null,label)),h('div',{className:'topbar-meta'},h(Icon,{name:'clock',size:14}),h('span',null,'Pack as at '+niceDate(D.meta.asOf)),h('span',{className:'topbar-divider'}),h(Badge,{tone:'demo'},'PROTOTYPE'))),
+   h('div',{className:'demo-banner'},h(Icon,{name:'info',size:14}),h('span',null,'Real data from the October 2026 contract review pack. SSO and live connections are simulated; status changes stay in this browser.')),
+   page!=='admin'&&h('section',{className:'global-controls','aria-label':'Portfolio filters'},h('div',{className:'filter-row'},h(Select,{label:'Review month',value:M,onChange:v=>setMonth(v),options:months.slice().reverse().map(m=>({value:m,label:monthLong(m)}))}),h(Select,{label:'Contract manager',value:cmF,onChange:setCmF,options:cmOptions}),
+     h('form',{className:'filter-search',onSubmit:e=>{e.preventDefault();askAI();}},h(Icon,{name:'spark',size:16}),h('input',{'aria-label':'Ask the pack',placeholder:'Ask the pack… e.g. who needs attention first?',value:q,onChange:e=>setQ(e.target.value)}))),
+    h('div',{className:'view-row'},h('div',{className:'flex items-center gap-2'},h('button',{type:'button',className:cx('view-chip',!attention&&'active'),onClick:()=>setAttention(false)},'Full portfolio'),h('button',{type:'button',className:cx('view-chip',attention&&'active'),onClick:()=>setAttention(true)},h('span',{className:'attention-dot'}),'Needs attention'),h('span',{className:'scope-count'},cms.length+' contract managers in view')),
+     h('div',{className:'view-actions'},h(Button,{kind:'ghost',icon:'spark',onClick:()=>setAiOpen(true)},'Assistant'),h(Button,{kind:'ghost',onClick:()=>{setCmF('');setAttention(false);setMonth(null);}},'Reset filters')))),
+   h('main',{id:'main-content'},(renderers[page]||overview)()),h('footer',{className:'app-footer'},h('span',null,'SMART / Contract Workspace'),h('span',null,'October 2026 pack · Encrypted in the browser · Art of the possible'))),
+  whyDrawer(),assistant(),
+  modal==='profile'&&h(Modal,{title:'Explore another profile',onClose:()=>setModal(null)},h(Select,{label:'Demo profile',value:persona,onChange:setPersona,options:ROLES.filter(([k])=>ex[k]).map(([k,l])=>({value:k,label:ex[k].name+' · '+l}))}),h('p',{className:'caption'},'Five example profiles until the group breakdown is agreed. In the build, SSO sets the profile from Entra groups.'),
+   h('div',{className:'modal-actions'},h(Button,{icon:'logout',onClick:()=>{setModal(null);setUser(null);setD(initialData);}},'Sign out'),h(Button,{kind:'primary',onClick:()=>{setModal(null);enter(D,persona);}},'Switch profile'))));
 }
 
 const SOURCES=[
@@ -222,25 +254,24 @@ const SOURCES=[
  ['Microsoft Entra ID','Profile groups, sign-in','Security groups scoped to SharePoint only','New security groups per profile group, SSO + SCIM as already done for Claude Enterprise.','Pattern proven','good'],
  ['Claude Enterprise','AI assistant','41–45 SMT seats','Model layer behind the assistant; kept swappable so the platform is not tied to one model.','Available','good']];
 
-// Everyone who can sign in: the hierarchy from the pack plus manual assignments.
+// Everyone in the pack hierarchy, for manual group assignment in Admin.
 function directory(D,assign={}){
  const out=new Map(),add=(name,group,title)=>{if(!name||out.has(name))return;out.set(name,{name,group:assign[name]||group,title});};
- for(const c of D.cms)add(c.opd,'opd',"Operations Director");
+ for(const c of D.cms)add(c.opd,'opd','Operations Director');
  for(const c of D.cms)add(c.bud,'bud','Business Unit Director');
  for(const c of D.cms)add(c.name,/account (director|manager)/i.test(c.title||'')?'ad':'cm',c.title||'Contract Manager');
- for(const p of D.extraUsers||[])add(p.name,p.group,p.title);
- add('Finance team','finance','Pack owner');add('QHSE team','qhse','QHSE');add('People team','people','HR');add('Platform admin','admin','Singulier demo');
  return [...out.values()].sort((a,b)=>a.name.localeCompare(b.name));
 }
 function finTotals(D,cms){const f=D.finance||{},xs=cms.map(c=>f[c.id]).filter(Boolean);if(!xs.length)return {};
  const dt=sum(xs.map(x=>x.debt?.total)),d60=sum(xs.map(x=>x.debt?.over60)),wt=sum(xs.map(x=>x.wip?.total)),w60=sum(xs.map(x=>x.wip?.over60));
  const soon=xs.flatMap(x=>x.renewals||[]).filter(r=>r.date&&r.date>=D.meta.asOf&&r.date<=addMonths(D.meta.asOf,6));
- return {debtTotal:dt||null,debtOver60Share:dt?d60/dt:null,wipTotal:wt||null,wipOver60Share:wt?w60/wt:null,quoteValue:sum(xs.map(x=>x.quotes?.value))||null,quoteCount:sum(xs.map(x=>x.quotes?.count))||null,renewals:xs.flatMap(x=>x.renewals||[]).length,renewalsSoon:soon.length,negJobs:sum(xs.map(x=>x.costIssues?.negJobs))||0};}
+ return {debtTotal:dt||null,debtOver60:d60||0,debtOver60Share:dt?d60/dt:null,wipTotal:wt||null,wipOver60Share:wt?w60/wt:null,quoteValue:sum(xs.map(x=>x.quotes?.value))||null,quoteCount:sum(xs.map(x=>x.quotes?.count))||null,renewals:xs.flatMap(x=>x.renewals||[]).length,renewalsSoon:soon.length};}
 function wfTotals(D,cms){const w=D.workforce||{},xs=cms.map(c=>w[c.id]).filter(Boolean),team=cms.flatMap(c=>teamOf(D,c));
- return {headcount:team.filter(e=>!e.vacancy).length,vacancies:team.filter(e=>e.vacancy).length,elearn:sum(xs.map(x=>x.elearn)),elearnPeople:sum(xs.map(x=>x.elearnPeople)),starters:sum(xs.map(x=>x.starters)),leavers:sum(xs.map(x=>x.leavers)),tupeOut:sum(xs.map(x=>x.tupeOut)),bradfordOver:sum(xs.map(x=>x.bradfordOver)),openHs:sum(xs.map(x=>x.openHs)),openHsOverdue:sum(xs.map(x=>x.openHsOverdue))};}
+ return {headcount:team.filter(e=>!e.vacancy).length,vacancies:team.filter(e=>e.vacancy).length,elearn:sum(xs.map(x=>x.elearn)),elearnPeople:sum(xs.map(x=>x.elearnPeople)),leavers:sum(xs.map(x=>x.leavers)),bradfordOver:sum(xs.map(x=>x.bradfordOver))};}
 function addMonths(d,n){const x=new Date(d+'T00:00:00Z');x.setUTCMonth(x.getUTCMonth()+n);return x.toISOString().slice(0,10);}
 
 module.exports=SmartPlatform;
+exports.examples=examples;
 exports.directory=directory;
 },
 1:function(module,exports,__require){
@@ -910,6 +941,10 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.1',date:'2026-12-03',title:'v0.3 design restored; five example sign-in profiles',items:[
+  'Restored the v0.3 login page, layout and stylesheet. v2 pages (CM pack, key actions, trends, finance, people, org chart, admin) now use the v0.3 components.',
+  'Sign-in offers five example profiles (contract manager, business unit director, operations director, central team, administrator) until the group breakdown is agreed. The named examples are picked from the pack data.',
+  'The "Why?" insight and the assistant open in the v0.3 side drawer. Only the org chart needed new styles.']},
  {version:'2.0',date:'2026-12-03',title:'Real pack data, hierarchy, org chart and AI assistant',items:[
   'Replaced the synthetic data with the October 2026 MASTER contract review pack: real CMs, BUDs, Op\'Ds, contracts, monthly section scores (Apr–Oct 2026) and per-KPI scores from the Scoring Matrix tab.',
   'Data is encrypted in the repository and decrypted in the browser after sign-in. Leaving reasons, dismissals, probation outcomes and individual absence scores are left out; those views show totals.',

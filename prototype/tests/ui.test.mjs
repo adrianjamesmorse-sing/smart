@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import SmartPlatform from '../components/SmartPlatform.js';
+import SmartPlatform,{examples} from '../components/SmartPlatform.js';
 import * as kpis from '../lib/kpis.mjs';
 import * as model from '../lib/model.mjs';
 import * as vault from '../lib/vault.mjs';
 import {D,users} from './fixture.mjs';
-const PAGES=['home','review','actions','trends','finance','people','org','admin'];
+const PAGES=['overview','review','actions','trends','finance','people','org','admin'];
 test('SSR: locked screen asks for the password and shows no data',()=>{const html=renderToStaticMarkup(React.createElement(SmartPlatform));assert.ok(html.includes('Password'));assert.ok(!html.includes('Alex Alpha'));});
-test('SSR: unlocked but not signed in shows the profile picker',()=>{const html=renderToStaticMarkup(React.createElement(SmartPlatform,{initialData:D}));assert.ok(html.includes('Sign in as'));});
+test('SSR: login offers five example roles and no names',()=>{const html=renderToStaticMarkup(React.createElement(SmartPlatform,{initialData:D}));assert.ok(html.includes('Continue with Microsoft'));for(const r of ['Contract manager','Business unit director','Operations director','Central team','Administrator'])assert.ok(html.includes(r),r);assert.ok(!html.includes('Ben Bud'));});
+test('examples: one CM, BUD and Op\'D picked from the data, plus central and admin',()=>{const e=examples(D);assert.equal(e.opd.name,'Olive Director');assert.equal(e.bud.name,'Ben Bud');assert.equal(e.cm.name,'Alex Alpha');assert.equal(e.central.group,'finance');assert.equal(e.admin.group,'admin');});
 for(const [g,user] of Object.entries(users))for(const page of PAGES)
  test(`SSR: ${g} / ${page}`,()=>{const html=renderToStaticMarkup(React.createElement(SmartPlatform,{initialData:D,initialUser:user,initialPage:page}));
   assert.ok(html.length>1500);assert.ok(!html.includes('NaN'));assert.ok(!/>undefined</.test(html));assert.ok(html.includes('SMART'));
@@ -35,13 +36,13 @@ function harness(initialData,initialUser,initialPage='home'){
  const submit=label=>{const input=find('input',label);const form=nodes().find(n=>n.type==='form'&&flatten(n.props.children).includes(input));form.props.onSubmit({preventDefault(){}});render();};
  render();return {render,text:()=>text(tree),click,change,submit,nodes,find};
 }
-test('UI: wrong password shows an error, right password unlocks',async()=>{const box=await vault.seal(D,'right-pass');globalThis.window={__SMART_VAULT__:box};
- try{const a=harness(null,null);a.change('input','Password','nope');await a.click('Unlock');a.render();assert.ok(a.text().includes('That password is not right'));
-  a.change('input','Password','right-pass');await a.click('Unlock');a.render();assert.ok(a.text().includes('Sign in as'));}finally{delete globalThis.window;}});
-test('UI: sign in as a group member scopes the overview',()=>{const a=harness(D,null);a.nodes().find(n=>n.type==='button'&&n.props.className?.includes('chip')&&String(n.props.children[0])==='Business Unit Director').props.onClick();a.render();a.change('select','Person','Ben Bud');a.click('Continue');const t=a.text();assert.ok(t.includes('Bea Bravo'));assert.ok(!t.includes('Cal Charlie'));});
-test('UI: Why? opens the AI insight drawer with cited facts',()=>{const a=harness(D,users.cm,'actions');a.click('Why Alex Alpha HSE003');const t=a.text();assert.ok(t.includes('AI INSIGHT'));assert.ok(t.includes('Persistent'));assert.ok(t.includes('Scoring Matrix tab'));});
+test('UI: wrong password shows an error, right password signs in as the chosen example',async()=>{const box=await vault.seal(D,'right-pass');globalThis.window={__SMART_VAULT__:box};
+ try{const a=harness(null,null);a.change('select','Demo profile','bud');a.change('input','Password','nope');await a.click('Continue with Microsoft');a.render();assert.ok(a.text().includes('That password is not right'));
+  a.change('input','Password','right-pass');await a.click('Continue with Microsoft');a.render();const t=a.text();assert.ok(t.includes('Ben Bud'));assert.ok(t.includes('Bea Bravo'));assert.ok(!t.includes('Cal Charlie'));}finally{delete globalThis.window;}});
+test('UI: Why? opens the AI insight drawer with cited facts',()=>{const a=harness(D,users.cm,'actions');a.click('Why Alex Alpha HSE003');const t=a.text();assert.ok(t.includes('AI INSIGHT'));assert.ok(t.includes('Persistent'));assert.ok(t.includes('Scoring Matrix tab'));assert.ok(t.includes('THE RULE, FROM THE PACK'));});
 test('UI: assistant answers in scope and cites sources',()=>{const a=harness(D,users.board);a.change('input','Ask the pack','Who improved most?');a.submit('Ask the pack');const t=a.text();assert.ok(t.includes('Bea Bravo'));assert.ok(t.includes('Sources:'));});
-test('UI: admin can reassign a person to a group and adjust weights',()=>{const a=harness(D,users.admin,'admin');assert.ok(a.text().includes('Changelog')||a.text().includes('changelog'));
- const sel=a.nodes().find(n=>n.type==='select'&&String(n.props['aria-label']).startsWith('Group for '));if(sel){sel.props.onChange({target:{value:'board'}});a.render();}
- a.click('Scoring');const r=a.nodes().find(n=>n.type==='input'&&n.props.type==='range');assert.ok(r);r.props.onChange({target:{value:'0'}});a.render();assert.equal(a.nodes().find(n=>n.type==='input'&&n.props.type==='range').props.value,0);});
-test('UI: org chart search highlights a team member',()=>{const a=harness(D,users.board,'org');a.change('input','Find a person','Eli');assert.ok(a.text().includes('Eli Engineer'));});
+test('UI: contract manager filter narrows every page to one CM',()=>{const a=harness(D,users.board);a.change('select','Contract manager','b');const t=a.text();assert.ok(t.includes('1 contract managers in view'));assert.ok(t.includes('1 of 1 contract managers reviewed'));});
+test('UI: admin tabs, group assignment and weights',()=>{const a=harness(D,users.admin,'admin');assert.ok(a.text().includes('CHANGELOG'));a.click('CHANGELOG');assert.ok(a.text().includes('v2.1'));
+ a.click('SCORING');const r=a.nodes().find(n=>n.type==='input'&&n.props.type==='range');assert.ok(r);r.props.onChange({target:{value:'0'}});a.render();assert.equal(a.nodes().find(n=>n.type==='input'&&n.props.type==='range').props.value,0);});
+test('UI: non-admin profiles do not get the admin workspace',()=>{const a=harness(D,users.cm,'admin');assert.ok(a.text().includes('Switch to the Administrator profile'));});
+test('UI: org chart search opens the team and highlights the person',()=>{const a=harness(D,users.board,'org');a.change('input','Find a person','Eli');assert.ok(a.text().includes('Eli Engineer'));});

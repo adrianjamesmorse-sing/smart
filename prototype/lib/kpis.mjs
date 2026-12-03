@@ -95,6 +95,10 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.1',date:'2026-12-03',title:'v0.3 design restored; five example sign-in profiles',items:[
+  'Restored the v0.3 login page, layout and stylesheet. v2 pages (CM pack, key actions, trends, finance, people, org chart, admin) now use the v0.3 components.',
+  'Sign-in offers five example profiles (contract manager, business unit director, operations director, central team, administrator) until the group breakdown is agreed. The named examples are picked from the pack data.',
+  'The "Why?" insight and the assistant open in the v0.3 side drawer. Only the org chart needed new styles.']},
  {version:'2.0',date:'2026-12-03',title:'Real pack data, hierarchy, org chart and AI assistant',items:[
   'Replaced the synthetic data with the October 2026 MASTER contract review pack: real CMs, BUDs, Op\'Ds, contracts, monthly section scores (Apr–Oct 2026) and per-KPI scores from the Scoring Matrix tab.',
   'Data is encrypted in the repository and decrypted in the browser after sign-in. Leaving reasons, dismissals, probation outcomes and individual absence scores are left out; those views show totals.',

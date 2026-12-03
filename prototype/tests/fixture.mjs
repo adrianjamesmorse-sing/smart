@@ -35,4 +35,4 @@ export const D={
   cci:[{person:'Alex Alpha',months:{'2026-10':{planned:4,done:3}}}],elearning:[{person:'Eli Engineer',notStarted:2,partial:1}]},
  company:{ewmc:null,costIssues:3}
 };
-export const users={board:{group:'board',name:'Bo Board'},opd:{group:'opd',name:'Olive Director'},bud:{group:'bud',name:'Ben Bud'},cm:{group:'cm',name:'Alex Alpha'},admin:{group:'admin',name:'Ada Admin'},finance:{group:'finance',name:'Fin Lead'}};
+export const users={board:{key:'board',group:'board',name:'Bo Board',role:'Board'},opd:{key:'opd',group:'opd',name:'Olive Director',role:'Operations Director'},bud:{key:'bud',group:'bud',name:'Ben Bud',role:'Business Unit Director'},cm:{key:'cm',group:'cm',name:'Alex Alpha',role:'Contract Manager'},admin:{key:'admin',group:'admin',name:'Platform admin',role:'Administrator'},finance:{key:'central',group:'finance',name:'Central team',role:'Finance, QHSE and People'}};

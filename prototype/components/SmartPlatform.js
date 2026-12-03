@@ -51,7 +51,7 @@ const secPts=(v,n)=>v==null?'No score':pts(v*n)+' of '+n+' points · target '+n;
 function TrafficLight({state}){const label={red:'Red',amber:'Amber',green:'Green'}[state];return h('span',{className:'tlight',role:'img','aria-label':label,title:label},['red','amber','green'].map(c=>h('i',{key:c,className:cx(c,c===state&&'on')})));}
 const garState=v=>v>=1?'green':v>=.5?'amber':'red';
 const GAR=({v})=>v==null?h('span',{className:'muted'},'–'):h(TrafficLight,{state:garState(v)});
-const TL_KEY=[['green','Met the green target','1 point'],['amber','Partly met','0.5 points'],['red','Not met','0 points']];
+const TL_KEY=[['green','Met','1 point'],['amber','Partly met','0.5 points'],['red','Not met','0 points']];
 function TrafficKey(){return h('span',{className:'tl-key'},TL_KEY.map(([c,l,p])=>h('span',{key:c,className:'tl-key-item'},h(TrafficLight,{state:c}),h('span',null,h('b',null,l),' · '+p))));}
 const pctCell=v=>v==null?h('span',{className:'muted'},'–'):h('span',{className:v<.75?'negative':v>=.85?'positive':''},pct(v));
 

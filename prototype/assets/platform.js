@@ -52,7 +52,7 @@ const secPts=(v,n)=>v==null?'No score':pts(v*n)+' of '+n+' points · target '+n;
 function TrafficLight({state}){const label={red:'Red',amber:'Amber',green:'Green'}[state];return h('span',{className:'tlight',role:'img','aria-label':label,title:label},['red','amber','green'].map(c=>h('i',{key:c,className:cx(c,c===state&&'on')})));}
 const garState=v=>v>=1?'green':v>=.5?'amber':'red';
 const GAR=({v})=>v==null?h('span',{className:'muted'},'–'):h(TrafficLight,{state:garState(v)});
-const TL_KEY=[['green','Met the green target','1 point'],['amber','Partly met','0.5 points'],['red','Not met','0 points']];
+const TL_KEY=[['green','Met','1 point'],['amber','Partly met','0.5 points'],['red','Not met','0 points']];
 function TrafficKey(){return h('span',{className:'tl-key'},TL_KEY.map(([c,l,p])=>h('span',{key:c,className:'tl-key-item'},h(TrafficLight,{state:c}),h('span',null,h('b',null,l),' · '+p))));}
 const pctCell=v=>v==null?h('span',{className:'muted'},'–'):h('span',{className:v<.75?'negative':v>=.85?'positive':''},pct(v));
 
@@ -1055,6 +1055,8 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.14',date:'2026-12-03',title:'Colour key: "Met"',items:[
+  'The colour key reads "Met · 1 point" instead of "Met the green target", matching "Partly met" and "Not met".']},
  {version:'2.13',date:'2026-12-03',title:'Plans on actions, cost of each warning, clearer Why? header',items:[
   'Each action has a plan: owner (defaults to the contract manager), due month (defaults to the next review month), status and a one-line note. Edit it in the Why? panel; Key actions shows Owner, Due and Note columns and flags overdue items. Actions logged in the pack pre-fill the plan.',
   'Plans are saved on this device only (no shared backend in the prototype).',

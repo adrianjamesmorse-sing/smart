@@ -163,8 +163,8 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
    h('div',{className:'stats-grid'},SECTIONS.map(s=>h(Stat,{key:s.key,label:s.long.toUpperCase(),value:pct(sectionPct(cm,s.key,lm)),detail:h(React.Fragment,null,secPts(sectionPct(cm,s.key,lm),sectionKpis(s.key).length),h('br'),'Trend score '+(sectionScore4(D,cm,s.key,lm)??0).toFixed(1)+' of 4 · '+scoreLabel(sectionScore4(D,cm,s.key,lm))),tone:sectionPct(cm,s.key,lm)<.75?'adverse':''}))),
    h('div',{className:'info-block'},h(Icon,{name:'info'}),h('p',null,'Cumulative '+pct(cumPct(cm,lm),1)+' ('+(cumPct(cm,lm)==null?'–':pts(cumPct(cm,lm)*30))+' of 30 points) · contract score '+(overall4(D,cm,lm,weights)??0).toFixed(1)+' of 4'),h(TrafficKey)),
    SECTIONS.map(s=>h('section',{className:'panel',key:s.key},sectionTitle(s.long),
-    table(['KPI and green target',...hist.map(monthLabel),'Trend score (0–4)',''],sectionKpis(s.key).map(k=>{const v=cm.kpi?.[lm]?.[k.code],a={id:cm.id+':'+k.code,cmId:cm.id,cm:cm.name,code:k.code,kpi:k,month:lm,value:v,score:kpiScore4(D,cm,k.code,lm),run:redRun(D,cm,k.code,lm)};
-     return h('tr',{key:k.code},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>setWhy(a)},k.code+' · '+k.title),h('small',null,'Target: '+k.g)),...hist.map(m=>h('td',{key:m},h(GAR,{v:cm.kpi?.[m]?.[k.code]}))),h('td',null,h(ScorePips,{score:a.score,word:false})),h('td',null,v!=null&&v<1?whyBtn(a):h(Button,{kind:'ghost compact','aria-label':'Rule for '+k.code,onClick:()=>setWhy(a)},'Rule')));})))),
+    table(['KPI and green target',...hist.map(monthLabel),'Trend score (0–4)'],sectionKpis(s.key).map(k=>{const v=cm.kpi?.[lm]?.[k.code],a={id:cm.id+':'+k.code,cmId:cm.id,cm:cm.name,code:k.code,kpi:k,month:lm,value:v,score:kpiScore4(D,cm,k.code,lm),run:redRun(D,cm,k.code,lm)};
+     return h('tr',{key:k.code,className:'row-link',onClick:()=>setWhy(a),title:'Open the rule and history for '+k.code},h('td',null,h('button',{type:'button',className:'cell-link','aria-label':'Open '+k.code+' '+k.title,onClick:e=>{e.stopPropagation?.();setWhy(a);}},k.code+' · '+k.title),h('small',null,'Target: '+k.g)),...hist.map(m=>h('td',{key:m},h(GAR,{v:cm.kpi?.[m]?.[k.code]}))),h('td',{className:'row-end'},h('span',{className:'row-end-in'},h(ScorePips,{score:a.score,word:false}),h(Icon,{name:'chevron',size:16}))));})))),
    h('section',{className:'panel'},sectionTitle('Actions logged in the pack'),logged.length?table(['KPI','Action','Owner','Due','Status'],logged.map((a,i)=>h('tr',{key:i},h('td',null,a.kpi||'–'),h('td',null,a.text),h('td',null,a.owner||'–'),h('td',null,a.due?niceDate(a.due):'–'),h('td',null,a.status?h(Badge,null,a.status):'–')))):h(Empty,{title:'No logged actions',text:'Nothing logged for this contract manager in the October workbook.'}))));}
 
  function actionPage(){const shown=acts.filter(a=>(actionState==='All'||actionState==='Not done'&&a.status!=='Done'||actionState==='Persistent'&&a.run>=3||actionState==='HSE'&&a.kpi.section==='HSE'||actionState==='Done'&&a.status==='Done')&&(a.cm+' '+a.code+' '+a.kpi.title).toLowerCase().includes(actionQuery.toLowerCase()));
@@ -1059,6 +1059,9 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.21',date:'2026-12-03',title:'CM pack: click any KPI row',items:[
+  'Each KPI row in the CM pack opens its rule, history and evidence when clicked. Rows highlight on hover and end with an arrow to show they can be opened.',
+  'The separate "Rule" and "Why?" column is removed; clicking the row does the same.']},
  {version:'2.20',date:'2026-12-03',title:'Filters in the top bar',items:[
   'The review month and contract manager filters sit in the top bar, next to "Ask the assistant", on every page except Admin.',
   'The separate filter strip is gone, with its "contract managers in view" count and "Reset filters" link. To see everyone again, choose "All contract managers".',

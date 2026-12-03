@@ -95,6 +95,9 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.21',date:'2026-12-03',title:'CM pack: click any KPI row',items:[
+  'Each KPI row in the CM pack opens its rule, history and evidence when clicked. Rows highlight on hover and end with an arrow to show they can be opened.',
+  'The separate "Rule" and "Why?" column is removed; clicking the row does the same.']},
  {version:'2.20',date:'2026-12-03',title:'Filters in the top bar',items:[
   'The review month and contract manager filters sit in the top bar, next to "Ask the assistant", on every page except Admin.',
   'The separate filter strip is gone, with its "contract managers in view" count and "Reset filters" link. To see everyone again, choose "All contract managers".',

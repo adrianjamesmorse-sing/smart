@@ -83,6 +83,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  const [why,setWhy]=useState(null);
  const [scoreOpen,setScoreOpen]=useState(false);
  const [weights,setWeights]=useState(DEFAULT_WEIGHTS);
+ const [marginT,setMarginT]=useState({amber:.2,red:.1});
  const [assign,setAssign]=useState({});
  const [adminTab,setAdminTab]=useState('Profile groups');
  const [plans,setPlansRaw]=useState(()=>{try{return JSON.parse(globalThis.localStorage?.getItem('smart.plans.v1')||'{}')||{};}catch{return {};}});
@@ -190,6 +191,22 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  function financePage(){const f=D.finance||{},r=cms.map(c=>({c,x:f[c.id]})).filter(o=>o.x);
   return h('div',{className:'page-content'},sectionTitle('Finance'),
    h('div',{className:'stats-grid'},h(Stat,{label:'TOTAL DEBT',value:shortMoney(fin.debtTotal),detail:pct(fin.debtOver60Share)+' over 60 days',tone:fin.debtOver60Share>.2?'adverse':''}),h(Stat,{label:'WIP',value:shortMoney(fin.wipTotal),detail:pct(fin.wipOver60Share)+' over 60 days',tone:fin.wipOver60Share>.2?'adverse':''}),h(Stat,{label:'OPEN QUOTES',value:shortMoney(fin.quoteValue),detail:(fin.quoteCount??0)+' quotes'}),h(Stat,{label:'RENEWALS',value:fin.renewals??0,detail:(fin.renewalsSoon??0)+' in the next 6 months'})),
+   (()=>{const quoted=r.filter(({x})=>x.quotes?.avgMargin!=null).map(({c,x})=>({label:c.name,v:x.quotes.avgMargin,sub:x.quotes.count+(x.quotes.count===1?' open quote':' open quotes')})).sort((a,b)=>a.v-b.v);
+     const jobs=r.flatMap(({c,x})=>(x.costIssues?.items||[]).filter(it=>/negative/i.test(it.issue||'')||(it.diff??0)<0).map(it=>({...it,cm:c.name}))).sort((a,b)=>(a.diff??0)-(b.diff??0));
+     const gaps=r.filter(({x})=>x.maint||x.renewals?.length).map(({c,x})=>({c,v:x.maint?.variance??null,mis:(x.renewals||[]).filter(rn=>rn.variance!=null&&Math.abs(rn.variance)>=1).length}));
+     const flag='Flags: red below '+Math.round(marginT.red*100)+'%, amber below '+Math.round(marginT.amber*100)+'% (proposed; set in Admin)';
+     return h(React.Fragment,null,
+      h('section',{className:'panel'},sectionTitle('Margin watch',flag),
+       h('div',{className:'fin-block'},h('h3',null,'Quoted margin by contract manager'),quoted.length?h(MarginBars,{rows:quoted,T:marginT}):h(Empty,{title:'No quote margins in the pack for this view',text:'The open quotes list has no margin for these contract managers.'})),
+       h('div',{className:'fin-block'},h('h3',null,'Jobs losing money'),jobs.length?table(['Site','Job','Issue','Difference','Contract manager'],jobs.slice(0,10).map((j,i)=>h('tr',{key:i},h('td',null,h('span',{className:'renew-cell'},h(TrafficLight,{state:'red'}),j.site||'–')),h('td',null,j.job||'–',j.desc&&h('small',null,j.desc)),h('td',null,j.issue||'–'),h('td',{className:'negative'},money(j.diff)),h('td',null,j.cm)))):h(Empty,{title:'No negative-margin jobs in the pack for this view',text:'Cost analysis lists no job below zero margin.'})),
+       h('div',{className:'fin-block'},h('h3',null,'Billing and renewal gaps'),gaps.length?table(['Contract manager','Billed vs pro-rata','Renewals with value mismatch'],gaps.map(({c,v,mis})=>h('tr',{key:c.id},h('td',null,c.name),h('td',null,v==null?'–':h('span',{className:'renew-cell'},h(TrafficLight,{state:v<0?'red':'green'}),h('span',{className:v<0?'negative':''},money(v)))),h('td',null,mis?h('span',{className:'renew-cell'},h(TrafficLight,{state:'amber'}),String(mis)):'0')))):h(Empty,{title:'No billing or renewal data for this view',text:'Nothing in the maintenance tracker or renewals list.'}))),
+      h('section',{className:'panel example-panel'},sectionTitle('Gross margin by site',null,h(Badge,{tone:'demo'},'EXAMPLE DATA')),
+       h('div',{className:'example-note'},h(Icon,{name:'info',size:16}),h('p',null,h('b',null,'Illustration only. These are not SMART figures. '),'Real margin by site needs revenue and cost per job from Evision 365 job costing. This shows how the view would work once connected.')),
+       h('div',{className:'fin-block'},h(MarginBars,{rows:EXAMPLE_SITES.map(([l,t,v])=>({label:l,sub:t,v})).sort((a,b)=>a.v-b.v),T:marginT,example:true}))),
+      h('section',{className:'panel'},sectionTitle('Cost control'),
+       table(['Contract manager','Consumables','Comprehensive spend','Overtime'],cms.map(c=>{const lm=lastReviewed(D,c,M),hist=reviewedMonths(D,c,M).slice(-4);
+        const cell=code=>{const v=lm?c.kpi?.[lm]?.[code]:null;if(v==null)return h('td',{key:code},h('span',{className:'muted'},'–'));const off=hist.filter(m=>(c.kpi?.[m]?.[code]??1)<1).length;return h('td',{key:code},h('span',{className:'renew-cell'},h(GAR,{v}),h('span',null,off?off+' of last '+hist.length+' reviews off target':'On target')));};
+        return h('tr',{key:c.id},h('td',null,c.name),cell('F004'),cell('F005'),cell('F010'));}))));})(),
    h('section',{className:'panel'},sectionTitle('By contract manager','Totals may be understated (incomplete extract)'),r.length?table(['Contract manager','Debt','Over 60 days','WIP','Over 60 days','Quotes','Renewals','F001','F003'],r.map(({c,x})=>{const lm=lastReviewed(D,c,M);return h('tr',{key:c.id},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>openCm(c.id)},c.name)),h('td',null,money(x.debt?.total)),h('td',{className:x.debt?.over60Share>.2?'negative':''},pct(x.debt?.over60Share)),h('td',null,money(x.wip?.total)),h('td',{className:x.wip?.over60Share>.2?'negative':''},pct(x.wip?.over60Share)),h('td',null,x.quotes?money(x.quotes.value):'–'),h('td',null,x.renewals?.length||0),h('td',null,h(GAR,{v:c.kpi?.[lm]?.F001})),h('td',null,h(GAR,{v:c.kpi?.[lm]?.F003})));})):h(Empty,{title:'No finance rows',text:'No finance rows matched to these contract managers.'})),
    h('section',{className:'panel'},sectionTitle('Renewals'),(rn=>rn.length?table(['Contract','Contract manager','Renewal date','Status'],rn.map((x,i)=>h('tr',{key:i},h('td',null,x.contract),h('td',null,x.cm),h('td',null,niceDate(x.date)),h('td',null,x.status?h(Badge,{tone:'neutral'},x.status):'–')))):h(Empty,{title:'No renewals listed'}))(r.flatMap(({c,x})=>(x.renewals||[]).map(rn=>({...rn,cm:c.name}))).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,40))));}
 
@@ -281,7 +298,10 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
    table(['Group','Sees','Example profile','People in the pack'],GROUPS.map(g=>{const members=people.filter(p=>p.group===g.id),e=Object.values(ex).find(x=>x&&x.group===g.id);return h('tr',{key:g.id},h('td',null,h('b',null,g.name),h('small',null,g.desc)),h('td',null,g.view),h('td',null,e?e.name:'–'),h('td',null,members.length?h('select',{'aria-label':'Assign to '+g.name,value:'',onChange:e=>{if(e.target.value)setAssign({...assign,[e.target.value]:g.id});}},h('option',{value:''},members.length+' people · move someone here…'),people.filter(p=>p.group!==g.id).map(p=>h('option',{key:p.name,value:p.name},p.name))):h('span',{className:'muted'},'None yet')));})));
   if(adminTab==='Scoring')content=h('section',{className:'panel'},sectionTitle('Section weights','Default is the pack\'s own weighting: one point per KPI (HSE 5, HR 6, Ops 5, Finance 14). Change a weight to see every score update.',h(Button,{onClick:()=>setWeights(DEFAULT_WEIGHTS)},'Reset to pack weighting')),
    SECTIONS.map(s=>h('label',{key:s.key,className:'weight-row'},h('span',null,s.long),h('input',{type:'range',min:0,max:20,value:weights[s.key],onChange:e=>setWeights({...weights,[s.key]:+e.target.value}),'aria-label':s.label+' weight'}),h('b',null,weights[s.key]))),
-   h('label',{className:'weight-row'},h('span',null,'Bradford threshold'),h('input',{type:'range',min:50,max:500,step:25,value:bradT,onChange:e=>setBradT(+e.target.value),'aria-label':'Bradford threshold'}),h('b',null,bradT)),h('p',{className:'caption',style:{padding:'0 24px 12px'}},'Bradford Factor = S² × D (spells of absence squared × days absent). Above the threshold prompts a conversation, not an automatic fail. HR06 gives no threshold; 100 is the default.'),
+   h('label',{className:'weight-row'},h('span',null,'Bradford threshold'),h('input',{type:'range',min:50,max:500,step:25,value:bradT,onChange:e=>setBradT(+e.target.value),'aria-label':'Bradford threshold'}),h('b',null,bradT)),
+   h('label',{className:'weight-row'},h('span',null,'Low margin: amber below'),h('input',{type:'range',min:0,max:40,step:1,value:Math.round(marginT.amber*100),onChange:e=>{const a=+e.target.value/100;setMarginT(t=>({amber:a,red:Math.min(t.red,a)}));},'aria-label':'Amber margin threshold'}),h('b',null,Math.round(marginT.amber*100)+'%')),
+   h('label',{className:'weight-row'},h('span',null,'Low margin: red below'),h('input',{type:'range',min:-10,max:40,step:1,value:Math.round(marginT.red*100),onChange:e=>{const v=+e.target.value/100;setMarginT(t=>({red:v,amber:Math.max(t.amber,v)}));},'aria-label':'Red margin threshold'}),h('b',null,Math.round(marginT.red*100)+'%')),
+   h('p',{className:'caption',style:{padding:'0 24px 12px'}},'Low-margin thresholds are proposed defaults (amber below 20%, red below 10%), to agree with SMART Finance. They drive the flags on the Finance page.'),h('p',{className:'caption',style:{padding:'0 24px 12px'}},'Bradford Factor = S² × D (spells of absence squared × days absent). Above the threshold prompts a conversation, not an automatic fail. HR06 gives no threshold; 100 is the default.'),
    sectionTitle('0–4 score','Built from the pack\'s G/A/R history. Proposed; to agree with SMART.'),h('div',{className:'scale-list'},SCORE_LABELS.map((l,i)=>h('div',{key:l,className:'scale-row'},h(ScorePips,{score:i}),h('p',null,['Red three reviews running','Red this review','Amber this review','Green this review','Green three reviews running'][i])))));
   if(adminTab==='Data sources')content=h('section',{className:'panel'},sectionTitle('Data sources','What feeds each tab today, and how the build would connect. From the 2 December architecture session.'),table(['System','Tabs','Today','Connection route','Status'],SOURCES.map(s=>h('tr',{key:s[0]},h('td',null,h('b',null,s[0])),h('td',null,s[1]),h('td',null,s[2]),h('td',null,s[3]),h('td',null,h(Badge,{tone:{good:'success',watch:'warning',bad:'danger',none:'neutral'}[s[5]]},s[4]))))),h('p',{className:'caption',style:{padding:'14px 24px'}},'Prototype data: '+(D.meta.source||[]).join('; ')+'. Built '+niceDate(D.meta.built)+'.'));
   if(adminTab==='Changelog')content=h('section',{className:'panel'},sectionTitle('Changelog','What changed from one version to the next.'),CHANGELOG.map(c=>h('article',{key:c.version,className:'drawer-note changelog-entry'},h('div',{className:'split'},h('b',null,'v'+c.version+' · '+c.title),h('small',null,niceDate(c.date))),h('ul',null,c.items.map((t,i)=>h('li',{key:i},t))))));
@@ -372,6 +392,18 @@ function directory(D,assign={}){
  for(const c of D.cms)add(c.name,/account (director|manager)/i.test(c.title||'')?'ad':'cm',c.title||'Contract Manager');
  return [...out.values()].sort((a,b)=>a.name.localeCompare(b.name));
 }
+const marginState=(v,T)=>v==null?null:v<T.red?'red':v<T.amber?'amber':'green';
+const pctM=v=>v==null?'–':(v*100).toFixed(1)+'%';
+// Horizontal margin bars with the low-margin thresholds drawn as lines. Status colour always comes with a light and the value.
+function MarginBars({rows,T,example=false}){const max=Math.max(.4,...rows.map(r=>r.v||0)),x=v=>Math.max(0,Math.min(1,v/max))*100;
+ return h('div',{className:cx('mbars',example&&'example')},
+  h('div',{className:'mbar-row mbar-scale','aria-hidden':true},h('span'),h('div',{className:'mbar-axis'},h('i',{style:{left:x(T.red)+'%'}},'red '+Math.round(T.red*100)+'%'),h('i',{style:{left:x(T.amber)+'%'}},'amber '+Math.round(T.amber*100)+'%')),h('span')),
+  rows.map((r,i)=>{const st=marginState(r.v,T);return h('div',{key:i,className:'mbar-row',title:r.label+': '+pctM(r.v)+(r.sub?' · '+r.sub:'')},
+   h('span',{className:'mbar-label'},h('b',null,r.label),r.sub&&h('small',null,r.sub)),
+   h('div',{className:'mbar-track'},h('span',{className:cx('mbar-fill',st),style:{width:x(r.v)+'%'}}),h('i',{className:'mbar-th',style:{left:x(T.red)+'%'}}),h('i',{className:'mbar-th',style:{left:x(T.amber)+'%'}})),
+   h('span',{className:'mbar-val'},h('b',{className:st==='red'?'negative':''},pctM(r.v)),h(TrafficLight,{state:st})));}));}
+const EXAMPLE_SITES=[['Example site A','Office',.29],['Example site B','Retail',.25],['Example site C','Education',.22],['Example site D','Office',.19],['Example site E','Healthcare',.17],['Example site F','Retail',.14],['Example site G','Industrial',.12],['Example site H','Office',.09],['Example site I','Leisure',.06],['Example site J','Retail',-.02]];
+
 const RENEW_DONE=/complete|renewed|signed|done|closed/i;
 // Renewals from the F007 list that need attention: overdue, or due in the next 6 months.
 function renewalsDue(D,cms){const f=D.finance||{},asOf=D.meta.asOf,day=86400000;
@@ -1059,6 +1091,11 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.26',date:'2026-12-03',title:'Finance: margin watch, example margin by site, cost control',items:[
+  'Margin watch, from pack data: quoted margin by contract manager against the low-margin thresholds; jobs losing money (negative-margin jobs from cost analysis, by site, with the £ difference); billing and renewal gaps (billed vs pro-rata, renewals whose value does not match).',
+  'Gross margin by site: an illustration with example sites and example figures, clearly marked as not SMART data. Real margin by site needs Evision 365 job costing.',
+  'Low-margin thresholds: amber below 20% and red below 10% by default (proposed, to agree with SMART Finance), adjustable in Admin → Scoring.',
+  'Cost control: consumables, comprehensive spend and overtime per contract manager, with the current traffic light and how many of the last four reviews were off target.']},
  {version:'2.25',date:'2026-12-03',title:'Key actions: severity shows the traffic light only',items:[
   'The Severity column shows only the traffic light. The cost (e.g. "−20% HSE · −3.3% overall") and "Persistent" are still in the side panel, and the Persistent filter still works.']},
  {version:'2.24',date:'2026-12-03',title:'Key actions: business work only',items:[

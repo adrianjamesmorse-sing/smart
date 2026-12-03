@@ -95,6 +95,11 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.26',date:'2026-12-03',title:'Finance: margin watch, example margin by site, cost control',items:[
+  'Margin watch, from pack data: quoted margin by contract manager against the low-margin thresholds; jobs losing money (negative-margin jobs from cost analysis, by site, with the £ difference); billing and renewal gaps (billed vs pro-rata, renewals whose value does not match).',
+  'Gross margin by site: an illustration with example sites and example figures, clearly marked as not SMART data. Real margin by site needs Evision 365 job costing.',
+  'Low-margin thresholds: amber below 20% and red below 10% by default (proposed, to agree with SMART Finance), adjustable in Admin → Scoring.',
+  'Cost control: consumables, comprehensive spend and overtime per contract manager, with the current traffic light and how many of the last four reviews were off target.']},
  {version:'2.25',date:'2026-12-03',title:'Key actions: severity shows the traffic light only',items:[
   'The Severity column shows only the traffic light. The cost (e.g. "−20% HSE · −3.3% overall") and "Persistent" are still in the side panel, and the Persistent filter still works.']},
  {version:'2.24',date:'2026-12-03',title:'Key actions: business work only',items:[

@@ -339,3 +339,15 @@ button.org-card:hover{border-color:#c9d3ad;background:#fafbf7}.org-card.top{back
 .top-filters{display:flex;align-items:center;gap:14px;margin-right:6px}.top-filters .select-field{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0}.top-filters .select-field>span{font-size:12px;color:#89917f;white-space:nowrap}.top-filters select{border:1px solid #dfe3d6;border-radius:6px;height:36px;padding:0 30px 0 10px;font-size:13px;font-weight:500;color:#252924;background-color:#fff;max-width:220px}@media(max-width:1180px){.top-filters .select-field>span{display:none}}@media(max-width:720px){.top-filters select{max-width:120px;font-size:12px}}
 tr.row-link{cursor:pointer;transition:background .12s}tr.row-link:hover{background:#f3f6ea}tr.row-link:hover .cell-link{color:var(--green-deep);text-decoration:underline}.row-end-in{display:flex;align-items:center;justify-content:space-between;gap:12px}.row-end-in>svg{color:#a8af9e;flex-shrink:0}tr.row-link:hover .row-end-in>svg{color:var(--green-deep)}
 .stat-light{display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:0;text-transform:none;color:#3f4a37;font-weight:600}
+
+/* v2.26 finance */
+.fin-block{padding:4px 24px 22px}.fin-block>h3{font-size:15px;margin:10px 0 12px}.fin-block .table-wrap{margin:0 -24px}
+.mbars{display:flex;flex-direction:column;gap:6px}.mbar-row{display:grid;grid-template-columns:minmax(150px,1.1fr) 3fr minmax(110px,.6fr);gap:16px;align-items:center;padding:4px 0}
+.mbar-label{display:flex;flex-direction:column}.mbar-label b{font-size:13px;font-weight:600}.mbar-label small{font-size:12px;color:#858b7d}
+.mbar-track{position:relative;height:14px;background:#f1f2ec;border-radius:0 4px 4px 0}.mbar-fill{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:#8fb339}.mbar-fill.amber{background:#dfa526}.mbar-fill.red{background:#c0503d}
+.mbar-th{position:absolute;top:-4px;bottom:-4px;border-left:1.5px dashed #9aa08f}.mbar-val{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:13px}
+.mbar-scale{padding:0}.mbar-axis{position:relative;height:18px}.mbar-axis i{position:absolute;transform:translateX(-50%);font-style:normal;font-size:11px;color:#858b7d;white-space:nowrap}
+.mbars.example .mbar-fill{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 4px,transparent 4px 8px)}
+.example-panel{border-style:dashed}.example-note{display:flex;gap:10px;align-items:flex-start;margin:0 24px 8px;padding:12px 14px;border-radius:8px;background:#fbf4e4;color:#6b5320;font-size:13px}.example-note p{margin:0}.example-note svg{flex-shrink:0;margin-top:2px}
+@media(max-width:720px){.mbar-row{grid-template-columns:1fr;gap:6px}.mbar-scale{display:none}}
+.fin-block .table-wrap{width:calc(100% + 48px)}

@@ -95,6 +95,8 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.25',date:'2026-12-03',title:'Key actions: severity shows the traffic light only',items:[
+  'The Severity column shows only the traffic light. The cost (e.g. "−20% HSE · −3.3% overall") and "Persistent" are still in the side panel, and the Persistent filter still works.']},
  {version:'2.24',date:'2026-12-03',title:'Key actions: business work only',items:[
   'Key actions and "Needs your attention" list only business actions, named for the work to do, e.g. "Renew the contract", "Collect overdue debt", "Approve and pay purchase invoices".',
   'Ten KPIs that measure data quality or record-keeping no longer create actions: HSE004 hazard reporting, HSE005 Risk Radar, HR01 business structure, OP004 support meetings, F002 expenses, F003.1 cost analysis, F006 maintenance billing, F009 credit notes, F011 open quotations and F000 actions from last review. They still count in the score and show in the CM pack.',

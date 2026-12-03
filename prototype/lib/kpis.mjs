@@ -95,6 +95,9 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.22',date:'2026-12-03',title:'Key actions: click any row',items:[
+  'Each row in Key actions opens the side panel with the rule, the facts and the plan. Rows highlight on hover and end with an arrow.',
+  'The "Plan" column is removed; clicking the row does the same. The status drop-down still works in place.']},
  {version:'2.21',date:'2026-12-03',title:'CM pack: click any KPI row',items:[
   'Each KPI row in the CM pack opens its rule, history and evidence when clicked. Rows highlight on hover and end with an arrow to show they can be opened.',
   'The separate "Rule" and "Why?" column is removed; clicking the row does the same.']},

@@ -95,6 +95,9 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.18',date:'2026-12-03',title:'One "Contracts that need your attention" table',items:[
+  'My overview: the renewals panel and the scores table are merged into one table, "Contracts that need your attention". Each row shows the section scores, trend score, change vs last review and the next renewal with its traffic light, date and days to go (plus a count if more renewals are due).',
+  'The colour key subtitle is removed.']},
  {version:'2.17',date:'2026-12-03',title:'Next step on each warning; assistant in the top bar',items:[
   'My overview: each item in "Needs your attention" shows the key action to take instead of the % cost. It shows the plan note if one is set, otherwise a suggested next step drawn from the KPI\'s green rule. The cost stays in Key actions and the Why? panel.',
   'The assistant has one entry point: an "Ask the assistant" button in the top bar on every page. The duplicate "Assistant" button and "Ask the pack" box in the filter bar are gone.']},

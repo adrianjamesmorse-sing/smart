@@ -1,235 +1,247 @@
 /*! SMART illustrative prototype. React, React DOM and Scheduler are MIT licensed. See THIRD_PARTY_NOTICES.md. */
 (function(){'use strict';const modules={0:function(module,exports,__require){
 const React = __require(1); const {useState,useEffect,useRef}=React;
-const {PEOPLE,SITES,SNAPSHOTS,PERIODS,TODAY,MEASURES,INITIAL_ACTIONS,INITIAL_NOTES,ENGINEERS,CONNECTIONS,WORKFORCE,ACCESS,TRADES}=__require(2);
-const {money,shortMoney,pct,sum,month,niceDate,actualLabour,forecastLabour,gapHours,scopedSites,rowsFor,aggregate,exceptions,isOverdue,packRows,trend,eligibleCover,csv,agenda,margin,marginTotals,marginBy,GM_TARGET,REVENUE_TYPES,SCORE_LABELS,DEFAULT_WEIGHTS,scoreMeasure,contractScore,portfolioScore,scoreTrend,isCompliant,readiness,bradford,serviceYears,expiringQuals,workforceFor,availability,skillsMatrix,agencySwap,AGENCY_RATE,whatIfMargin,skillsForecast,FORECAST_HORIZONS,renewalRadar,mostImproved,demoKey}=__require(3);
+const {KPIS,SECTIONS,GROUPS,CHANGELOG,SCORE_LABELS}=__require(2);
+const {sum,avg,pct,money,shortMoney,monthLabel,monthLong,niceDate,norm,initials,DEFAULT_WEIGHTS,KPI_BY_CODE,sectionKpis,monthsOf,latest,prevMonth,cmById,reviewed,reviewedMonths,gar,kpiScore4,sectionScore4,overall4,scoreLabel,scoreTone,pctTone,sectionPct,cumPct,lastReviewed,scopeCms,tree,teamOf,portfolio,rollup,series,peerRate,redRun,kpiHistory,projection,derivedActions,explain,evidence,movers,ask,SUGGESTED}=__require(3);
+const {open}=__require(4);
 const h=React.createElement;
 const cx=(...s)=>s.filter(Boolean).join(' ');
-const paths={grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',pack:'M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5',people:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M17 4a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-3.87',trend:'M3 3v18h18 M6 16l5-6 4 3 6-8',check:'M4 12l5 5L20 6',action:'M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 13l2 2 5-5',note:'M4 3h16v14l-4 4H4z M8 8h8 M8 12h6',review:'M8 3v3 M16 3v3 M3 9h18 M4 5h16v16H4z M8 14l3 3 5-5',plug:'M8 3v5 M16 3v5 M5 8h14v3a7 7 0 0 1-14 0z M12 18v4',chevron:'m9 5 7 7-7 7',arrow:'M4 12h16 M14 6l6 6-6 6',down:'m6 9 6 6 6-6',search:'M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',close:'m6 6 12 12 M6 18 18 6',plus:'M12 5v14 M5 12h14',download:'M12 3v12 M6 9l6 6 6-6 M4 17v4h16v-4',clock:'M12 7v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',shield:'m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6z M8 12l3 3 5-6',logout:'M9 3H3v18h6 M10 12h11 M17 8l4 4-4 4',filter:'M3 5h18l-7 8v6l-4 2v-8z',save:'M4 3h14l3 3v15H3V3z M7 3v6h10V3 M7 21v-8h10v8',refresh:'M20 7v5h-5 M4 17v-5h5 M6 6a8 8 0 0 1 14 6 M18 18a8 8 0 0 1-14-6',info:'M12 11v6 M12 7h.01 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4',spark:'m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',coin:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M15 9h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9 M12 7v2 M12 17v-2'};
-function Icon({name,size=18}){return h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.6,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:paths[name]||paths.grid}));}
-function Button({children,icon,kind='secondary',className='',...props}){return h('button',{...props,className:cx('btn',kind,className)},icon&&h(Icon,{name:icon,size:16}),children);}
-function Badge({children,tone=''}){return h('span',{className:cx('badge',tone||({'Attention':'danger','High':'danger','Review':'warning','Medium':'warning','On track':'success','Done':'success','Open':'neutral','In progress':'info'}[children]))},children);}
-function Select({label,value,onChange,options,disabled=false}){return h('label',{className:'select-field'},label&&h('span',null,label),h('select',{'aria-label':label||'Select option',value,disabled,onChange:e=>onChange(e.target.value)},options.map(o=>h('option',{key:typeof o==='string'?o:o.value,value:typeof o==='string'?o:o.value},typeof o==='string'?o:o.label))));}
-function Field({label,children,hint}){return h('label',{className:'field'},h('span',null,label),children,hint&&h('small',null,hint));}
-function Empty({title='Nothing in this view',text='Change the filters to see more of your portfolio.'}){return h('div',{className:'empty'},h(Icon,{name:'filter',size:28}),h('h3',null,title),h('p',null,text));}
-function Stat({label,value,detail,tone='',onClick}){return h(onClick?'button':'div',{className:cx('stat',tone),onClick},h('span',{className:'eyebrow'},label),h('strong',null,value),h('span',{className:'stat-detail'},detail));}
-function Modal({title,onClose,children,wide=false}){const ref=useRef(null);useEffect(()=>{const before=document.activeElement;ref.current?.focus();const handle=e=>{if(e.key==='Escape')onClose();if(e.key==='Tab'){const nodes=ref.current?.querySelectorAll('button,input,select,textarea,[tabindex="0"]');if(!nodes?.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};document.addEventListener('keydown',handle);return()=>{document.removeEventListener('keydown',handle);before?.focus?.();};},[]);return h('div',{className:'overlay',onMouseDown:e=>{if(e.target===e.currentTarget)onClose();}},h('section',{className:cx('modal',wide&&'wide'),role:'dialog','aria-modal':true,'aria-label':title,ref,tabIndex:-1},h('div',{className:'modal-head'},h('h2',null,title),h(Button,{icon:'close',kind:'ghost','aria-label':'Close dialog',onClick:onClose})),children));}
-function Sparkline({values,color='green',height=46}){if(!values.length)return null;const min=Math.min(...values)*.95,max=Math.max(...values)*1.03,range=max-min||1;const pts=values.map((v,i)=>[i/(Math.max(1,values.length-1))*240, height-5-(v-min)/range*(height-10)]);return h('svg',{viewBox:'0 0 240 '+height,className:cx('sparkline',color),role:'img','aria-label':'Six-month trend: '+values.map(v=>Math.round(v)).join(', ')},h('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:'currentColor',strokeWidth:2.5,strokeLinecap:'round',strokeLinejoin:'round'}),h('circle',{cx:pts.at(-1)[0],cy:pts.at(-1)[1],r:3,fill:'currentColor'}));}
-/* ---------- Visual components: animated, dependency-free SVG/CSS. Motion is disabled under prefers-reduced-motion. ---------- */
-const FMT={money:shortMoney,pct:n=>(Number(n)||0).toFixed(1)+'%',int:n=>String(Math.round(Number(n)||0)),score:n=>(Number(n)||0).toFixed(1),hrs:n=>Math.round(Number(n)||0)+' hrs'};
-const fullDate=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'—';
-const daysBetween=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
-function Count({value,fmt='int'}){const v=Number.isFinite(value)?value:0;return h('span',{className:'count','data-count':String(Math.round(v*100)/100),'data-fmt':fmt},FMT[fmt](v));}
-function Delta({now,prev,fmt='pct',goodUp=true}){if(prev==null||now==null||!Number.isFinite(prev))return h('span',{className:'delta flat'},'No prior month');const d=now-prev,flat=Math.abs(d)<.005,up=d>0,good=up===goodUp;
- const a=Math.abs(d),txt=fmt==='money'?shortMoney(a):fmt==='pp'?a.toFixed(1)+' pp':fmt==='score'?a.toFixed(1):fmt==='int'?String(Math.round(a)):a.toFixed(1);
- return h('span',{className:cx('delta',flat?'flat':good?'good':'bad')},h('span',{'aria-hidden':true},flat?'→':up?'▲':'▼'),' '+txt+(flat?'':' vs last month'));}
-function AreaChart({series,format=shortMoney,target,title='Trend',height=190,compact=false,color='#7f9b2e'}){if(!series.length)return null;
- const W=compact?600:1000,H=height,pl=compact?4:52,pr=compact?4:16,pt=compact?8:16,pb=compact?6:30,vals=series.map(s=>Number(s.value)||0),all=[...vals,...(target!=null?[target]:[])];
- let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*.3||Math.abs(hi)*.1||1;lo-=pad;hi+=pad*.5;
- const x=i=>pl+i*((W-pl-pr)/Math.max(1,vals.length-1)),y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb),step=(W-pl-pr)/Math.max(1,vals.length-1);
- const line=vals.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' '),area=line+' L'+x(vals.length-1).toFixed(1)+' '+(H-pb)+' L'+x(0).toFixed(1)+' '+(H-pb)+' Z',gid='g'+String(title).replace(/[^a-z0-9]/gi,'')+(compact?'c':'');
- return h('svg',{key:vals.map(v=>v.toFixed(2)).join('|'),className:cx('area-chart',compact&&'compact'),viewBox:'0 0 '+W+' '+H,role:'img','aria-label':title+': '+series.map(s=>month(s.period)+' '+format(s.value)).join('; ')},
-  h('defs',null,h('linearGradient',{id:gid,x1:0,y1:0,x2:0,y2:1},h('stop',{offset:'0%',stopColor:color,stopOpacity:.32}),h('stop',{offset:'100%',stopColor:color,stopOpacity:0}))),
-  !compact&&[0,.5,1].map(n=>{const v=hi-(hi-lo)*n,yy=pt+n*(H-pt-pb);return h('g',{key:n},h('line',{x1:pl,x2:W-pr,y1:yy,y2:yy,className:'grid-line'}),h('text',{x:pl-8,y:yy+4,textAnchor:'end',className:'axis-text'},format(v)));}),
-  target!=null&&h('g',{className:'target-line'},h('line',{x1:pl,x2:W-pr,y1:y(target),y2:y(target)}),!compact&&h('text',{x:W-pr,y:y(target)-6,textAnchor:'end'},'Target '+format(target))),
-  h('path',{d:area,fill:'url(#'+gid+')',className:'chart-area'}),
-  h('path',{d:line,fill:'none',stroke:color,strokeWidth:compact?2.5:3,strokeLinejoin:'round',strokeLinecap:'round',pathLength:1,className:'chart-line'}),
-  h('circle',{cx:x(vals.length-1),cy:y(vals.at(-1)),r:compact?3.5:5,fill:color,className:'chart-dot'}),
-  !compact&&series.map((s,i)=>h('text',{key:'m'+i,x:x(i),y:H-8,textAnchor:'middle',className:'axis-text'},month(s.period).split(' ')[0])),
-  series.map((s,i)=>{const tx=Math.min(W-pr-62,Math.max(pl+62,x(i))),ty=Math.max(34,y(s.value)-12);return h('g',{key:'h'+i,className:'hover-col'},h('rect',{x:x(i)-step/2,y:0,width:step||W,height:H,fill:'transparent'}),h('line',{x1:x(i),x2:x(i),y1:pt,y2:H-pb,className:'hover-line'}),h('circle',{cx:x(i),cy:y(s.value),r:compact?4:6,className:'hover-dot',stroke:color}),
-   !compact&&h('g',{className:'tip'},h('rect',{x:tx-60,y:ty-26,width:120,height:24,rx:6}),h('text',{x:tx,y:ty-10,textAnchor:'middle'},month(s.period).split(' ')[0]+' · '+format(s.value))));}));}
-function Ring({value,max=100,size=104,stroke=9,children,tone='',target,still=false}){const r=(size-stroke)/2,c=2*Math.PI*r,f=Math.max(0,Math.min(1,(Number(value)||0)/max)),off=c*(1-f),mid=size/2;
- const ta=target!=null?(Math.min(target,max)/max)*2*Math.PI-Math.PI/2:null;
- return h('div',{className:cx('ring',tone,still&&'still'),style:{width:size,height:size}},h('svg',{key:still?'still':String(Math.round(f*1000)),viewBox:'0 0 '+size+' '+size,width:size,height:size,'aria-hidden':true},
-  h('circle',{cx:mid,cy:mid,r,className:'ring-track',strokeWidth:stroke,fill:'none'}),
-  h('circle',{cx:mid,cy:mid,r,className:'ring-value',strokeWidth:stroke,fill:'none',strokeDasharray:c.toFixed(2),strokeDashoffset:off.toFixed(2),strokeLinecap:'round',transform:'rotate(-90 '+mid+' '+mid+')',style:{'--c':c.toFixed(2)}}),
-  ta!=null&&h('line',{className:'ring-target',x1:mid+(r-stroke*.9)*Math.cos(ta),y1:mid+(r-stroke*.9)*Math.sin(ta),x2:mid+(r+stroke*.9)*Math.cos(ta),y2:mid+(r+stroke*.9)*Math.sin(ta)})),
-  h('div',{className:'ring-centre'},children));}
-function ScorePips({score,label=true}){if(score==null)return h('span',{className:'pips none'},'Not scored');const s=Math.max(0,Math.min(4,Math.round(score)));
- return h('span',{className:cx('pips','s'+s),title:(Number.isInteger(score)?score:score.toFixed(1))+' / 4 · '+SCORE_LABELS[s]},h('span',{className:'pip-row','aria-hidden':true},[0,1,2,3].map(i=>h('i',{key:i,className:i<s?'on':''}))),label&&h('b',null,Number.isInteger(score)?score+' · '+SCORE_LABELS[s]:score.toFixed(1)));}
-function Meter({segments}){const total=segments.reduce((n,s)=>n+s[0],0)||1;return h('div',{className:'meter'},segments.map(([v,cls],i)=>v>0&&h('span',{key:i,className:cls,style:{width:(v/total*100)+'%',animationDelay:i*90+'ms'}})));}
-function Signal({label,value,fmt='int',suffix='',prev,deltaFmt,goodUp=true,series,target,caption,tone='',segments,onClick}){
- return h('button',{className:cx('signal',tone),onClick},h('span',{className:'eyebrow'},label),h('div',{className:'signal-main'},h('strong',null,h(Count,{value,fmt}),suffix&&h('small',null,suffix)),prev!==undefined&&h(Delta,{now:value,prev,fmt:deltaFmt||fmt,goodUp})),
-  series?h(AreaChart,{series,compact:true,height:62,target,title:label,format:FMT[fmt]}):segments?h(Meter,{segments}):null,h('span',{className:'stat-detail'},caption));}
+const P={home:'M3 11l9-8 9 8 M5 10v10h14V10',review:'M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5',trend:'M3 3v18h18 M6 16l5-6 4 3 6-8',org:'M10 3h4v4h-4z M3 17h4v4H3z M10 17h4v4h-4z M17 17h4v4h-4z M12 7v5 M5 17v-3h14v3 M12 12v5',people:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M17 4a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-3.87',coin:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5 M12 6v2 M12 16v2',action:'M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 13l2 2 5-5',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',spark:'M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z',close:'m6 6 12 12 M18 6 6 18',chevron:'m9 5 7 7-7 7',down:'m6 9 6 6 6-6',lock:'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4',send:'M22 2 11 13 M22 2l-7 20-4-9-9-4z',logout:'M9 21H5V3h4 M16 17l5-5-5-5 M21 12H9',search:'M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 11v5 M12 8h.01',menu:'M3 6h18 M3 12h18 M3 18h18'};
+const Icon=({n,s=16})=>h('svg',{width:s,height:s,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:P[n]||P.info}));
+const Btn=({kind,icon,children,...p})=>h('button',{type:'button',className:cx('btn',kind),...p},icon&&h(Icon,{n:icon,s:15}),children);
+const Pill=({v})=>h('span',{className:cx('gar',v==null?'na':gar(v)),title:v==null?'Not scored':v>=1?'Green (1)':v>=.5?'Amber (0.5)':'Red (0)'},v==null?'–':gar(v));
+const Tone=({t,children})=>h('span',{className:cx('tag',t)},children);
+const S4=({v})=>h('span',{className:cx('s4',scoreTone(v)),title:scoreLabel(v)},v==null?'–':v.toFixed(1));
+function Ring({v,label,sub,size=132,tone}){const r=size/2-9,c=2*Math.PI*r,f=v==null?0:Math.max(0,Math.min(1,v));
+ return h('div',{className:'ring',style:{width:size,height:size}},h('svg',{viewBox:`0 0 ${size} ${size}`,width:size,height:size},h('circle',{cx:size/2,cy:size/2,r,className:'ring-bg'}),h('circle',{cx:size/2,cy:size/2,r,className:cx('ring-fg',tone||pctTone(v)),style:{strokeDasharray:c,strokeDashoffset:c*(1-f),'--c':c},transform:`rotate(-90 ${size/2} ${size/2})`})),h('div',{className:'ring-label'},h('strong',null,label),sub&&h('small',null,sub)));}
+function Spark({vals,w=120,hgt=32}){const v=vals.map(x=>x==null?null:x),pts=v.map((x,i)=>x==null?null:[i/(Math.max(1,v.length-1))*w,hgt-3-x*(hgt-6)]).filter(Boolean);if(pts.length<2)return h('svg',{width:w,height:hgt});
+ return h('svg',{width:w,height:hgt,viewBox:`0 0 ${w} ${hgt}`,className:'spark'},h('path',{d:'M'+pts.map(p=>p.join(',')).join(' L'),pathLength:1,className:'draw'}),h('circle',{cx:pts[pts.length-1][0],cy:pts[pts.length-1][1],r:3}));}
+function Area({pts,height=180,fmt=pct}){const W=900,H=height,pad=28,vals=pts.map(p=>p.v).filter(x=>x!=null);if(vals.length<2)return h('p',{className:'muted'},'Not enough reviews to draw a trend.');
+ const lo=Math.max(0,Math.min(...vals)-.08),hi=Math.min(1,Math.max(...vals)+.04),X=i=>pad+i*(W-2*pad)/(pts.length-1),Y=v=>H-pad-(v-lo)/(hi-lo||1)*(H-2*pad);
+ const line=pts.map((p,i)=>p.v==null?null:[X(i),Y(p.v)]).filter(Boolean);
+ return h('svg',{viewBox:`0 0 ${W} ${H}`,className:'area',preserveAspectRatio:'none'},h('defs',null,h('linearGradient',{id:'ag',x1:0,x2:0,y1:0,y2:1},h('stop',{offset:'0',stopColor:'var(--green)',stopOpacity:.35}),h('stop',{offset:'1',stopColor:'var(--green)',stopOpacity:0}))),
+  h('path',{d:'M'+line.map(p=>p.join(',')).join(' L')+` L${line[line.length-1][0]},${H-pad} L${line[0][0]},${H-pad} Z`,fill:'url(#ag)'}),h('path',{d:'M'+line.map(p=>p.join(',')).join(' L'),className:'draw area-line',pathLength:1}),
+  pts.map((p,i)=>h('g',{key:i,className:'hover-col'},h('rect',{x:X(i)-20,y:0,width:40,height:H,fill:'transparent'}),p.v!=null&&h('circle',{cx:X(i),cy:Y(p.v),r:4}),h('text',{x:X(i),y:H-8,textAnchor:'middle',className:'axis'},p.label),p.v!=null&&h('text',{x:X(i),y:Y(p.v)-10,textAnchor:'middle',className:'tip'},fmt(p.v)))));}
+function Bar({v,tone}){return h('span',{className:'bar'},h('span',{className:cx('bar-fill',tone||pctTone(v)),style:{width:Math.round((v||0)*100)+'%'}}));}
+function Table({cols,rows,onRow,empty='Nothing to show.'}){if(!rows.length)return h('p',{className:'muted empty'},empty);return h('div',{className:'table-wrap'},h('table',null,h('thead',null,h('tr',null,cols.map((c,i)=>h('th',{key:i},c)))),h('tbody',null,rows.map((r,i)=>h('tr',{key:i,onClick:onRow?()=>onRow(i):undefined,className:onRow?'clickable':undefined},r.map((c,j)=>h('td',{key:j},c)))))));}
+const Card=({title,sub,right,children,className})=>h('section',{className:cx('card',className)},(title||right)&&h('header',{className:'card-head'},h('div',null,title&&h('h3',null,title),sub&&h('p',{className:'caption'},sub)),right),children);
 
-function download(name,content,type='text/csv;charset=utf-8'){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-/* Demo gate only. A static site cannot protect data: every record ships to the browser. */
-const ACCESS_KEY='b88e047d';
-const DEFAULT={notes:INITIAL_NOTES,actions:INITIAL_ACTIONS,allocations:[],views:[],connectionSettings:{},ai:{evidence:false,anomalies:false,cover:false},mappings:{},snapshots:[],audit:[],weights:DEFAULT_WEIGHTS,bradford:100};
-const nav=[['overview','grid','My overview'],['margin','coin','Gross margin'],['workforce','people','Workforce'],['pack','pack','CM pack'],['trends','trend','Trends'],['actions','action','Key actions'],['notes','note','Notes'],['review','review','Review room']];
-function SmartPlatform({initialUser=null,initialPage='overview'}){
- const [user,setUser]=useState(initialUser),[persona,setPersona]=useState('alex'),[page,setPage]=useState(initialPage),[data,setData]=useState(DEFAULT),[loaded,setLoaded]=useState(false),[storageWarning,setStorageWarning]=useState(false);
- const [filters,setFilters]=useState({period:'2026-10',cm:'',client:'',site:'',q:''}),[attention,setAttention]=useState(false),[category,setCategory]=useState('All'),[code,setCode]=useState(''),[group,setGroup]=useState('category'),[sort,setSort]=useState('priority'),[direction,setDirection]=useState('asc'),[detail,setDetail]=useState(null),[modal,setModal]=useState(null),[toast,setToast]=useState(''),[adminTab,setAdminTab]=useState('Connections'),[trendKey,setTrendKey]=useState('score'),[notePeriod,setNotePeriod]=useState('all'),[actionState,setActionState]=useState('All'),[noteQuery,setNoteQuery]=useState(''),[actionQuery,setActionQuery]=useState(''),[reviewIndex,setReviewIndex]=useState(0),[running,setRunning]=useState(false),[seconds,setSeconds]=useState(2700),[menu,setMenu]=useState(false),[col,setCol]=useState({target:true,source:false,manager:false}),[draft,setDraft]=useState({}),[formError,setFormError]=useState(''),[marginLevel,setMarginLevel]=useState('contract'),[peopleFilter,setPeopleFilter]=useState('All'),[pass,setPass]=useState(''),[passError,setPassError]=useState(false),[whatIf,setWhatIf]=useState({agency:0,ot:0});
- useEffect(()=>{try{const saved=localStorage.getItem('smart-cm-workspace-v1');if(saved){const v=JSON.parse(saved);if(v&&Array.isArray(v.notes)&&Array.isArray(v.actions)&&Array.isArray(v.allocations))setData({...DEFAULT,...v});}const id=sessionStorage.getItem('smart-demo-user');if(id&&!initialUser)setUser(PEOPLE.find(p=>p.id===id)||null);}catch{setStorageWarning(true);}setLoaded(true);},[]);
- useEffect(()=>{if(loaded)try{localStorage.setItem('smart-cm-workspace-v1',JSON.stringify(data));}catch{setStorageWarning(true);}},[data,loaded]);
- useEffect(()=>{if(typeof window==='undefined'||!document.querySelectorAll)return;const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('[data-count]').forEach(el=>{const key=el.dataset.count,target=Number(key),fmt=FMT[el.dataset.fmt]||FMT.int;if(el.dataset.shown===key)return;const from=Number(el.dataset.shown)||0;el.dataset.shown=key;const node=el.firstChild;if(reduce||!node||node.nodeType!==3||!Number.isFinite(target))return;const final=node.nodeValue,t0=performance.now(),dur=800;const tick=t=>{if(el.dataset.count!==key)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);node.nodeValue=k<1?fmt(from+(target-from)*e):final;if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);});});
- useEffect(()=>{if(toast){const id=setTimeout(()=>setToast(''),4000);return()=>clearTimeout(id);}},[toast]);
- useEffect(()=>{if(running&&seconds>0){const id=setInterval(()=>setSeconds(s=>Math.max(0,s-1)),1000);return()=>clearInterval(id);}if(!seconds)setRunning(false);},[running,seconds]);
- const update=(key,value)=>setData(d=>({...d,[key]:typeof value==='function'?value(d[key]):value}));
- const audit=(event)=>setData(d=>({...d,audit:[{date:new Date().toISOString(),by:user?.name||'Demo user',event},...d.audit].slice(0,100)}));
- const tell=setToast;
- const signIn=()=>{if(!user&&demoKey(pass.trim())!==ACCESS_KEY){setPassError(true);return;}setPass('');setPassError(false);const p=PEOPLE.find(p=>p.id===persona);setUser(p);setFilters({period:'2026-10',cm:'',client:'',site:'',q:''});setPage('overview');setDetail(null);setReviewIndex(0);setRunning(false);try{sessionStorage.setItem('smart-demo-user',p.id);}catch{};};
- const go=p=>{setPage(p);setMenu(false);setDetail(null);};
- const setFilter=(key,v)=>{setFilters(f=>({...f,[key]:v,...(['cm','client'].includes(key)?{site:''}:{})}));setReviewIndex(0);setRunning(false);};
- const allScope=user?scopedSites(user):[],baseSites=user?scopedSites(user,filters):[],baseRows=rowsFor(baseSites,filters.period),ex=exceptions(baseRows),flagged=new Set(ex.map(e=>e.siteId)),sites=attention?baseSites.filter(s=>flagged.has(s.id)):baseSites,rows=rowsFor(sites,filters.period),stats=aggregate(rows),ids=new Set(sites.map(s=>s.id));
- const actions=data.actions.filter(a=>ids.has(a.siteId)&&a.period<=filters.period),notes=data.notes.filter(n=>ids.has(n.siteId)&&(notePeriod==='all'?n.period<=filters.period:n.period===filters.period)),items=exceptions(rows),meeting=agenda(items),activeAgenda=meeting[Math.min(reviewIndex,meeting.length-1)];
- const access=user?(ACCESS[user.id]||{margin:'contract',people:'named'}):{},weights={...DEFAULT_WEIGHTS,...(data.weights||{})},threshold=Number(data.bradford)||100,pIdx=PERIODS.indexOf(filters.period),prevPeriod=pIdx>0?PERIODS[pIdx-1]:null,team=user?workforceFor(sites,WORKFORCE):[];
- const openNote=(siteId,measureCode,text='')=>{setDraft({siteId:siteId||sites[0]?.id||'',code:measureCode||'F010',text,type:'Observation',period:filters.period});setFormError('');setModal('note');};
- const openAction=(a={})=>{setDraft({siteId:sites[0]?.id||'',code:'F010',title:'',owner:user.name,due:'2026-11-06',priority:'Medium',status:'Open',evidence:'',period:filters.period,...a});setFormError('');setModal('action');};
- const closeModal=()=>{setModal(null);setFormError('');};
- const saveNote=e=>{e.preventDefault();if(!draft.text.trim()||!ids.has(draft.siteId))return setFormError('Choose an in-scope site and enter a note.');const n={...draft,id:draft.id||'NOTE-'+Date.now(),author:draft.author||user.name,date:draft.date||TODAY,actionId:draft.actionId||'',updatedBy:user.name};update('notes',ns=>draft.id?ns.map(x=>x.id===n.id?n:x):[n,...ns]);audit('Note added: '+n.code+' / '+n.siteId);closeModal();tell('Note saved to this browser.');};
- const saveAction=e=>{e.preventDefault();if(!draft.title.trim()||!draft.owner.trim()||!draft.due||!ids.has(draft.siteId))return setFormError('Add a title, owner, due date and in-scope site.');if(draft.status==='Done'&&!draft.evidence.trim())return setFormError('Record completion evidence before closing the action.');const id=draft.id||'ACT-'+Date.now(),a={...draft,id,created:draft.created||TODAY,history:[...(draft.history||[]),niceDate(TODAY)+' · '+user.name+' · '+draft.status]};update('actions',as=>draft.id?as.map(x=>x.id===id?a:x):[a,...as]);if(draft.fromNote)update('notes',ns=>ns.map(n=>n.id===draft.fromNote?{...n,actionId:id}:n));audit('Action '+id+' saved: '+a.status);closeModal();tell('Action saved.');};
- const convertNote=n=>{if(n.actionId){const a=data.actions.find(a=>a.id===n.actionId);if(a)openAction(a);return;}openAction({siteId:n.siteId,code:n.code,title:n.text,fromNote:n.id,period:n.period});};
- const showDetail=(siteId,measureCode)=>{setDetail({siteId,code:measureCode||'F010'});};
- const exportPack=()=>{const list=packRows(sites,filters.period,data.actions,category,code).filter(r=>!attention||r.status!=='On track');download('SMART-demo-CM-pack-'+filters.period+'.csv',csv(list.map(r=>({Period:filters.period,Site:r.site,Manager:r.manager,Code:r.code,Measure:r.title,Actual:r.value,Target:r.target,Status:r.status,Data:'Illustrative, not live'}))));tell('Filtered CM pack exported.');};
- if(!user)return h('main',{className:'login'},h('section',{className:'login-brand'},h('div',{className:'wordmark'},'smart',h('i',null,'/')),h('span',{className:'login-kicker'},'CONTRACT WORKSPACE'),h('h1',null,'Less checking.',h('br'),'More managing.'),h('p',null,'Your contracts. Your people. The things that need your attention.'),h('div',{className:'login-lines'},h('span',null,'01 / SEE THE EXCEPTIONS'),h('span',null,'02 / MAKE THE DECISION'),h('span',null,'03 / FOLLOW IT THROUGH')),h('div',{className:'login-foot'},'PASSION. INTEGRITY. EMPOWERMENT.')),h('section',{className:'login-panel'},h('div',{className:'login-form'},h(Badge,{tone:'demo'},'ART OF THE POSSIBLE'),h('h2',null,'A clearer view of',h('br'),'every contract.'),h('p',{className:'muted'},'Explore the workspace as a contract manager, business unit director, finance director or administrator.'),h(Select,{label:'Demo profile',value:persona,onChange:setPersona,options:PEOPLE.map(p=>({value:p.id,label:p.name+' · '+p.role}))}),h(Field,{label:'Password'},h('input',{type:'password',autoComplete:'current-password',value:pass,'aria-invalid':passError,onChange:e=>{setPass(e.target.value);setPassError(false);},onKeyDown:e=>{if(e.key==='Enter')signIn();}})),passError&&h('p',{className:'form-error',role:'alert'},'That password is not right. Ask the Singulier team for access.'),h(Button,{kind:'primary login-button',onClick:signIn},h('span',{className:'microsoft-mark'},h('i'),h('i'),h('i'),h('i')),'Continue with Microsoft',h(Icon,{name:'arrow'})),h('p',{className:'login-notice'},h(Icon,{name:'shield',size:16}),'Visual SSO only. The shared demo password is a light gate, not authentication. All names, contracts and figures are fictional.'),h('div',{className:'login-preview'},h('div',null,h('b',null,'01'),h('span',null,'One shared view')),h('div',null,h('b',null,'02'),h('span',null,'No cloned packs')),h('div',null,h('b',null,'03'),h('span',null,'Actions that stay visible'))))));
- function table(headers,body){return h('div',{className:'table-wrap'},h('table',null,h('thead',null,h('tr',null,headers.map((x,i)=>h('th',{key:i},x)))),h('tbody',null,body)));}
- function sectionTitle(title,subtitle,right){return h('div',{className:'section-head'},h('div',null,h('h2',null,title),subtitle&&h('p',{className:'muted'},subtitle)),right);}
- function noteButton(siteId,measureCode){const n=data.notes.filter(n=>n.siteId===siteId&&n.code===measureCode&&n.period<=filters.period).length;return h(Button,{kind:'ghost compact',icon:'note',onClick:e=>{e.stopPropagation();openNote(siteId,measureCode);},'aria-label':'Add note for '+measureCode},n||'Note');}
- function overview(){const prior=prevPeriod?aggregate(rowsFor(sites,prevPeriod)):null,score=portfolioScore(sites,filters.period,data.actions,weights),priorScore=prevPeriod?portfolioScore(sites,prevPeriod,data.actions,weights):null,mt=marginTotals(rows),ready=team.filter(p=>isCompliant(p)),av=availability(team,rows),open=actions.filter(a=>a.status!=='Done'),overdue=actions.filter(isOverdue);return h('div',{className:'page-content'},
- h('section',{className:'overview-hero'},h('div',null,h('span',{className:'eyebrow'},'YOUR PORTFOLIO / '+month(filters.period).toUpperCase()),h('h1',null,'Know where to focus.'),h('p',null,sites.length+' contracts. '+items.length+' exceptions. One shared view.'),h(Button,{kind:'dark',icon:'review',onClick:()=>go('review')},'Prepare contract review',h(Icon,{name:'arrow',size:16}))),
-  h('div',{className:'hero-score'},h(Ring,{value:score.overall||0,max:4,size:128,stroke:11,tone:'on-dark'},h('strong',null,h(Count,{value:score.overall||0,fmt:'score'})),h('small',null,'of 4')),h('div',{className:'hero-score-text'},h('b',null,'Contract score'),h('p',null,score.overall==null?'No scored measures in view.':SCORE_LABELS[Math.round(score.overall)]+' on average across '+sites.length+' contracts.'),h(Delta,{now:score.overall,prev:priorScore?.overall,fmt:'score'}),h('span',{className:'hero-flags'},h('b',null,String(items.filter(e=>e.priority===0).length).padStart(2,'0')),' safety & compliance flags')))),
- h('div',{className:'signal-grid'},
-  h(Signal,{label:'Gross margin',value:mt.gmPct,fmt:'pct',prev:prior?.gmPct,deltaFmt:'pp',series:trend(sites,'gmPct').filter(t=>t.period<=filters.period),target:GM_TARGET*100,caption:shortMoney(mt.gm)+' on '+shortMoney(mt.revenue)+' revenue · target 30%',tone:mt.gmPct<GM_TARGET*100?'adverse':'',onClick:()=>go('margin')}),
-  h(Signal,{label:'Ready to deploy',value:ready.length,suffix:' / '+team.length+' people',segments:[[ready.length,'ok'],[team.filter(p=>p.status==='Available'&&!isCompliant(p)).length,'warn'],[team.filter(p=>p.status!=='Available').length,'away']],caption:av.spare+' spare compliant hours · training and qualifications checked',onClick:()=>go('workforce')}),
-  h(Signal,{label:'Forecast labour',value:stats.forecast,fmt:'money',prev:prior?.forecast,deltaFmt:'money',goodUp:false,series:trend(sites,'forecast').filter(t=>t.period<=filters.period),target:stats.budget,caption:(stats.variance>0?'+':'')+shortMoney(stats.variance)+' against budget',tone:stats.variance>0?'adverse':'',onClick:()=>go('workforce')}),
-  h(Signal,{label:'Open review actions',value:open.length,segments:[[open.length-overdue.length,'ok'],[overdue.length,'bad']],caption:overdue.length+' overdue · includes carry-forward',tone:overdue.length?'adverse':'',onClick:()=>go('actions')})),
- h('div',{className:'overview-columns'},h('section',{className:'panel'},sectionTitle('Needs your attention','Ordered by safety, compliance and financial exposure.',h(Badge,{tone:'neutral'},items.length+' exceptions')),items.length?h('div',{className:'exceptions'},items.slice(0,6).map((e,i)=>h('button',{key:e.id,className:'exception-row',style:{animationDelay:i*60+'ms'},onClick:()=>showDetail(e.siteId,e.code)},h('span',{className:cx('exception-index',e.priority===0&&'critical')},String(i+1).padStart(2,'0')),h('div',{className:'exception-main'},h('b',null,e.title),h('span',null,e.site+' · '+e.code)),h('strong',null,e.value),h(Icon,{name:'chevron',size:16})))):h(Empty,{title:'No rule-based exceptions',text:'All selected contracts are within the illustrative thresholds.'}),h(Button,{kind:'text',icon:'pack',onClick:()=>{setAttention(true);go('pack');}},'Open exception-led pack')),
-  h('section',{className:'panel'},sectionTitle('Margin by revenue type','Gross margin against target · '+month(filters.period)),h('div',{className:'type-bars'},mt.types.map((t,i)=>{const below=t.gmPct<t.target*100;return h('div',{className:'type-bar',key:t.key},h('div',{className:'split'},h('b',null,t.label),h('span',{className:below?'negative':'positive'},t.gmPct.toFixed(1)+'%')),h('div',{className:'tbar'},h('span',{className:below?'below':'',style:{width:Math.max(0,Math.min(100,t.gmPct*2))+'%',animationDelay:i*120+'ms'}}),h('i',{style:{left:t.target*200+'%'},title:'Target '+t.target*100+'%'})),h('small',{className:'muted'},shortMoney(t.revenue)+' revenue · labour '+t.allocation.toLowerCase()));})),h(Button,{kind:'text',icon:'coin',onClick:()=>go('margin')},'Open gross margin'))),
- h('section',{className:'panel'},sectionTitle('Renewal radar','Score, margin and skills cover for every contract, placed by time to renewal.'),(rr=>h(React.Fragment,null,h('div',{className:'radar'},h('div',{className:'radar-axis'},[0,3,6,9,12].map(mo=>h('span',{key:mo,style:{left:(mo/12*100)+'%'}},mo===0?'Today':'+'+mo+' months'))),rr.map((x,i)=>{const size=Math.round(14+Math.min(16,x.revenue/100000));return h('button',{key:x.site.id,className:cx('radar-dot',x.verdict==='Renew'?'ok':x.verdict==='Reprice'?'warn':'bad'),style:{left:'calc('+Math.max(0,Math.min(100,x.days/365*100))+'% - '+size/2+'px)',top:(14+(i%3)*30)+'px',width:size,height:size,animationDelay:i*90+'ms'},title:x.site.name+' · '+x.verdict,'aria-label':x.site.name+' renews in '+x.days+' days: '+x.verdict,onClick:()=>showDetail(x.site.id,'F007')},h('span',null,x.site.name));})),
- h('div',{className:'radar-list'},rr.map(x=>h('button',{key:x.site.id,className:'radar-row',onClick:()=>showDetail(x.site.id,'F007')},h('span',{className:'radar-when'},h('b',null,x.days+' days'),h('small',null,fullDate(x.renewal))),h('span',{className:'radar-name'},h('b',null,x.site.name),h('small',null,x.site.client+' · '+shortMoney(x.revenue)+' a year')),h(ScorePips,{score:x.score}),h('span',{className:cx('radar-gm',x.gmPct<GM_TARGET*100?'negative':'positive')},x.gmPct.toFixed(1)+'% GM'),h(Badge,{tone:x.verdict==='Renew'?'success':x.verdict==='Reprice'?'warning':'danger'},x.verdict),h('small',{className:'radar-issues'},x.issues.join(' · ')||'Healthy on score, margin and cover'))))))(renewalRadar(sites,filters.period,data.actions,team,weights))),
- h('section',{className:'panel'},sectionTitle('Contract pulse','Score, margin and people in one line. Source quality stays separate from performance.',h(Button,{kind:'text',onClick:()=>{setCategory('All');setCode('');go('pack');}},'Full CM pack',h(Icon,{name:'arrow',size:14}))),table(['Contract / client','Score','Gross margin','Forecast labour','Ready people','Source',''],rows.map(r=>{const s=SITES.find(s=>s.id===r.siteId),sc=contractScore(s,filters.period,data.actions,weights).overall,g=margin(r),tm=team.filter(p=>p.siteId===s.id);return h('tr',{key:s.id},h('td',null,h('button',{className:'cell-link',onClick:()=>showDetail(s.id,'F010')},s.name),h('small',null,s.client)),h('td',null,h(ScorePips,{score:sc})),h('td',{className:g.gmPct<GM_TARGET*100?'negative':''},g.gmPct.toFixed(1)+'%',h('small',null,shortMoney(g.gm)+' GM')),h('td',{className:forecastLabour(r)>r.labourBudget?'negative':''},shortMoney(forecastLabour(r)),h('small',null,shortMoney(r.labourBudget)+' budget')),h('td',null,tm.filter(p=>isCompliant(p)).length+' / '+tm.length,h('small',null,tm.length?'compliantly available':'no named team')),h('td',null,h(Badge,{tone:r.mappingIssue?'warning':'neutral'},r.mappingIssue?'Mapping to check':'Sample snapshot')),h('td',null,noteButton(s.id,'F010')));}))),!sites.length&&h(Empty));}
- function marginPage(){const levels=access.margin==='contract'?['contract']:access.margin==='client'?['contract','client']:['contract','client','division'],level=levels.includes(marginLevel)?marginLevel:levels[0],mt=marginTotals(rows),prior=prevPeriod?marginTotals(rowsFor(sites,prevPeriod)):null,groups=marginBy(sites,filters.period,level),swap=agencySwap(rows,team),rev=mt.revenue||1,leaks=[['Agency premium',mt.leakage.agencyPremium,'Agency rate above internal loaded cost'],['Overtime premium',mt.leakage.overtimePremium,'Premium element of overtime pay'],['Miscoded costs',mt.leakage.miscoded,'Costs on the wrong job or budget code']],leakMax=Math.max(1,...leaks.map(l=>l[1]));
- const wf=[['Revenue',0,mt.revenue,'rev'],['Labour',mt.revenue-mt.labour,mt.labour,'cost'],['Subcontract',mt.revenue-mt.labour-mt.subcontract,mt.subcontract,'cost'],['Materials',mt.gm,mt.materials,'cost'],['Gross margin',0,mt.gm,'gm']];
- return h('div',{className:'page-content'},sectionTitle('Gross margin by revenue type','Contract, client and division views. Maintenance labour is modelled until Evision allocates it to sites.',h('div',{className:'segmented'},levels.map(l=>h('button',{key:l,className:cx(level===l&&'active'),onClick:()=>setMarginLevel(l)},l==='contract'?'By contract':l==='client'?'By client':'By division')))),
- h('div',{className:'margin-top'},h('section',{className:'panel margin-hero'},h(Ring,{value:mt.gmPct,max:50,target:GM_TARGET*100,size:150,stroke:12,tone:mt.gmPct<GM_TARGET*100?'adverse':''},h('strong',null,h(Count,{value:mt.gmPct,fmt:'pct'})),h('small',null,'gross margin')),h('div',{className:'margin-hero-text'},h('span',{className:'eyebrow'},month(filters.period).toUpperCase()+' · '+sites.length+' CONTRACTS'),h('div',{className:'big-money'},h(Count,{value:mt.gm,fmt:'money'})),h('p',{className:'muted'},'on '+shortMoney(mt.revenue)+' revenue · target 30%'),h(Delta,{now:mt.gmPct,prev:prior?.gmPct,fmt:'pp'}),h(AreaChart,{series:trend(sites,'gmPct').filter(t=>t.period<=filters.period),compact:true,height:64,target:GM_TARGET*100,title:'Gross margin trend',format:FMT.pct}))),
-  h('section',{className:'panel'},sectionTitle('From revenue to margin','Where each pound of revenue goes this month.'),h('div',{className:'waterfall'},wf.map(([label,start,val,kind],i)=>h('div',{className:'wf-row',key:label},h('span',{className:'wf-label'},label),h('div',{className:'wf-track'},h('span',{className:cx('wf-bar',kind),style:{left:pct(start,rev)+'%',width:Math.max(.6,pct(val,rev))+'%',animationDelay:i*130+'ms'}})),h('b',null,(kind==='cost'?'−':'')+shortMoney(val)),h('small',null,pct(val,rev).toFixed(0)+'%')))))),
- h('div',{className:'type-cards'},mt.types.map(t=>{const below=t.gmPct<t.target*100;return h('section',{className:cx('panel type-card',below&&'below'),key:t.key},h('div',{className:'split type-card-head'},h('div',null,h('h3',null,t.label),h(Badge,{tone:t.allocation.startsWith('Modelled')?'warning':'neutral'},'Labour '+t.allocation.toLowerCase())),h(Ring,{value:t.gmPct,max:60,target:t.target*100,size:84,stroke:8,tone:below?'adverse':''},h('b',{className:'ring-small'},t.gmPct.toFixed(0)+'%'))),h('dl',{className:'type-figures'},h('div',null,h('dt',null,'Revenue'),h('dd',null,shortMoney(t.revenue))),h('div',null,h('dt',null,'Margin'),h('dd',{className:below?'negative':''},shortMoney(t.gm))),h('div',null,h('dt',null,'Target'),h('dd',null,t.target*100+'%'))),h('div',{className:'cost-mix'},[['labour',t.labour],['sub',t.subcontract],['mat',t.materials]].map(([k,v],i)=>h('span',{key:k,className:k,style:{width:pct(v,t.cost||1)+'%',animationDelay:i*90+'ms'}}))),h('div',{className:'cost-legend'},h('span',null,h('i',{className:'labour'}),'Labour '+shortMoney(t.labour)),h('span',null,h('i',{className:'sub'}),'Subcontract '+shortMoney(t.subcontract)),h('span',null,h('i',{className:'mat'}),'Materials '+shortMoney(t.materials))),t.key==='mc'&&h('p',{className:'caption'},'Labour = rostered hours on site × loaded rate from HR. Switch to Evision site allocation when it exists.'));})),
- (wi=>h('section',{className:'panel whatif'},sectionTitle('What if…','Move agency hours to ready internal engineers and plan out overtime. Nothing here changes source data.',h(Button,{kind:'text',icon:'refresh',onClick:()=>setWhatIf({agency:0,ot:0})},'Reset')),h('div',{className:'whatif-body'},h('div',{className:'whatif-controls'},
- h('label',{className:'whatif-slider'},h('span',null,h('b',null,'Agency hours moved in-house'),h('em',null,whatIf.agency+' of '+swap.agencyHours+' hrs')),h('input',{type:'range',min:0,max:swap.agencyHours,step:5,value:Math.min(whatIf.agency,swap.agencyHours),'aria-label':'Agency hours moved in-house',onChange:e=>setWhatIf(w=>({...w,agency:Number(e.target.value)}))}),h('small',{className:whatIf.agency>swap.spare?'negative':'muted'},whatIf.agency>swap.spare?'More than the '+swap.spare+' spare ready hours. Needs hiring or training first.':'Within the '+swap.spare+' spare hours of compliantly available engineers.')),
- h('label',{className:'whatif-slider'},h('span',null,h('b',null,'Overtime premium planned out'),h('em',null,whatIf.ot+'%')),h('input',{type:'range',min:0,max:100,step:5,value:whatIf.ot,'aria-label':'Overtime premium planned out',onChange:e=>setWhatIf(w=>({...w,ot:Number(e.target.value)}))}),h('small',{className:'muted'},'Move work into standard hours. '+shortMoney(mt.leakage.overtimePremium)+' of overtime premium this month.'))),
- h('div',{className:'whatif-result'},h(Ring,{value:wi.after,max:50,target:GM_TARGET*100,size:140,stroke:12,still:true,tone:wi.after<GM_TARGET*100?'adverse':''},h('strong',null,wi.after.toFixed(1)+'%'),h('small',null,'was '+wi.before.toFixed(1)+'%')),h('div',null,h('span',{className:'eyebrow'},'MONTHLY GROSS MARGIN'),h('div',{className:'big-money'},shortMoney(wi.gmAfter)),h('p',{className:wi.agencySaving+wi.otSaving>0?'positive':'muted'},'+'+shortMoney(wi.agencySaving+wi.otSaving)+' a month · +'+shortMoney((wi.agencySaving+wi.otSaving)*12)+' a year'),h('small',{className:'muted'},'Agency £'+AGENCY_RATE+'/hr against £'+wi.rate+'/hr loaded internal rate. Illustrative.'))))))(whatIfMargin(rows,team,Math.min(whatIf.agency,swap.agencyHours),whatIf.ot)),
- h('div',{className:'two-columns'},h('section',{className:'panel'},sectionTitle('Where margin sits',(level==='contract'?'Contracts':level==='client'?'Clients':'Divisions')+', lowest first. Tick = 30% target.'+(level!=='contract'?' Select one to drill down.':'')),h('div',{className:'rank-bars'},groups.map((g,i)=>{const below=g.gmPct<GM_TARGET*100;return h('button',{key:g.name,className:'rank-row',style:{animationDelay:i*60+'ms'},onClick:()=>{if(level==='contract')showDetail(g.ids[0],'GM01');else if(level==='client'){setFilter('client',g.name);setMarginLevel('contract');}else setMarginLevel('client');}},h('span',{className:'rank-name'},g.name,h('small',null,g.sites.length+(g.sites.length===1?' contract':' contracts')+' · '+shortMoney(g.revenue))),h('span',{className:'rank-track'},h('span',{className:below?'below':'',style:{width:Math.max(0,Math.min(100,g.gmPct*2))+'%',animationDelay:i*60+'ms'}}),h('i',{style:{left:'60%'}})),h('b',{className:below?'negative':''},g.gmPct.toFixed(1)+'%'),h(Delta,{now:g.gmPct,prev:g.prevPct,fmt:'pp'}));})),!groups.length&&h(Empty)),
-  h('section',{className:'panel'},sectionTitle('Margin leakage','Costs inside the margin that can be fixed.'),h('div',{className:'leak-list'},leaks.map(([label,v,text],i)=>h('div',{className:'leak',key:label},h('div',{className:'split'},h('b',null,label),h('strong',null,shortMoney(v))),h('div',{className:'leak-bar'},h('span',{style:{width:(v/leakMax*100)+'%',animationDelay:i*100+'ms'}})),h('small',{className:'muted'},text))),h('div',{className:'leak'},h('div',{className:'split'},h('b',null,'Negative-margin jobs'),h('strong',null,mt.leakage.negativeJobs)),h('small',{className:'muted'},'Found by hand in the WIP review today (F003.1). Flagged automatically here.'))),
-   h('div',{className:'lever'},h(Icon,{name:'people'}),h('div',null,h('b',null,swap.hours+' agency hours could be covered internally'),h('p',null,'Engineers in this view who are available, trained and qualified have '+swap.spare+' spare hours. That could save about '+shortMoney(swap.saving)+' a month against a £'+AGENCY_RATE+'/hr agency rate (illustrative).'),h(Button,{kind:'text',onClick:()=>go('workforce')},'See who is ready',h(Icon,{name:'arrow',size:14})))))),!sites.length&&h(Empty));}
- function pack(){let list=packRows(sites,filters.period,data.actions,category,code).filter(r=>!attention||r.status!=='On track');const priority={'Attention':0,'Review':1,'On track':2};list.sort((a,b)=>{let n=sort==='priority'?priority[a.status]-priority[b.status]:String(a[sort]).localeCompare(String(b[sort]),undefined,{numeric:true});return direction==='asc'?n:-n;});const groups={};list.forEach(r=>{const key=group==='none'?'All measures':r[group];(groups[key]??=[]).push(r);});return h('div',{className:'page-content'},sectionTitle('The CM pack','One master dataset. Your contracts, your view. No duplicate files.',h('div',{className:'flex items-center gap-2'},h(Button,{icon:'download',onClick:exportPack},'Export view'),h(Button,{kind:'primary',icon:'plus',disabled:!sites.length,onClick:()=>openNote()},'Add note'))),h('div',{className:'tab-strip'},['All','QHSE','People','Operations','Finance','Review'].map(c=>h('button',{key:c,className:cx(c===category&&'active'),onClick:()=>{setCategory(c);setCode('');}},c))),h('div',{className:'pack-toolbar'},h(Select,{label:'Measure',value:code,onChange:setCode,options:[{value:'',label:'All measures'},...MEASURES.filter(m=>category==='All'||m.category===category).map(m=>({value:m.code,label:m.code+' · '+m.title}))]}),h(Select,{label:'Group by',value:group,onChange:setGroup,options:[{value:'category',label:'Section'},{value:'site',label:'Contract'},{value:'client',label:'Client'},{value:'status',label:'Status'},{value:'none',label:'No grouping'}]}),h(Select,{label:'Sort by',value:sort,onChange:setSort,options:[{value:'priority',label:'Attention first'},{value:'site',label:'Contract A–Z'},{value:'code',label:'Measure code'},{value:'title',label:'Measure name'}]}),h(Button,{kind:'ghost',onClick:()=>setDirection(d=>d==='asc'?'desc':'asc'),'aria-label':'Reverse sort direction'},direction==='asc'?'↑ Asc':'↓ Desc'),h('details',{className:'columns-control'},h('summary',null,'Columns'),Object.entries(col).map(([k,v])=>h('label',{key:k},h('input',{type:'checkbox',checked:v,onChange:()=>setCol(c=>({...c,[k]:!v}))}),k==='target'?'Target / context':k==='source'?'Proposed source':'Manager')))),h('p',{className:'caption'},list.length+' measure rows · '+sites.length+' contracts · snapshot '+month(filters.period)+' · Scored on the 0–4 trend-aware scale. Thresholds are illustrative.'),h('div',{className:'section-scores'},(sc=>Object.keys(DEFAULT_WEIGHTS).map(k=>h('button',{key:k,className:cx('section-score',category===k&&'active'),onClick:()=>{setCategory(k);setCode('');}},h(Ring,{value:sc.sections[k]||0,max:4,size:58,stroke:6},h('b',{className:'ring-small'},sc.sections[k]==null?'—':sc.sections[k].toFixed(1))),h('span',null,h('b',null,k),h('small',null,weights[k]+' weight')))))(portfolioScore(sites,filters.period,data.actions,weights))),...Object.entries(groups).map(([name,rs])=>h('section',{className:'panel pack-group',key:name},h('div',{className:'group-label'},h('h3',null,name),h('span',null,rs.length+' rows')),table(['Measure','Contract',...(col.manager?['Manager']:[]),'Actual',...(col.target?['Target / context']:[]),'Score (0–4)',...(col.source?['Proposed source']:[]),'Notes'],rs.map(r=>h('tr',{key:r.id},h('td',null,h('button',{className:'cell-link',onClick:()=>showDetail(r.siteId,r.code)},r.title),h('small',null,r.code)),h('td',null,r.site),...(col.manager?[h('td',{key:'manager'},r.manager)]:[]),h('td',{className:'numeric'},r.value),...(col.target?[h('td',{key:'target'},r.target)]:[]),h('td',null,h(ScorePips,{score:r.score})),...(col.source?[h('td',{key:'source',className:'source-cell'},r.source)]:[]),h('td',null,noteButton(r.siteId,r.code))))))),!list.length&&h(Empty));}
- function workforcePage(){const allocated=data.allocations.filter(a=>ids.has(a.siteId)&&a.period===filters.period),coverHours=sum(allocated,'hours'),ready=team.filter(p=>isCompliant(p)),notComp=team.filter(p=>p.status==='Available'&&!isCompliant(p)),away=team.filter(p=>p.status!=='Available'),av=availability(team,rows),matrix=skillsMatrix(sites,team),expiring=expiringQuals(team),named=access.people==='named',
-  shown=team.filter(p=>peopleFilter==='All'||(peopleFilter==='Ready'?isCompliant(p):peopleFilter==='Not compliant'?(p.status==='Available'&&!isCompliant(p)):p.status!=='Available')),stateTone={Ready:'success','Not compliant':'warning',Unavailable:'neutral'};
- return h('div',{className:'page-content'},sectionTitle('Workforce availability & skills','Who is at work, trained and qualified, where the skills gaps are, and what labour costs against budget.',h(Button,{icon:'download',onClick:()=>download('SMART-demo-labour.csv',csv(rows.map(r=>({Site:SITES.find(s=>s.id===r.siteId).name,Period:r.period,Budget:r.labourBudget,Salary:r.salary,Agency:r.agency,Overtime:r.ot,Committed:r.committed,Forecast:forecastLabour(r),Variance:forecastLabour(r)-r.labourBudget,UncoveredHours:gapHours(r)}))))},'Export labour')),
- h('div',{className:'source-chips'},[['Exelsys → HiBob','status, hours, absence'],['TalentLMS','mandatory training'],['HR records','trade qualifications'],['Evision 365','timesheets, labour cost']].map(([a,b])=>h('span',{key:a},h('i'),h('b',null,a),' '+b+' · proposed feed'))),
- h('section',{className:'panel readiness'},h('div',{className:'readiness-head'},h(Ring,{value:team.length?ready.length/team.length*100:0,size:124,stroke:11},h('strong',null,h(Count,{value:ready.length})),h('small',null,'of '+team.length+' ready')),h('div',{className:'readiness-text'},h('h3',null,'Compliantly available'),h('p',{className:'muted'},'At work, mandatory TalentLMS training complete and every required qualification in date. Only these people count as cover.'),h(Meter,{segments:[[ready.length,'ok'],[notComp.length,'warn'],[away.length,'away']]}),h('div',{className:'meter-legend'},h('span',null,h('i',{className:'ok'}),ready.length+' ready'),h('span',null,h('i',{className:'warn'}),notComp.length+' at work, not compliant'),h('span',null,h('i',{className:'away'}),away.length+' away (leave, sickness, training)')))),
-  h('div',{className:'readiness-figures'},[['Spare ready hours',av.spare,'hrs','Free capacity this month'],['Uncovered contracted hours',Math.max(0,stats.gap-coverHours),'hrs',coverHours+' hrs planned locally'],['Training gaps',team.filter(p=>!p.training).length,'int','Mandatory courses incomplete'],['Qualifications expiring',expiring.filter(e=>!e.expired).length,'int','Next 90 days · '+expiring.filter(e=>e.expired).length+' already expired']].map(([label,v,fmt,sub])=>h('div',{key:label},h('small',null,label),h('strong',null,h(Count,{value:v,fmt:fmt==='hrs'?'int':fmt}),fmt==='hrs'?h('em',null,' hrs'):null),h('span',null,sub))))),
- h('section',{className:'panel'},sectionTitle('Skills coverage','Compliant people per trade on each contract. A single point of failure is one absence away from a gap.'),sites.length?h('div',{className:'matrix-wrap'},h('div',{className:'matrix',style:{gridTemplateColumns:'minmax(120px,1fr) repeat('+sites.length+',minmax(84px,1fr))'}},h('span',{className:'mx-corner'},'Trade'),sites.map(s=>h('span',{key:s.id,className:'mx-head'},s.name)),...matrix.flatMap((row,ri)=>[h('span',{key:row.trade,className:'mx-trade'},row.trade),...row.cells.map((c,ci)=>h('span',{key:row.trade+c.siteId,className:cx('mx-cell',c.state.toLowerCase().replace(' ','-')),style:{animationDelay:(ri*sites.length+ci)*30+'ms'},title:c.site+' · '+row.trade+' · '+c.state},c.state==='None'?'—':h(React.Fragment,null,h('b',null,c.compliant),c.people>c.compliant&&h('small',null,'/'+c.people),h('em',null,c.state))))]))):h(Empty),h('div',{className:'mx-legend'},[['resilient','Resilient · 2+ ready'],['single-point','Single point · 1 ready'],['gap','Gap · needed, none ready'],['spare','Spare · not needed here']].map(([k,t])=>h('span',{key:k},h('i',{className:'mx-cell '+k}),t)))),
- (fc=>h('section',{className:'panel'},sectionTitle('Skills-gap forecast','Where cover breaks as qualifications expire, if nothing changes.'),fc.length?h('div',{className:'forecast'},h('div',{className:'fc-row fc-head'},h('span',null,'Contract · trade'),FORECAST_HORIZONS.map(d=>h('span',{key:d},d?'+'+d+' days':'Today')),h('span',null,'Why')),fc.map((r,i)=>h('div',{className:'fc-row',key:r.siteId+r.trade,style:{animationDelay:i*100+'ms'}},h('span',{className:'fc-name'},h('b',null,r.site),h('small',null,r.trade)),r.states.map((st,j)=>h('span',{key:j,className:cx('fc-cell',st.toLowerCase().replace(' ','-')),style:{animationDelay:(i*100+j*120)+'ms'}},st)),h('span',{className:'fc-why'},r.causes.map(c=>(named?c.person.name+'’s ':'')+c.qual+' expires '+fullDate(c.expires)).join('; '),r.causes[0]&&h(Button,{kind:'text',icon:'plus',onClick:()=>openAction({siteId:r.siteId,code:'HSE003',title:'Book '+r.causes[0].qual+' renewal'+(named?' for '+r.causes[0].person.name:'')+' before '+fullDate(r.causes[0].expires),priority:'High'})},'Create action'))))):h(Empty,{title:'No gaps forecast',text:'No required trade loses cover in the next 90 days.'}),h('p',{className:'caption fc-note'},'Assumes today’s leave and sickness continue. Gaps that exist today are in the skills matrix above.')))(skillsForecast(sites,team)),
- named?h('section',{className:'panel'},sectionTitle('Team','Named for line management only. Absence detail follows HR access rules.',h('div',{className:'segmented'},['All','Ready','Not compliant','Away'].map(s=>h('button',{key:s,className:cx(peopleFilter===s&&'active'),onClick:()=>setPeopleFilter(s)},s)))),shown.length?h('div',{className:'people-grid'},shown.map((p,i)=>{const r=readiness(p),s=SITES.find(s=>s.id===p.siteId),q=p.quals[0],left=daysBetween(TODAY,q.expires),bf=bradford(p),yrs=serviceYears(p);return h('article',{className:cx('person',r.state==='Ready'?'ready':r.state==='Unavailable'?'away':'warn'),key:p.id,style:{animationDelay:i*40+'ms'}},
-  h('div',{className:'person-top'},h('span',{className:'avatar'},p.name.split(' ').map(x=>x[0]).join('')),h('div',null,h('b',null,p.name),h('small',null,p.skill+' · '+s.name)),h(Badge,{tone:stateTone[r.state]},r.state)),
-  h('p',{className:cx('person-reasons',!r.reasons.length&&'ok')},r.reasons.length?r.reasons.join(' · '):p.free+' spare hours this month'),
-  h('div',{className:'person-meta'},h('div',{className:'person-ring'},h(Ring,{value:p.trainingPct,size:42,stroke:5,tone:p.training?'':'adverse'},h('small',null,p.trainingPct)),h('small',null,'Training %')),
-   h('div',null,h('small',null,q.name),h('b',{className:left<0?'negative':left<=60?'warn-text':''},left<0?'Expired '+fullDate(q.expires):fullDate(q.expires))),
-   h('div',null,h('small',null,'Service'),h('b',null,yrs<.5?'Probation':yrs.toFixed(1)+' yrs')),
-   h('div',null,h('small',null,'Bradford'),h('b',{className:bf>threshold?'negative':''},bf))),
-  bf>threshold&&h('p',{className:'caption'},'Bradford above '+threshold+'. Prompts a conversation, not an automatic fail.'));})):h(Empty,{title:'Nobody in this filter'}))
- :h('section',{className:'panel'},sectionTitle('Team summary','Named people and absence data are limited to line management. You see totals.'),h('div',{className:'aggregate-grid'},TRADES.map(t=>{const all=team.filter(p=>p.skill===t),ok=all.filter(p=>isCompliant(p)).length;return h('div',{key:t,className:'aggregate'},h(Ring,{value:all.length?ok/all.length*100:0,size:70,stroke:7},h('b',{className:'ring-small'},ok+'/'+all.length)),h('div',null,h('b',null,t),h('small',null,ok+' ready · '+all.filter(p=>bradford(p)>threshold).length+' above Bradford threshold')));}))),
- h('div',{className:'two-columns'},h('section',{className:'panel'},sectionTitle('Qualifications expiring','Next 90 days, plus anything already expired.'),expiring.length?h('div',{className:'expiry-list'},expiring.map((e,i)=>{const left=daysBetween(TODAY,e.expires);return h('div',{className:'expiry',key:e.person.id+e.qual},h('div',null,h('b',null,named?e.person.name:e.person.skill+' engineer'),h('small',null,e.qual+' · '+SITES.find(s=>s.id===e.person.siteId)?.name)),h('div',{className:'expiry-track'},h('span',{className:left<0?'expired':left<=30?'soon':'',style:{width:Math.max(4,Math.min(100,(90-Math.max(0,left))/90*100))+'%',animationDelay:i*80+'ms'}})),h('b',{className:left<0?'negative':''},left<0?'Expired':left+' days'));})):h(Empty,{title:'Nothing expiring',text:'No qualifications expire in the next 90 days.'})),
-  h('section',{className:'panel'},sectionTitle('Why it matters for margin','Agency fills gaps that ready internal people could cover.'),(()=>{const sw=agencySwap(rows,team);return h('div',{className:'lever-big'},h('div',{className:'lever-figures'},h('div',null,h('small',null,'Agency hours this month'),h('strong',null,h(Count,{value:sw.agencyHours}))),h('div',null,h('small',null,'Spare ready hours'),h('strong',null,h(Count,{value:sw.spare}))),h('div',null,h('small',null,'Illustrative monthly saving'),h('strong',{className:'positive'},h(Count,{value:sw.saving,fmt:'money'})))),h('p',{className:'muted'},'Every agency hour replaced by a compliantly available engineer moves margin by the difference between the £'+AGENCY_RATE+'/hr agency rate and the loaded internal rate. Site authorisation and travel still need a manager’s check.'),h(Button,{kind:'text',icon:'coin',onClick:()=>go('margin')},'See the margin impact'));})())),
- h('div',{className:'two-columns'},h('section',{className:'panel'},sectionTitle('Coverage by contract','Monthly hours. Planned transfers do not change source costs.'),...rows.map(r=>{const planned=sum(allocated.filter(a=>a.siteId===r.siteId),'hours'),gap=Math.max(0,gapHours(r)-planned),s=SITES.find(s=>s.id===r.siteId);return h('div',{className:'coverage-item',key:r.siteId},h('div',{className:'split'},h('b',null,s.name),h(Badge,{tone:gap?'warning':'success'},gap?gap+' hrs uncovered':'Covered')),h('div',{className:'coverage-bar'},h('span',{style:{width:Math.min(100,(r.available+r.cover+planned)/r.required*100)+'%'}})),h('div',{className:'split muted tiny'},h('span',null,(r.available+r.cover+planned)+' / '+r.required+' hrs'),h('span',null,r.leave+' leave · '+r.absence+' absence · '+r.vacancy+' vacancy')),h(Button,{kind:'text',icon:'plus',disabled:!gap,onClick:()=>{setDraft({siteId:r.siteId,skill:'Electrical',engineerId:'',hours:Math.min(gap,8),reason:'Vacancy cover',period:filters.period});setFormError('');setModal('cover');}},'Plan internal cover'));})),h('section',{className:'panel'},sectionTitle('Cover plan','Only compliantly available people with the right trade are offered.'),allocated.length?allocated.map(a=>h('div',{className:'planned-cover',key:a.id},h('div',null,h('b',null,ENGINEERS.find(e=>e.id===a.engineerId)?.name),h('p',null,a.hours+' hrs → '+SITES.find(s=>s.id===a.siteId)?.name),h('small',null,a.reason+' · local scenario only')),h(Button,{kind:'ghost',icon:'close','aria-label':'Remove cover plan',onClick:()=>{update('allocations',as=>as.filter(x=>x.id!==a.id));tell('Cover allocation removed.');}}))):h(Empty,{title:'No cover transfers planned',text:'Use “Plan internal cover” against a contract with a gap.'}),h('div',{className:'info-block'},h(Icon,{name:'info'}),h('p',null,'The right trade and free hours are not site authorisation. Operational approval, travel, working-time limits and roster integration are still required.')))),
- h('section',{className:'panel'},sectionTitle('Labour cost against budget','Salary, agency, overtime and commitments stacked against the contract budget (marker).'),h('div',{className:'bullets'},rows.map((r,i)=>{const f=forecastLabour(r),max=Math.max(f,r.labourBudget)*1.08,over=f>r.labourBudget;return h('div',{className:'bullet-row',key:r.siteId},h('button',{className:'cell-link',onClick:()=>showDetail(r.siteId,'F010')},SITES.find(s=>s.id===r.siteId).name),h('div',{className:'bullet'},[['salary',r.salary],['agency',r.agency],['ot',r.ot],['committed',r.committed]].map(([k,v],j)=>h('span',{key:k,className:k,style:{width:pct(v,max)+'%',animationDelay:(i*60+j*40)+'ms'},title:k+' '+money(v)})),h('i',{className:'budget-mark',style:{left:pct(r.labourBudget,max)+'%'},title:'Budget '+money(r.labourBudget)})),h('b',{className:over?'negative':'positive'},(over?'+':'−')+shortMoney(Math.abs(f-r.labourBudget))));})),h('div',{className:'cost-legend'},[['salary','Salary'],['agency','Agency'],['ot','Overtime'],['committed','Committed']].map(([k,t])=>h('span',{key:k},h('i',{className:k}),t)),h('span',null,h('i',{className:'budget-key'}),'Budget'))),!rows.length&&h(Empty));}
- function trends(){const defs={score:{label:'Contract score',fmt:'score',delta:'score',target:3,goodUp:true,detail:'F000'},gmPct:{label:'Gross margin',fmt:'pct',delta:'pp',target:GM_TARGET*100,goodUp:true,detail:'GM01'},forecast:{label:'Forecast labour',fmt:'money',delta:'money',target:stats.budget,goodUp:false,detail:'F010'},older:{label:'Older debt',fmt:'money',delta:'money',goodUp:false,detail:'F001'},wip:{label:'Outstanding WIP',fmt:'money',delta:'money',goodUp:false,detail:'F003'},ppm:{label:'PPM completion',fmt:'pct',delta:'pp',target:95,goodUp:true,detail:'OP001'},training:{label:'Training completion',fmt:'pct',delta:'pp',target:100,goodUp:true,detail:'HSE003'},agency:{label:'Agency cost',fmt:'money',delta:'money',goodUp:false,detail:'HR05'},ot:{label:'Overtime cost',fmt:'money',delta:'money',goodUp:false,detail:'F010a'}},key=defs[trendKey]?trendKey:'score',def=defs[key];
- const seriesFor=ss=>(key==='score'?scoreTrend(ss,data.actions,weights):trend(ss,key)).filter(t=>t.period<=filters.period),series=seriesFor(sites),now=series.at(-1)?.value,prev=series.at(-2)?.value,first=series[0]?.value;
- const moves=sites.map(s=>{const t=seriesFor([s]);return {s,now:t.at(-1)?.value??0,prev:t.at(-2)?.value};}).sort((a,b)=>Math.abs((b.prev??b.now)-b.now)-Math.abs((a.prev??a.now)-a.now)),vals=moves.flatMap(m=>[m.now,m.prev]).filter(v=>v!=null);let lo=Math.min(...vals),hi=Math.max(...vals);const padv=(hi-lo)*.12||1;lo-=padv;hi+=padv;const L=v=>(v-lo)/(hi-lo||1)*100;
- const direction=series.length<2?'Only one month available':((now>first)===def.goodUp?'Improving':'Worsening')+' since '+month(series[0].period).split(' ')[0];
- return h('div',{className:'page-content'},sectionTitle('See the direction, not just the score','Same contracts across every month. Hover the chart for values.'),
- h('div',{className:'metric-pills',role:'tablist','aria-label':'Trend measure'},Object.entries(defs).map(([k,d])=>h('button',{key:k,role:'tab','aria-selected':k===key,className:cx(k===key&&'active'),onClick:()=>setTrendKey(k)},d.label))),
- h('section',{className:'panel trend-hero'},h('div',{className:'trend-summary'},h('span',{className:'eyebrow'},def.label.toUpperCase()+' · '+month(filters.period).toUpperCase()),h('strong',{className:'trend-now'},h(Count,{value:now??0,fmt:def.fmt})),h(Delta,{now,prev,fmt:def.delta,goodUp:def.goodUp}),h('p',{className:cx('direction',series.length>1&&((now>first)===def.goodUp?'good':'bad'))},direction),def.target!=null&&h('small',{className:'muted'},'Target '+FMT[def.fmt](def.target))),h('div',{className:'trend-chart'},h(AreaChart,{series,format:FMT[def.fmt],target:def.target,title:def.label,height:300}))),
- (imp=>h('section',{className:'panel'},sectionTitle('Most improved','Recognition, not a league table. Contracts whose score has risen most since '+month(PERIODS[0])+'.'),imp.length?h('div',{className:'kudos-grid'},imp.map((x,i)=>h('article',{className:'kudos',key:x.site.id,style:{animationDelay:i*140+'ms'}},h('span',{className:'kudos-badge'},h(Icon,{name:'spark',size:20})),h('div',{className:'kudos-main'},h('b',null,x.site.name),h('small',null,x.site.manager+' · '+x.site.client),h('div',{className:'kudos-score'},h(ScorePips,{score:x.from}),h(Icon,{name:'arrow',size:14}),h(ScorePips,{score:x.to}))),h('strong',{className:'kudos-delta'},'+'+x.delta.toFixed(1)),h(Button,{kind:'text',icon:'note',onClick:()=>openNote(x.site.id,'F000','Recognised at review: contract score up '+x.delta.toFixed(1)+' since '+month(PERIODS[0])+'.')},'Recognise in review')))):h(Empty,{title:'No big improvers in view',text:'Contracts appear here when their score rises by 0.3 or more.'})))(mostImproved(sites,filters.period,data.actions,weights)),
- h('div',{className:'two-columns'},h('section',{className:'panel'},sectionTitle('Who moved','Last month (hollow) to this month (solid). Biggest movers first.'),h('div',{className:'dumbbells'},moves.map((m,i)=>{const good=m.prev==null||Math.abs(m.now-m.prev)<.005?null:(m.now>m.prev)===def.goodUp;return h('button',{className:'db-row',key:m.s.id,onClick:()=>showDetail(m.s.id,def.detail)},h('span',{className:'db-name'},m.s.name,h('small',null,m.s.client)),h('span',{className:'db-track'},m.prev!=null&&h('span',{className:cx('db-bar',good===false?'bad':'good'),style:{left:Math.min(L(m.prev),L(m.now))+'%',width:Math.abs(L(m.now)-L(m.prev))+'%',animationDelay:i*70+'ms'}}),m.prev!=null&&h('i',{className:'db-prev',style:{left:L(m.prev)+'%'}}),h('i',{className:cx('db-now',good===false&&'bad',good===null&&'flat'),style:{left:L(m.now)+'%','--from':(m.prev!=null?L(m.prev):L(m.now))+'%',animationDelay:i*70+'ms'}})),h('b',null,FMT[def.fmt](m.now)));}))),
-  h('section',{className:'panel'},sectionTitle('Score heatmap','Contract score by month, 0–4. Select a month to report on it.'),h('div',{className:'heatmap',style:{gridTemplateColumns:'minmax(110px,1.5fr) repeat('+PERIODS.length+',minmax(36px,1fr))'}},h('span',null),PERIODS.map(p=>h('button',{key:p,className:cx('hm-head',p===filters.period&&'active'),onClick:()=>setFilter('period',p)},month(p).split(' ')[0])),...sites.flatMap((s,ri)=>[h('span',{key:s.id,className:'hm-label'},s.name),...PERIODS.map((p,ci)=>{const v=contractScore(s,p,data.actions,weights).overall;return h('button',{key:s.id+p,className:cx('hm-cell','s'+(v==null?'n':Math.round(v)),p===filters.period&&'current'),style:{animationDelay:(ri*PERIODS.length+ci)*22+'ms'},title:s.name+' · '+month(p)+' · '+(v==null?'not scored':v.toFixed(1)+' / 4'),onClick:()=>setFilter('period',p)},v==null?'—':v.toFixed(1));})])),h('div',{className:'hm-legend'},SCORE_LABELS.map((l,i)=>h('span',{key:l},h('i',{className:'hm-cell s'+i}),i+' '+l))))),!sites.length&&h(Empty));}
- function actionPage(){const shown=actions.filter(a=>(actionState==='All'||(actionState==='Overdue'?isOverdue(a):a.status===actionState))&&(a.title+' '+a.owner+' '+a.code).toLowerCase().includes(actionQuery.toLowerCase())).sort((a,b)=>Number(isOverdue(b))-Number(isOverdue(a))||a.due.localeCompare(b.due));return h('div',{className:'page-content'},sectionTitle('Key actions','Owners, dates and evidence. Includes unresolved actions from prior periods.',h('div',{className:'flex items-center gap-2'},h(Button,{icon:'download',onClick:()=>download('SMART-demo-actions.csv',csv(shown.map(a=>({ID:a.id,Site:SITES.find(s=>s.id===a.siteId)?.name,Period:a.period,Measure:a.code,Action:a.title,Owner:a.owner,Due:a.due,Status:a.status,Evidence:a.evidence}))))},'Export actions'),h(Button,{kind:'primary',icon:'plus',disabled:!sites.length,onClick:()=>openAction()},'New action'))),h('div',{className:'stats-grid small-stats'},h(Stat,{label:'Open',value:actions.filter(a=>a.status==='Open').length,detail:'Not yet started'}),h(Stat,{label:'In progress',value:actions.filter(a=>a.status==='In progress').length,detail:'Work underway'}),h(Stat,{label:'Overdue',value:actions.filter(isOverdue).length,detail:'As at 30 Oct 2026 · demo clock',tone:'adverse'}),h(Stat,{label:'Done',value:actions.filter(a=>a.status==='Done').length,detail:'Evidence required to close'})),h('div',{className:'list-toolbar'},h('div',{className:'segmented'},['All','Open','In progress','Overdue','Done'].map(s=>h('button',{key:s,className:cx(actionState===s&&'active'),onClick:()=>setActionState(s)},s))),h('input',{className:'search-input',placeholder:'Search actions or owner…','aria-label':'Search actions',value:actionQuery,onChange:e=>setActionQuery(e.target.value)})),h('section',{className:'panel'},shown.length?table(['Action','Contract / measure','Owner','Due','Priority','Status',''],shown.map(a=>h('tr',{key:a.id},h('td',null,h('button',{className:'cell-link',onClick:()=>openAction(a)},a.title),h('small',null,a.id+(a.period<filters.period?' · Carried forward from '+month(a.period):''))),h('td',null,SITES.find(s=>s.id===a.siteId)?.name,h('small',null,a.code)),h('td',null,a.owner),h('td',{className:isOverdue(a)?'negative':''},niceDate(a.due),isOverdue(a)&&h('small',null,'Overdue')),h('td',null,h(Badge,null,a.priority)),h('td',null,h(Badge,null,a.status)),h('td',null,h(Button,{kind:'ghost',icon:'chevron','aria-label':'Edit action '+a.id,onClick:()=>openAction(a)}))))):h(Empty,{title:'No matching actions'})));}
- function notesPage(){const shown=notes.filter(n=>(n.text+' '+n.author+' '+n.code).toLowerCase().includes(noteQuery.toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date));return h('div',{className:'page-content'},sectionTitle('Notes that stay with the contract','Linked to the measure and period. Decisions do not disappear into another file.',h(Button,{kind:'primary',icon:'plus',disabled:!sites.length,onClick:()=>openNote()},'Add note')),h('div',{className:'list-toolbar'},h(Select,{label:'Show notes',value:notePeriod,onChange:setNotePeriod,options:[{value:'all',label:'All periods up to selected month'},{value:'current',label:'Selected month only'}]}),h('input',{className:'search-input',placeholder:'Search notes…','aria-label':'Search notes',value:noteQuery,onChange:e=>setNoteQuery(e.target.value)})),h('div',{className:'notes-grid'},shown.map(n=>h('article',{className:'note-card',key:n.id},h('div',{className:'split'},h(Badge,{tone:n.type==='Decision'?'info':'neutral'},n.type),h('span',{className:'tiny muted'},month(n.period))),h('button',{className:'note-context',onClick:()=>showDetail(n.siteId,n.code)},SITES.find(s=>s.id===n.siteId)?.name,h('span',null,n.code+' · '+MEASURES.find(m=>m.code===n.code)?.title)),h('p',null,n.text),h('div',{className:'note-footer'},h('span',null,n.author+' · '+niceDate(n.date)),h(Button,{kind:'text',onClick:()=>{setDraft({...n});setFormError('');setModal('note');}},'Edit'),h(Button,{kind:'text',icon:n.actionId?'action':'plus',onClick:()=>convertNote(n)},n.actionId?'View action':'Create action'))))),!shown.length&&h(Empty,{title:'No notes in this view'}));}
- function saveSnapshot(){const snap={id:'REVIEW-'+Date.now(),created:new Date().toISOString(),by:user.name,period:filters.period,sites:sites.map(s=>s.id),filters:{...filters},summary:stats,exceptions:items,actions:actions.map(a=>({...a,history:[...a.history]})),notes:data.notes.filter(n=>ids.has(n.siteId)&&n.period<=filters.period).map(n=>({...n})),label:'Illustrative immutable review snapshot'};update('snapshots',ss=>[snap,...ss]);audit('Review snapshot saved for '+filters.period);setRunning(false);tell('Review snapshot saved locally. Source figures remain unchanged.');}
- function review(){const saved=data.snapshots.filter(s=>s.sites.every(id=>allScope.some(s=>s.id===id)));return h('div',{className:'page-content'},sectionTitle('Make the 45 minutes count','Exception-led agenda. Previous actions first. Decisions and dates before you leave.',h(Button,{icon:'save',disabled:!sites.length,onClick:saveSnapshot},'Save review snapshot')),h('div',{className:'review-layout'},h('section',{className:'review-agenda panel'},h('div',{className:'timer-row'},h('span',null,'REVIEW CLOCK'),h('strong',null,String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'))),h('div',{className:'flex items-center gap-2'},h(Button,{kind:'primary',onClick:()=>setRunning(r=>!r)},running?'Pause':seconds===2700?'Start review':'Resume'),h(Button,{kind:'ghost',icon:'refresh',onClick:()=>{setRunning(false);setSeconds(2700);}},'Reset')),h('p',{className:'caption'},'Agenda allocations total 45 minutes.'),h('div',{className:'agenda'},meeting.map((a,i)=>h('button',{key:i,className:cx('agenda-item',reviewIndex===i&&'active'),onClick:()=>setReviewIndex(i)},h('span',{className:'agenda-num'},i+1),h('span',null,a.title),h('b',null,a.minutes+'m'))))),h('section',{className:'panel review-focus'},h('span',{className:'eyebrow'},'DISCUSSION '+(reviewIndex+1)+' / '+meeting.length),h('h2',null,activeAgenda.title),activeAgenda.exception?h(React.Fragment,null,h('div',{className:'review-exception'},h('strong',null,activeAgenda.exception.value),h('p',null,activeAgenda.exception.detail),h(Badge,{tone:'neutral'},activeAgenda.exception.code+' · Sample snapshot')),h('div',{className:'review-prompts'},h('h3',null,'Leave with a decision'),h('ul',null,h('li',null,'What is the operational or financial impact?'),h('li',null,'Who owns the next step, and by when?'),h('li',null,'What evidence will show the issue is resolved?'))),h('div',{className:'flex items-center gap-2'},h(Button,{kind:'primary',icon:'note',onClick:()=>openNote(activeAgenda.exception.siteId,activeAgenda.exception.code)},'Record note / decision'),h(Button,{icon:'action',onClick:()=>openAction({siteId:activeAgenda.exception.siteId,code:activeAgenda.exception.code,title:activeAgenda.exception.title})},'Assign action'),h(Button,{kind:'text',onClick:()=>showDetail(activeAgenda.exception.siteId,activeAgenda.exception.code)},'Inspect figures'))):reviewIndex===0?h('div',null,actions.filter(a=>a.status!=='Done').map(a=>h('button',{className:'review-action',key:a.id,onClick:()=>openAction(a)},h('span',null,a.title,h('small',null,a.owner+' · Due '+niceDate(a.due))),h(Badge,{tone:isOverdue(a)?'danger':'neutral'},isOverdue(a)?'Overdue':a.status))),!actions.filter(a=>a.status!=='Done').length&&h(Empty,{title:'No open actions'})):h('div',null,h('p',{className:'muted'},'Confirm the owners and dates below. Saving a snapshot records this view; it does not approve any source-system change.'),actions.filter(a=>a.period===filters.period).map(a=>h('button',{className:'review-action',key:a.id,onClick:()=>openAction(a)},h('span',null,a.title,h('small',null,a.owner+' · '+niceDate(a.due))),h(Badge,null,a.status))),h(Button,{kind:'primary',icon:'save',disabled:!sites.length,onClick:saveSnapshot},'Save review snapshot')),h('div',{className:'review-nav'},h(Button,{disabled:reviewIndex===0,onClick:()=>setReviewIndex(i=>Math.max(0,i-1))},'Previous'),h(Button,{kind:'dark',disabled:reviewIndex===meeting.length-1,onClick:()=>setReviewIndex(i=>Math.min(meeting.length-1,i+1))},'Next discussion',h(Icon,{name:'arrow',size:16}))))),h('section',{className:'panel'},sectionTitle('Review history','Saved snapshots do not change when notes or actions are edited later.'),saved.length?table(['Snapshot','Period','Contracts','Saved by',''],saved.map(s=>h('tr',{key:s.id},h('td',null,s.id),h('td',null,month(s.period)),h('td',null,s.sites.length),h('td',null,s.by),h('td',null,h(Button,{kind:'text',icon:'download',onClick:()=>download(s.id+'.json',JSON.stringify(s,null,2),'application/json')},'Download snapshot'))))):h(Empty,{title:'No saved reviews',text:'Save the current review to create a local, point-in-time record.'})));}
- function admin(){
- if(user.id!=='admin')return h('div',{className:'page-content'},h(Empty,{title:'Administrator workspace',text:'Switch to Taylor Quinn from the profile menu to explore simulated administration. This is a UI demonstration, not an access-control boundary.'}));
- let content;
- if(adminTab==='Connections'){
- const cards=CONNECTIONS.map(c=>{
-   const state=data.connectionSettings[c.id]||{};
-   const status=state.outcome==='error'?'Simulated error':state.outcome==='success'?'Simulated success':c.state;
-   const setup=()=>{setDraft({id:c.id,name:c.name,method:state.method||c.method,cadence:state.cadence||c.cadence,outcome:'success'});setModal('connection');};
-   const sync=()=>{update('connectionSettings',v=>({...v,[c.id]:{...v[c.id],outcome:'success',lastTest:new Date().toISOString()}}));audit('Simulated sync: '+c.name+' (no network request)');tell('Simulation complete. No system contacted; figures are unchanged.');};
-   return h('section',{className:'connection-card',key:c.id},
-     h('div',{className:'split'},h('div',{className:'connection-icon'},h(Icon,{name:c.id==='identity'?'shield':'plug',size:24})),h(Badge,{tone:state.outcome==='error'?'danger':state.outcome==='success'?'success':'neutral'},status)),
-     h('h3',null,c.name),h('p',{className:'muted'},c.area),
-     h('dl',null,h('dt',null,'Coverage'),h('dd',null,c.fields),h('dt',null,'Method'),h('dd',null,state.method||c.method),h('dt',null,'Cadence'),h('dd',null,state.cadence||c.cadence),h('dt',null,'Last simulation'),h('dd',null,state.lastTest?new Date(state.lastTest).toLocaleTimeString('en-GB')+' · no source contacted':'Not run')),
-     h('p',{className:'connection-readiness'},c.readiness),
-     h('div',{className:'flex items-center gap-2'},h(Button,{icon:'plug',onClick:setup},'Configure demo'),h(Button,{kind:'text',icon:'refresh',onClick:sync},'Simulate sync')));
- });
- content=h(React.Fragment,null,h('div',{className:'info-block'},h(Icon,{name:'plug'}),h('p',null,'All endpoints, API scopes and refresh cadences require validation. These cards are a control-plane mockup. Do not enter credentials or secrets.')),h('div',{className:'connections-grid'},cards));
+function SmartPlatform({initialData=null,initialUser=null,initialPage='home'}){
+ const [D,setD]=useState(initialData);
+ const [user,setUser]=useState(initialUser);
+ const [pass,setPass]=useState('');
+ const [err,setErr]=useState('');
+ const [busy,setBusy]=useState(false);
+ const [page,setPage]=useState(initialPage);
+ const [month,setMonth]=useState(null);
+ const [focusCm,setFocusCm]=useState(null);
+ const [aiOpen,setAiOpen]=useState(false);
+ const [thread,setThread]=useState([]);
+ const [q,setQ]=useState('');
+ const [why,setWhy]=useState(null);
+ const [weights,setWeights]=useState(DEFAULT_WEIGHTS);
+ const [assign,setAssign]=useState({});
+ const [adminTab,setAdminTab]=useState('groups');
+ const [open_,setOpen_]=useState({});
+ const [statuses,setStatuses]=useState({});
+ const [pick,setPick]=useState({group:'cm',name:''});
+ const [orgQ,setOrgQ]=useState('');
+ const [navOpen,setNavOpen]=useState(false);
+ const [trendSec,setTrendSec]=useState('cum');
+ const [actFilter,setActFilter]=useState('all');
+ const threadRef=useRef(null);
+ useEffect(()=>{if(threadRef.current)threadRef.current.scrollTop=threadRef.current.scrollHeight;},[thread,aiOpen]);
+
+ async function unlock(){setErr('');setBusy(true);try{const box=typeof window!=='undefined'?window.__SMART_VAULT__:null;if(!box)throw new Error('missing');const data=await open(box,pass.trim());setD(data);}catch(e){setErr(e.message==='missing'?'The data file did not load. Refresh the page.':'That password is not right. Ask the Singulier team for access.');}setBusy(false);}
+
+ // ---------- sign-in ----------
+ if(!D)return h('main',{className:'login'},h('div',{className:'login-card'},h('div',{className:'brand'},h('span',{className:'logo'},'S'),h('div',null,h('strong',null,'SMART'),h('small',null,'Contract Review'))),
+  h('h1',null,'Contract review, live.'),h('p',{className:'muted'},'Built from the October 2026 contract review pack. The data is encrypted; your password unlocks it in this browser only.'),
+  h('label',{className:'field'},h('span',null,'Password'),h('input',{type:'password',value:pass,autoFocus:true,onChange:e=>setPass(e.target.value),onKeyDown:e=>{if(e.key==='Enter')unlock();},'aria-label':'Password'})),
+  err&&h('p',{className:'error',role:'alert'},err),
+  h(Btn,{kind:'primary wide',icon:'lock',onClick:unlock,disabled:busy||!pass},busy?'Unlocking…':'Unlock'),
+  h('p',{className:'caption'},'Prototype. In the build, sign-in is Microsoft single sign-on and your profile group comes from Entra.')));
+
+ const months=monthsOf(D),M=month||latest(D);
+ const people=directory(D,assign);
+ if(!user){const opts=people.filter(p=>p.group===pick.group);
+  return h('main',{className:'login'},h('div',{className:'login-card'},h('div',{className:'brand'},h('span',{className:'logo'},'S'),h('div',null,h('strong',null,'SMART'),h('small',null,'Contract Review'))),
+   h('h2',null,'Sign in as'),h('p',{className:'muted'},'Pick a profile group and a person. With SSO this happens automatically.'),
+   h('div',{className:'group-pick'},GROUPS.map(g=>h('button',{key:g.id,type:'button',className:cx('chip',pick.group===g.id&&'on'),'aria-pressed':pick.group===g.id,onClick:()=>setPick({group:g.id,name:''})},g.name,h('small',null,people.filter(p=>p.group===g.id).length)))),
+   h('label',{className:'field'},h('span',null,'Person'),h('select',{value:pick.name,onChange:e=>setPick({...pick,name:e.target.value}),'aria-label':'Person'},h('option',{value:''},opts.length?'Choose…':'No one assigned yet'),opts.map(p=>h('option',{key:p.name,value:p.name},p.name+(p.title?' · '+p.title:''))))),
+   h(Btn,{kind:'primary wide',disabled:!pick.name,onClick:()=>{setUser({name:pick.name,group:pick.group});setPage('home');}},'Continue')));}
+
+ const G=GROUPS.find(g=>g.id===user.group)||GROUPS[0];
+ const cms=scopeCms(D,user),rows=portfolio(D,cms,M,weights),ru=rollup(rows);
+ const single=cms.length===1;
+ const acts=derivedActions(D,cms,M).map(a=>({...a,status:statuses[a.id]||a.status}));
+ const fin=finTotals(D,cms),wf=wfTotals(D,cms);
+ const isCentral=['finance','qhse','people','admin','board'].includes(user.group);
+ const nav=[['home','Overview','home'],['review','Contract review','review'],['actions','Actions','action'],['trends','Trends','trend'],['finance','Finance','coin'],['people','People','people'],['org','Org chart','org'],...(user.group==='admin'||user.group==='board'?[['admin','Admin','gear']]:[])];
+ const go=(p,cm)=>{setPage(p);if(cm)setFocusCm(cm);setNavOpen(false);setWhy(null);};
+ const askAI=text=>{const t=(text||q).trim();if(!t)return;const a=ask(D,user,t,weights);setThread(th=>[...th,{q:t,a}]);setQ('');setAiOpen(true);};
+
+ function scopeHead(title,sub){return h('div',{className:'page-head'},h('div',null,h('p',{className:'eyebrow'},G.view.toUpperCase()+' · '+monthLong(M).toUpperCase()),h('h1',null,title),sub&&h('p',{className:'muted'},sub)),
+  h('label',{className:'month'},h('span',{className:'caption'},'Review month'),h('select',{value:M,onChange:e=>setMonth(e.target.value),'aria-label':'Review month'},months.slice().reverse().map(m=>h('option',{key:m,value:m},monthLong(m))))));}
+
+ function actionRow(a,compact){return h('div',{key:a.id,className:cx('act',a.value<.5?'red':'amber')},
+  h('div',{className:'act-main'},h('div',{className:'act-top'},h(Pill,{v:a.value}),h('strong',null,a.code),h('span',null,a.kpi.title),a.run>=3&&h(Tone,{t:'bad'},'Persistent'),a.run===2&&h(Tone,{t:'watch'},'Red twice')),
+   h('p',{className:'caption'},single?a.kpi.tab:a.cm+' · '+a.kpi.tab+' · '+monthLabel(a.month))),
+  h('div',{className:'act-side'},!compact&&h('select',{value:a.status,'aria-label':'Status for '+a.cm+' '+a.code,onChange:e=>setStatuses({...statuses,[a.id]:e.target.value})},['Open','In progress','Done'].map(s=>h('option',{key:s},s))),
+   h(Btn,{kind:'ai compact',icon:'spark',onClick:()=>setWhy(a),'aria-label':'Why '+a.cm+' '+a.code},'Why?')));}
+
+ // ---------- pages ----------
+ function home(){
+  const ser=series(D,cms,months).map(s=>({label:monthLabel(s.m),v:s.cum}));
+  const p=single?projection(D,cms[0],M):null;
+  const prev=prevMonth(D,M),ruPrev=prev?rollup(portfolio(D,cms,prev,weights)):null;
+  const delta=ru.cum!=null&&ruPrev?.cum!=null?ru.cum-ruPrev.cum:null;
+  return h('div',{className:'page'},scopeHead(single?cms[0].name:G.view,single?`${cms[0].contracts||''} · BUD ${cms[0].bud} · Op'D ${cms[0].opd}`:`${ru.reviewed} of ${ru.n} contract managers reviewed`),
+   h('div',{className:'hero'},
+    h(Card,{className:'hero-score'},h('div',{className:'hero-inner'},h(Ring,{v:ru.cum,label:pct(ru.cum,1),sub:'Cumulative',size:150}),
+     h('div',null,h('p',{className:'eyebrow'},'0–4 SCORE'),h('div',{className:'big'},h(S4,{v:ru.score}),h('span',null,scoreLabel(ru.score))),
+      delta!=null&&h('p',{className:cx('delta',delta>=0?'up':'down')},(delta>=0?'▲ ':'▼ ')+Math.abs(delta*100).toFixed(1)+' pts vs '+monthLabel(prev)),
+      p&&h('p',{className:'caption'},`On current trend: about ${pct(p.proj)} in 3 months.`),
+      h(Btn,{kind:'ai compact',icon:'spark',onClick:()=>askAI(single?`How is ${cms[0].name} doing?`:'Who needs attention first this month?')},'Ask about this')))),
+    h('div',{className:'sections'},SECTIONS.map(s=>{const v=ru.sections[s.key];const sp=series(D,cms,months).map(x=>x.sections[s.key]);return h('button',{key:s.key,type:'button',className:cx('sec-tile',pctTone(v)),onClick:()=>go('review')},h('span',{className:'eyebrow'},s.label.toUpperCase()),h('strong',null,pct(v)),h(Spark,{vals:sp}),h('small',null,s.long));}))),
+   h('div',{className:'grid-2'},
+    h(Card,{title:'Look at first',sub:'Red and amber KPIs ranked by severity, repeat failures and H&S weight.',right:h(Btn,{kind:'text',onClick:()=>go('actions')},'All '+acts.length)},
+     acts.length?h('div',{className:'acts'},acts.slice(0,6).map(a=>actionRow(a,true))):h('p',{className:'muted'},'Everything green. Nothing to chase.')),
+    h(Card,{title:'Middle-layer KPIs',sub:'The weekly measures the Ops Director tracks, rolled up for this scope.'},
+     h('div',{className:'kpi-strip'},
+      kpiTile('Debt over 60 days',pct(fin.debtOver60Share),'of total debt '+shortMoney(fin.debtTotal),'F001',fin.debtOver60Share==null?'none':fin.debtOver60Share>.2?'bad':'good'),
+      kpiTile('WIP over 60 days',pct(fin.wipOver60Share),'of WIP '+shortMoney(fin.wipTotal),'F003',fin.wipOver60Share==null?'none':fin.wipOver60Share>.2?'bad':'good'),
+      kpiTile('Open H&S actions',wf.openHs??'–',(wf.openHsOverdue??0)+' past due','QHSE002',wf.openHsOverdue?'bad':'good'),
+      kpiTile('E-learning outstanding',wf.elearn??'–','modules across '+(wf.elearnPeople??0)+' people','QHSE003',wf.elearn?'watch':'good'),
+      kpiTile('Vacancies',wf.vacancies??'–','in HR01 team lists','HR01',wf.vacancies?'watch':'good'),
+      kpiTile('Renewals due',fin.renewalsSoon??'–','next 6 months','F007',fin.renewalsSoon?'watch':'good')))),
+   !single&&h(Card,{title:'Portfolio',sub:'Click a contract manager to open their review.',right:h(Area,{pts:ser,height:90})},
+    h(Table,{cols:['Contract manager','Contracts','BUD','HSE','HR','Ops','Finance','Cumulative','0–4','Change'],rows:rows.slice().sort((a,b)=>(a.score??9)-(b.score??9)).map(r=>[h('strong',null,r.cm.name),h('span',{className:'clip'},r.cm.contracts||'–'),r.cm.bud,...SECTIONS.map(s=>cell(r.sections[s.key])),r.reviewed?h('span',{className:'cum'},h(Bar,{v:r.cum}),pct(r.cum,1)):h(Tone,{t:'none'},'Not reviewed'),h(S4,{v:r.score}),r.delta==null?'–':h('span',{className:r.delta>=0?'up':'down'},(r.delta>=0?'+':'')+(r.delta*100).toFixed(1))]),
+     onRow:i=>{const sorted=rows.slice().sort((a,b)=>(a.score??9)-(b.score??9));go('review',sorted[i].cm.id);}})));
  }
- if(adminTab==='Data ownership'){
- const tr=SITES.map(s=>h('tr',{key:s.id},h('td',null,s.name,h('small',null,s.contract+' / '+s.id)),h('td',null,s.manager),h('td',null,s.bud),h('td',null,h(Badge,{tone:data.mappings[s.id]?'info':s.id==='S03'?'warning':'neutral'},data.mappings[s.id]?'Request recorded':s.id==='S03'?'Ownership to check':'Sample mapping')),h('td',null,h(Button,{kind:'text',onClick:()=>{setDraft({siteId:s.id,owner:s.manager,reason:''});setFormError('');setModal('mapping');}},'Request change'))));
- content=h('section',{className:'panel'},sectionTitle('Canonical contract mapping','Proposed keys: site reference + contract ID + effective-dated CM ownership. Changes below are local review requests only.'),table(['Contract / key','CM','Business unit director','Mapping check',''],tr));
+ function kpiTile(label,val,sub,code,tone){return h('div',{key:label,className:cx('kpi',tone)},h('span',{className:'eyebrow'},code),h('strong',null,val),h('span',null,label),h('small',null,sub));}
+ const cell=v=>v==null?h('span',{className:'muted'},'–'):h('span',{className:cx('pct',pctTone(v))},pct(v));
+
+ function review(){
+  const cm=cmById(D,focusCm)&&cms.some(c=>c.id===focusCm)?cmById(D,focusCm):cms[0];if(!cm)return h('div',{className:'page'},h('p',null,'No contracts in scope.'));
+  const lm=reviewed(cm,M)?M:lastReviewed(D,cm,M),hist=reviewedMonths(D,cm,M).slice(-6);
+  const logged=(D.loggedActions||[]).filter(a=>a.cmId===cm.id);
+  return h('div',{className:'page'},h('div',{className:'page-head'},h('div',null,h('p',{className:'eyebrow'},'CONTRACT REVIEW · '+monthLong(lm).toUpperCase()),h('h1',null,cm.name),h('p',{className:'muted'},`${cm.contracts||'Contracts not listed'} · BUD ${cm.bud} · Op'D ${cm.opd}`)),
+    h('div',{className:'head-right'},!single&&h('select',{value:cm.id,onChange:e=>setFocusCm(e.target.value),'aria-label':'Contract manager'},cms.map(c=>h('option',{key:c.id,value:c.id},c.name))),h(Btn,{kind:'ai',icon:'spark',onClick:()=>askAI(`Summarise ${cm.name}`)},'Summarise'))),
+   !lm?h(Card,null,h('p',null,'No completed review in the pack for this contract manager.')):h(React.Fragment,null,
+   h('div',{className:'review-strip'},h(Ring,{v:cumPct(cm,lm),label:pct(cumPct(cm,lm),1),sub:'Cumulative',size:112}),SECTIONS.map(s=>h('div',{key:s.key,className:'rs'},h('span',{className:'eyebrow'},s.label.toUpperCase()),h('strong',{className:pctTone(sectionPct(cm,s.key,lm))},pct(sectionPct(cm,s.key,lm))),h(S4,{v:sectionScore4(D,cm,s.key,lm)}))),
+    h('div',{className:'rs'},h('span',{className:'eyebrow'},'0–4 OVERALL'),h('strong',null,(overall4(D,cm,lm,weights)??0).toFixed(1)),h('small',null,scoreLabel(overall4(D,cm,lm,weights))))),
+   SECTIONS.map(s=>h(Card,{key:s.key,title:s.long,sub:`${sectionKpis(s.key).length} KPIs · ${pct(sectionPct(cm,s.key,lm))} this month`},
+    h('div',{className:'kpi-table'},h('div',{className:'kt-head'},h('span',null,'KPI'),h('span',{className:'months'},hist.map(m=>h('span',{key:m},monthLabel(m)))),h('span',null,'0–4'),h('span',null,'')),
+     sectionKpis(s.key).map(k=>{const v=cm.kpi?.[lm]?.[k.code],s4=kpiScore4(D,cm,k.code,lm),key=cm.id+k.code,isOpen=open_[key];const a={id:cm.id+':'+k.code,cmId:cm.id,cm:cm.name,code:k.code,kpi:k,month:lm,value:v,score:s4,run:redRun(D,cm,k.code,lm)};
+      return h('div',{key:k.code,className:cx('kt-row',isOpen&&'open')},h('button',{type:'button',className:'kt-main',onClick:()=>setOpen_({...open_,[key]:!isOpen}),'aria-expanded':!!isOpen},h('span',{className:'kt-name'},h('strong',null,k.code),' ',k.title,k.flag&&h(Tone,{t:'none'},k.flag)),h('span',{className:'months'},hist.map(m=>h(Pill,{key:m,v:cm.kpi?.[m]?.[k.code]}))),h(S4,{v:s4}),h(Icon,{n:'down',s:14})),
+       v!=null&&v<1&&h(Btn,{kind:'ai compact kt-why',icon:'spark',onClick:()=>setWhy(a),'aria-label':'Why '+k.code},'Why?'),
+       isOpen&&h('div',{className:'kt-detail'},h('dl',null,h('dt',null,'Green (1)'),h('dd',null,k.g),k.a&&h(React.Fragment,null,h('dt',null,'Amber (0.5)'),h('dd',null,k.a)),h('dt',null,'Red (0)'),h('dd',null,k.r),h('dt',null,'Source'),h('dd',null,k.source+' · tab '+k.tab)),evidenceBlock(cm,k.code)));})))),
+   h(Card,{title:'Actions logged in the pack',sub:'From the Notes and Actions workbook.'},h(Table,{cols:['KPI','Action','Owner','Due','Status'],rows:logged.map(a=>[a.kpi||'–',a.text,a.owner||'–',a.due?niceDate(a.due):'–',a.status||'–']),empty:'No logged actions for this contract manager in the October workbook.'}))));
  }
- if(adminTab==='Rules & definitions'){
- const definitions=[
- ['Forecast labour','Salary + agency + overtime + additional unposted commitments','Attention if forecast > budget'],
- ['PPM completion','Total completed / total due across selected contracts','Attention below 95%'],
- ['Statutory evidence','Evidence-bearing items / required items; document content still needs verification','Attention if any required item missing'],
- ['Training completion','Completed assignments / required assignments','Attention below 100%'],
- ['Older debt','ERP ageing bucket labelled Older; not assumed to be a fixed day threshold','Attention above £10,000 per contract'],
- ['Cover gap','Contracted hours − available hours − already booked cover','Attention above zero'],
- ['Action overdue','Unclosed due date before the fixed demo clock, 30 Oct 2026','Evidence required before Done'],
- ['Gross margin','(Revenue − labour − subcontract − materials) / revenue, by revenue type','Attention below 30% overall; per-type targets 30 / 25 / 35%'],
- ['Maintenance labour','Rostered hours on site × loaded rate until Evision allocates labour to sites','Shown as Modelled, never as actual'],
- ['Compliantly available','At work, mandatory TalentLMS training complete, all qualifications in date','Only these people are offered as cover'],
- ['Bradford Factor','Sickness occurrences² × sickness days, rolling 52 weeks','Above threshold prompts a conversation, not a fail'],
- ['Contract score','0–4 per measure, averaged by section, weighted centrally','Replaces legacy 0 / 0.5 / 1; see Scoring']];
- content=h('section',{className:'panel'},sectionTitle('Clear definitions, centrally owned','Read-only prototype rules. Not SMART-approved scoring or performance targets.'),table(['Measure','Definition','Demo rule'],definitions.map(([a,b,c])=>h('tr',{key:a},h('td',null,a),h('td',null,b),h('td',null,c)))));
- }
- if(adminTab==='Scoring'){const preview=portfolioScore(SITES,filters.period,data.actions,weights),total=Object.values(weights).reduce((a,b)=>a+b,0);
- content=h('div',{className:'two-columns'},h('section',{className:'panel'},sectionTitle('Section weights','Held centrally. Contract managers cannot change them.'),Object.keys(DEFAULT_WEIGHTS).map(k=>h('label',{className:'weight-row',key:k},h('span',null,k),h('input',{type:'range',min:0,max:50,step:5,value:weights[k],'aria-label':k+' weight',onChange:e=>update('weights',w=>({...DEFAULT_WEIGHTS,...w,[k]:Number(e.target.value)}))}),h('b',null,(total?Math.round(weights[k]/total*100):0)+'%'))),h('div',{className:'weight-preview'},h(Ring,{value:preview.overall||0,max:4,size:96,stroke:9},h('strong',null,(preview.overall||0).toFixed(1))),h('div',null,h('b',null,'Live preview'),h('p',{className:'muted'},'Portfolio score for all nine contracts in '+month(filters.period)+' with these weights.'),h(Button,{kind:'text',onClick:()=>{update('weights',DEFAULT_WEIGHTS);audit('Scoring weights restored');}},'Restore default weights')))),
- h('section',{className:'panel'},sectionTitle('The 0–4 scale','Trend-aware. Replaces the legacy 0 / 0.5 / 1 scoring.'),h('div',{className:'scale-list'},[[4,'Met this month and the two months before.'],[3,'Met this month.'],[2,'Near the threshold, or not met with an in-date action.'],[1,'Not met, and no plan in place.'],[0,'Not met three months running.']].map(([n,t])=>h('div',{className:'scale-row',key:n},h(ScorePips,{score:n}),h('p',null,t)))),h('p',{className:'caption'},'Informational measures (expenses, maintenance invoicing, extra-works ratio) are shown but not scored. Missing data is never scored as good.'),h(Field,{label:'Bradford Factor review threshold',hint:'Occurrences² × days. Above the threshold prompts a conversation, not an automatic fail.'},h('input',{type:'number',min:50,max:1000,step:50,value:threshold,onChange:e=>update('bradford',Number(e.target.value)||100)}))));
- }
- if(adminTab==='AI capabilities'){
- const capabilities=[['evidence','Document evidence pre-check','Flag wrong site, wrong certificate type, missing dates or unreadable files. A qualified person signs off compliance.'],['anomalies','Unexpected movement detection','Flag unusual cost or service movements for investigation. Never change financial source records.'],['cover','Cover candidate matching','Suggest skill and availability matches. Operational approval stays with the manager.']];
- const cards=capabilities.map(([key,title,text])=>h('section',{className:'capability',key},
- h('div',null,h('h3',null,title),h('p',{className:'muted'},text),data.ai[key]&&h(Button,{kind:'text',onClick:()=>{setDraft({capability:key});setModal('ai');}},'See illustrative output',h(Icon,{name:'arrow',size:14}))),
- h('button',{role:'switch','aria-checked':data.ai[key],'aria-label':title,className:cx('toggle',data.ai[key]&&'on'),onClick:()=>{update('ai',v=>({...v,[key]:!v[key]}));audit('AI preference changed: '+key+' (demo only)');}},h('span')),
- h(Badge,{tone:data.ai[key]?'info':'neutral'},data.ai[key]?'Enabled in demo':'Off')));
- content=h(React.Fragment,null,h('div',{className:'info-block'},h(Icon,{name:'shield'}),h('p',null,'Optional, off by default. These switches save preferences locally only. No model is connected, no data is sent, and no generated narrative is added to the CM pack.')),h('div',{className:'capability-list'},cards));
- }
- if(adminTab==='Activity'){
- content=h('section',{className:'panel'},sectionTitle('Local activity log','Illustrates accountability. Browser storage is editable and is not a production audit log.'),data.audit.length?table(['When','Who','Event'],data.audit.map((a,i)=>h('tr',{key:i},h('td',null,new Date(a.date).toLocaleString('en-GB')),h('td',null,a.by),h('td',null,a.event)))):h(Empty,{title:'No recorded activity yet'}));
- }
- return h('div',{className:'page-content'},
- sectionTitle('Platform administration','Connection design, ownership and capability controls. Nothing here connects to a live system.',h(Badge,{tone:'demo'},'SIMULATED ADMIN')),
- h('div',{className:'tab-strip'},['Connections','Data ownership','Rules & definitions','Scoring','AI capabilities','Activity'].map(t=>h('button',{key:t,className:cx(t===adminTab&&'active'),onClick:()=>setAdminTab(t)},t))),
- content,
- h('div',{className:'admin-bottom'},h('span',{className:'caption'},'Demo data is stored in this browser. Downloading a backup does not share it.'),h(Button,{icon:'download',onClick:()=>download('SMART-demo-workspace-backup.json',JSON.stringify(data,null,2),'application/json')},'Export demo state'),h(Button,{kind:'ghost danger-text',onClick:()=>setModal('reset')},'Reset demo data')));
- }
- function detailPanel(){if(!detail||!ids.has(detail.siteId))return null;const s=SITES.find(s=>s.id===detail.siteId),r=rows.find(r=>r.siteId===s.id),m=MEASURES.find(m=>m.code===detail.code)||MEASURES[27],pr=packRows([s],filters.period,data.actions).find(x=>x.code===m.code),ns=data.notes.filter(n=>n.siteId===s.id&&n.code===m.code&&n.period<=filters.period),as=actions.filter(a=>a.siteId===s.id&&a.code===m.code);const recordDetails=m.key==='labour'||m.key==='ot'||m.key==='agency'||m.key==='cover'?[
- ['Salary',money(r.salary)],['Agency · vacancy / leave reasons',money(r.agency)],['Overtime · chargeability to verify',money(r.ot)],['Additional commitments',money(r.committed)],['Forecast',money(forecastLabour(r))],['Budget',money(r.labourBudget)]]:m.key==='debt'?[
- ['Total debt',money(r.debt)],['Older bucket',money(r.older)],['Other ageing buckets combined',money(r.debt-r.older)],['Invoice example','DEMO-INV-'+s.id],['Payment terms','30 days (illustrative)']]:m.key==='ppm'?[
- ['PPM jobs completed',r.ppmDone],['PPM jobs due',r.ppmDue],['Reactive jobs in SLA',r.reactiveDone],['Reactive jobs due',r.reactiveDue],['Weighted PPM rate',pct(r.ppmDone,r.ppmDue).toFixed(1)+'%']]:m.key==='gm'?(g=>[...g.types.map(t=>[t.label,shortMoney(t.revenue)+' revenue · '+t.gmPct.toFixed(1)+'% margin · labour '+t.allocation.toLowerCase()]),['Agency premium',money(g.leakage.agencyPremium)],['Miscoded costs',money(g.leakage.miscoded)],['Negative-margin jobs',g.leakage.negativeJobs]])(margin(r)):m.key==='certificates'?[
- ['Required records',r.certificatesDue],['Evidence present',r.certificates],['Awaiting technical verification',r.certificatesDue-r.certificates],['Example record','DEMO-CERT-'+s.id],['Content verification','Not performed by this prototype']]:[['Selected value',pr.value],['Target / context',pr.target],['Contract',s.contract],['Scope owner',s.manager]];
- return h('div',{className:'drawer-overlay',onMouseDown:e=>{if(e.target===e.currentTarget)setDetail(null);}},h('aside',{className:'drawer',role:'dialog','aria-modal':true,'aria-label':s.name+' detail',onKeyDown:e=>{if(e.key==='Escape')setDetail(null);}},h('div',{className:'drawer-top'},h('span',{className:'eyebrow'},m.code+' / '+m.category),h(Button,{kind:'ghost',icon:'close','aria-label':'Close detail',autoFocus:true,onClick:()=>setDetail(null)})),h('h2',null,m.title),h('p',{className:'muted'},s.name+' · '+month(filters.period)),h('div',{className:'drawer-value'},h('strong',null,pr.value),h(ScorePips,{score:pr.score})),h('p',{className:'caption'},pr.target),h('div',{className:'source-box'},h('b',null,'SAMPLE SNAPSHOT — NOT LIVE'),h('p',null,m.source),h('small',null,'Illustrative source timestamp: '+filters.period+'-28 07:30 UTC'),h('small',null,'ID: DEMO-'+s.id+'-'+m.code+' · Refresh does not change figures.')),h('h3',null,'Underlying detail'),table(['Field','Value'],recordDetails.map(([label,value])=>h('tr',{key:label},h('td',null,label),h('td',null,value)))),h('div',{className:'section-head'},h('h3',null,'Notes & decisions'),h(Button,{kind:'text',icon:'plus',onClick:()=>openNote(s.id,m.code)},'Add note')),ns.length?ns.map(n=>h('article',{className:'drawer-note',key:n.id},h('div',{className:'split'},h(Badge,{tone:'neutral'},n.type),h('small',null,month(n.period))),h('p',null,n.text),h('small',null,n.author+' · '+niceDate(n.date)),h(Button,{kind:'text',onClick:()=>convertNote(n)},n.actionId?'View action':'Create action'))):h('p',{className:'muted'},'No notes for this measure yet.'),h('div',{className:'section-head'},h('h3',null,'Linked actions'),h(Button,{kind:'text',icon:'plus',onClick:()=>openAction({siteId:s.id,code:m.code})},'Add action')),as.map(a=>h('button',{key:a.id,className:'review-action',onClick:()=>openAction(a)},h('span',null,a.title,h('small',null,a.owner+' · '+niceDate(a.due))),h(Badge,null,a.status)))));}
- function dialogs(){if(!modal)return null;const siteOptions=sites.map(s=>({value:s.id,label:s.name})),measureOptions=MEASURES.map(m=>({value:m.code,label:m.code+' · '+m.title})),set=(k,v)=>setDraft(d=>({...d,[k]:v}));
- if(modal==='note')return h(Modal,{title:draft.id?'Edit note':'Add an in-situ note',onClose:closeModal},h('form',{onSubmit:saveNote},h('div',{className:'form-grid'},h(Select,{label:'Contract',value:draft.siteId,onChange:v=>set('siteId',v),options:siteOptions}),h(Select,{label:'Measure',value:draft.code,onChange:v=>set('code',v),options:measureOptions}),h(Select,{label:'Type',value:draft.type,onChange:v=>set('type',v),options:['Observation','Decision']}),h(Field,{label:'Review period'},h('input',{value:month(draft.period),readOnly:true}))),h(Field,{label:'Note'},h('textarea',{required:true,rows:5,autoFocus:true,value:draft.text,onChange:e=>set('text',e.target.value),placeholder:'What needs to be recorded or decided?'})),formError&&h('p',{className:'form-error',role:'alert'},formError),h('div',{className:'modal-actions'},h('small',{className:'muted'},'Saved locally. No source-system edit.'),h(Button,{type:'button',onClick:closeModal},'Cancel'),h(Button,{kind:'primary',type:'submit'},'Save note'))));
- if(modal==='action')return h(Modal,{title:draft.id?'Update action':'Create action',onClose:closeModal,wide:true},h('form',{onSubmit:saveAction},h(Field,{label:'Action'},h('textarea',{required:true,rows:2,value:draft.title,autoFocus:true,onChange:e=>set('title',e.target.value)})),h('div',{className:'form-grid'},h(Select,{label:'Contract',value:draft.siteId,onChange:v=>set('siteId',v),options:siteOptions}),h(Select,{label:'Measure',value:draft.code,onChange:v=>set('code',v),options:measureOptions}),h(Field,{label:'Owner'},h('input',{required:true,value:draft.owner,onChange:e=>set('owner',e.target.value)})),h(Field,{label:'Due date'},h('input',{type:'date',required:true,value:draft.due,onChange:e=>set('due',e.target.value)})),h(Select,{label:'Priority',value:draft.priority,onChange:v=>set('priority',v),options:['High','Medium','Low']}),h(Select,{label:'Status',value:draft.status,onChange:v=>set('status',v),options:['Open','In progress','Done']})),h(Field,{label:'Completion evidence / update',hint:'Required to mark Done. A reference here is demo text, not an uploaded or verified document.'},h('textarea',{rows:3,value:draft.evidence,onChange:e=>set('evidence',e.target.value)})),draft.history?.length>0&&h('details',null,h('summary',null,'Action history'),h('ul',{className:'caption'},draft.history.map((v,i)=>h('li',{key:i},v)))),formError&&h('p',{className:'form-error',role:'alert'},formError),h('div',{className:'modal-actions'},h(Button,{type:'button',onClick:closeModal},'Cancel'),h(Button,{kind:'primary',type:'submit'},'Save action'))));
- if(modal==='view')return h(Modal,{title:'Save this view',onClose:closeModal},h('form',{onSubmit:e=>{e.preventDefault();if(!draft.name.trim())return;const v={id:'VIEW-'+Date.now(),user:user.id,name:draft.name.trim(),filters:{...filters},attention,category,code,group,sort,direction,col:{...col},page};update('views',vs=>[...vs,v]);closeModal();tell('Personal view saved.');}},h(Field,{label:'View name'},h('input',{required:true,autoFocus:true,value:draft.name,onChange:e=>set('name',e.target.value),placeholder:'For example: Northbank finance exceptions'})),h('p',{className:'caption'},'Saves filters, grouping, sorting, columns and current page for '+user.name+'.'),h('div',{className:'modal-actions'},h(Button,{type:'button',onClick:closeModal},'Cancel'),h(Button,{kind:'primary',type:'submit'},'Save view'))));
- if(modal==='cover'){const opts=eligibleCover(ENGINEERS,sites,draft.siteId,draft.skill,data.allocations.filter(a=>a.period===filters.period)),selected=opts.find(e=>e.id===draft.engineerId),r=rows.find(r=>r.siteId===draft.siteId),used=sum(data.allocations.filter(a=>a.siteId===draft.siteId&&a.period===filters.period),'hours'),gap=Math.max(0,gapHours(r)-used);return h(Modal,{title:'Plan internal cover',onClose:closeModal},h('form',{onSubmit:e=>{e.preventDefault();const n=Number(draft.hours);if(!selected||!Number.isFinite(n)||n<=0||n>selected.remaining||n>gap)return setFormError('Choose an eligible engineer and hours within their availability and the remaining gap.');update('allocations',as=>[...as,{...draft,id:'COVER-'+Date.now(),hours:n}]);audit('Cover scenario: '+n+' hours to '+draft.siteId);closeModal();tell('Cover scenario saved locally. No rota or cost changed.');}},h('p',{className:'muted'},SITES.find(s=>s.id===draft.siteId)?.name+' · '+gap+' hrs remaining gap'),h(Select,{label:'Required skill',value:draft.skill,onChange:v=>{setDraft(d=>({...d,skill:v,engineerId:''}));},options:TRADES}),h(Select,{label:'Eligible engineer',value:draft.engineerId,onChange:v=>set('engineerId',v),options:[{value:'',label:'Choose an engineer'},...opts.map(e=>({value:e.id,label:e.name+' · '+e.remaining+' hrs free · '+SITES.find(s=>s.id===e.siteId)?.name}))]}),!opts.length&&h('p',{className:'form-error'},'Nobody in scope is compliantly available for this trade.'),h('div',{className:'form-grid'},h(Field,{label:'Hours'},h('input',{required:true,type:'number',min:1,max:selected?Math.min(selected.remaining,gap):gap,value:draft.hours,onChange:e=>set('hours',e.target.value)})),h(Select,{label:'Cover reason',value:draft.reason,onChange:v=>set('reason',v),options:['Vacancy cover','Annual leave','Sickness','Training cover']})),h('p',{className:'caption'},'Monthly planning scenario only. Confirm shift timing, authorisation, working time and travel with the source roster before deployment.'),formError&&h('p',{className:'form-error',role:'alert'},formError),h('div',{className:'modal-actions'},h(Button,{type:'button',onClick:closeModal},'Cancel'),h(Button,{kind:'primary',type:'submit',disabled:!opts.length},'Save cover scenario'))));}
- if(modal==='connection')return h(Modal,{title:draft.name+' · Demo configuration',onClose:closeModal},h('form',{onSubmit:e=>{e.preventDefault();update('connectionSettings',v=>({...v,[draft.id]:{method:draft.method,cadence:draft.cadence,outcome:draft.outcome,lastTest:new Date().toISOString()}}));audit('Connection simulation saved: '+draft.name+' / '+draft.outcome);closeModal();tell('Demo configuration saved. No endpoint contacted.');}},h('div',{className:'info-block'},h(Icon,{name:'shield'}),h('p',null,'No credentials, tokens or endpoints are collected. This is a simulation.')),h(Select,{label:'Proposed method',value:draft.method,onChange:v=>set('method',v),options:[...new Set([draft.method,'API (to validate)','Controlled file import','OIDC (not implemented)'])]}),h(Select,{label:'Target refresh cadence',value:draft.cadence,onChange:v=>set('cadence',v),options:[...new Set([draft.cadence,'15-minute target','Hourly target','Daily target','Manual import'])]}),h(Select,{label:'Simulated test result',value:draft.outcome,onChange:v=>set('outcome',v),options:[{value:'success',label:'Successful sample response'},{value:'error',label:'Permission / schema error'}]}),h('div',{className:'modal-actions'},h(Button,{type:'button',onClick:closeModal},'Cancel'),h(Button,{kind:'primary',type:'submit'},'Run simulation'))));
- if(modal==='mapping')return h(Modal,{title:'Request ownership correction',onClose:closeModal},h('form',{onSubmit:e=>{e.preventDefault();if(!draft.reason.trim())return;update('mappings',m=>({...m,[draft.siteId]:{...draft,by:user.name,date:TODAY}}));audit('Ownership request queued locally: '+draft.siteId);closeModal();tell('Request recorded locally. Source and access scope are unchanged.');}},h('p',null,SITES.find(s=>s.id===draft.siteId)?.name),h(Field,{label:'Proposed CM'},h('input',{required:true,value:draft.owner,onChange:e=>set('owner',e.target.value)})),h(Field,{label:'Reason / effective date'},h('textarea',{required:true,value:draft.reason,onChange:e=>set('reason',e.target.value)})),h('p',{className:'caption'},'A production change would require approval and an effective-dated upstream correction. This request does not reassign any contract.'),h('div',{className:'modal-actions'},h(Button,{type:'button',onClick:closeModal},'Cancel'),h(Button,{kind:'primary',type:'submit'},'Record request'))));
- if(modal==='ai'){const content={evidence:[['Record','DEMO-CERT-S01'],['Check','Emergency lighting certificate'],['Result','Site reference missing · review required'],['Next step','Qualified reviewer checks the original document']],anomalies:[['Scope','Willow Tower / Oct 2026'],['Check','Agency cost vs previous sample month'],['Result','Movement flagged for investigation'],['Next step','CM confirms cover reason and cost coding']],cover:[['Need','Willow Tower / Electrical'],['Candidate','Jordan Blake · 16 hours (sample availability)'],['Constraints','Site authorisation, shift timing and working-time check outstanding'],['Next step','Manager approves in source roster']]};return h(Modal,{title:'Illustrative capability output',onClose:closeModal},h(Badge,{tone:'demo'},'FIXED EXAMPLE · NO MODEL CALLED'),h('p',{className:'muted'},'Example only. Not a real document assessment, anomaly result or cover recommendation.'),table(['Field','Sample output'],content[draft.capability].map(([a,b])=>h('tr',{key:a},h('td',null,a),h('td',null,b)))),h('div',{className:'modal-actions'},h(Button,{kind:'primary',onClick:closeModal},'Close example')));}
- if(modal==='reset')return h(Modal,{title:'Reset this browser’s demo?',onClose:closeModal},h('p',null,'This removes locally added notes, actions, saved views, cover scenarios, settings and review snapshots. It does not affect any external system.'),h('div',{className:'modal-actions'},h(Button,{onClick:closeModal},'Cancel'),h(Button,{kind:'primary',onClick:()=>{setData({...DEFAULT});closeModal();tell('Demo data reset.');}},'Reset local demo')));
- return null;
- }
- const myViews=data.views.filter(v=>v.user===user.id),renderers={overview,margin:marginPage,workforce:workforcePage,labour:workforcePage,pack,trends,actions:actionPage,notes:notesPage,review,admin};
- return h('div',{className:'app-shell'},h('aside',{className:cx('sidebar',menu&&'mobile-open')},h('div',{className:'sidebar-brand'},h(Button,{kind:'ghost mobile-nav-close',icon:'close','aria-label':'Close navigation',onClick:()=>setMenu(false)}),h('div',{className:'wordmark'},'smart',h('i',null,'/')),h('span',null,'CONTRACT WORKSPACE')),h('nav',{'aria-label':'Main navigation'},h('span',{className:'nav-caption'},'WORKSPACE'),nav.map(([key,icon,label])=>h('button',{key,'aria-label':label,className:cx('nav-item',page===key&&'active'),onClick:()=>go(key)},h(Icon,{name:icon}),label,key==='actions'&&actions.filter(isOverdue).length>0&&h('span',{className:'nav-count'},actions.filter(isOverdue).length))),h('span',{className:'nav-caption manage-caption'},'MANAGE'),h('button',{className:cx('nav-item',page==='admin'&&'active'),onClick:()=>go('admin')},h(Icon,{name:'plug'}),'Admin & connections')),h('div',{className:'sidebar-bottom'},h('div',{className:'sample-status'},h('span'),h('div',null,h('b',null,'Sample workspace'),h('small',null,'No live connections'))),h('button',{className:'profile-button',onClick:()=>{setPersona(user.id);setModal('profile');}},h('span',{className:'avatar'},user.initials),h('span',null,h('b',null,user.name),h('small',null,user.role)),h(Icon,{name:'down',size:14})))),h('div',{className:'main-shell'},h('header',{className:'topbar'},h('div',{className:'breadcrumb'},h(Button,{kind:'ghost mobile-menu',icon:'grid','aria-label':'Open navigation',onClick:()=>setMenu(m=>!m)}),h('span',null,'Workspace'),h(Icon,{name:'chevron',size:12}),h('b',null,page==='admin'?'Administration':nav.find(n=>n[0]===page)?.[2])),h('div',{className:'topbar-meta'},h(Icon,{name:'clock',size:14}),h('span',null,'Sample clock · 30 Oct 2026'),h('span',{className:'topbar-divider'}),h(Badge,{tone:'demo'},'PROTOTYPE'))),h('div',{className:'demo-banner'},h(Icon,{name:'info',size:14}),h('span',null,'Illustrative data only. SSO, APIs and AI are simulated. No live system is connected.'),storageWarning&&h('b',null,'Browser storage unavailable — changes may not persist.')),
- page!=='admin'&&h('section',{className:'global-controls','aria-label':'Portfolio filters'},h('div',{className:'filter-row'},h(Select,{label:'Period',value:filters.period,onChange:v=>setFilter('period',v),options:PERIODS.map(p=>({value:p,label:month(p)}))}),h(Select,{label:'Contract manager',value:filters.cm,onChange:v=>setFilter('cm',v),options:[{value:'',label:user.scope==='all'?'All managers':user.name},...(user.scope==='all'?[{value:'alex',label:'Alex Morgan'},{value:'jamie',label:'Jamie Ellis'},{value:'riley',label:'Riley Brooks'}]:[])]}),h(Select,{label:'Client',value:filters.client,onChange:v=>setFilter('client',v),options:[{value:'',label:'All clients'},...[...new Set(allScope.map(s=>s.client))].map(s=>({value:s,label:s}))]}),h(Select,{label:'Contract',value:filters.site,onChange:v=>setFilter('site',v),options:[{value:'',label:'All contracts'},...allScope.filter(s=>(!filters.cm||s.cm===filters.cm)&&(!filters.client||s.client===filters.client)).map(s=>({value:s.id,label:s.name}))]}),h('div',{className:'filter-search'},h(Icon,{name:'search',size:16}),h('input',{'aria-label':'Search contracts',placeholder:'Search contracts…',value:filters.q,onChange:e=>setFilter('q',e.target.value)}))),h('div',{className:'view-row'},h('div',{className:'flex items-center gap-2'},h('button',{className:cx('view-chip',!attention&&'active'),onClick:()=>setAttention(false)},'Full portfolio'),h('button',{className:cx('view-chip',attention&&'active'),onClick:()=>setAttention(true)},h('span',{className:'attention-dot'}),'Needs attention'),h('span',{className:'scope-count'},sites.length+' contracts in view')),h('div',{className:'view-actions'},myViews.length>0&&h('select',{'aria-label':'Load saved view',value:'',onChange:e=>{const v=myViews.find(v=>v.id===e.target.value);if(v){setFilters(v.filters);setAttention(v.attention);setCategory(v.category);setCode(v.code);setGroup(v.group);setSort(v.sort);setDirection(v.direction||'asc');setCol(v.col||col);go(v.page||'pack');tell('Saved view loaded.');}}},h('option',{value:''},'Saved views ('+myViews.length+')'),myViews.map(v=>h('option',{key:v.id,value:v.id},v.name))),h(Button,{kind:'ghost',icon:'save',onClick:()=>{setDraft({name:''});setModal('view');}},'Save view'),h(Button,{kind:'ghost',onClick:()=>{setFilters({period:'2026-10',cm:'',client:'',site:'',q:''});setAttention(false);setCategory('All');setCode('');}},'Reset filters')))),h('main',{id:'main-content'},(renderers[page]||overview)()),h('footer',{className:'app-footer'},h('span',null,'SMART / Contract Workspace'),h('span',null,'Fictional data · Local browser storage · Art of the possible'))),detailPanel(),modal==='profile'?h(Modal,{title:'Explore another profile',onClose:closeModal},h(Select,{label:'Demo profile',value:persona,onChange:setPersona,options:PEOPLE.map(p=>({value:p.id,label:p.name+' · '+p.role}))}),h('p',{className:'caption'},'Profile scoping is visual only. All synthetic records are delivered to the browser. There is no authentication or server-side authorisation.'),h('div',{className:'modal-actions'},h(Button,{icon:'logout',onClick:()=>{setUser(null);closeModal();try{sessionStorage.removeItem('smart-demo-user');}catch{}}},'Sign out'),h(Button,{kind:'primary',onClick:()=>{signIn();closeModal();}},'Switch profile'))):dialogs(),toast&&h('div',{className:'toast',role:'status'},h(Icon,{name:'check',size:16}),toast));
+ function evidenceBlock(cm,code){const ev=evidence(D,cm,code);if(!ev)return h('p',{className:'caption'},'No row-level evidence for this tab in the prototype data.');return h('div',{className:'evidence'},ev.summary&&h('p',null,ev.summary),ev.rows?.length?h(Table,{cols:ev.cols,rows:ev.rows}):null);}
+
+ function actions(){const list=acts.filter(a=>actFilter==='all'||actFilter==='persistent'&&a.run>=3||actFilter==='hse'&&a.kpi.section==='HSE'||actFilter==='open'&&a.status!=='Done');
+  return h('div',{className:'page'},scopeHead('Actions','Every red or amber KPI from the latest review becomes an action. "Why?" shows the reasons without opening the tabs.'),
+   h('div',{className:'filters'},[['all','All '+acts.length],['open','Not done'],['persistent','Persistent'],['hse','HSE']].map(([k,l])=>h('button',{key:k,type:'button',className:cx('chip',actFilter===k&&'on'),onClick:()=>setActFilter(k)},l))),
+   h(Card,null,list.length?h('div',{className:'acts'},list.slice(0,120).map(a=>actionRow(a,false))):h('p',{className:'muted'},'No actions match.')));}
+
+ function trends(){const ser=series(D,cms,months);const key=trendSec;const pts=ser.map(s=>({label:monthLabel(s.m),v:key==='cum'?s.cum:s.sections[key]}));const mv=movers(D,cms,M);
+  const heat=cms.filter(c=>reviewedMonths(D,c,M).length).sort((a,b)=>(cumPct(b,lastReviewed(D,b,M))||0)-(cumPct(a,lastReviewed(D,a,M))||0));
+  return h('div',{className:'page'},scopeHead('Trends','Seven months of reviews in one place. No more opening thirty spreadsheets.'),
+   h(Card,{right:h('div',{className:'filters',role:'tablist'},[['cum','Cumulative'],...SECTIONS.map(s=>[s.key,s.label])].map(([k,l])=>h('button',{key:k,type:'button',role:'tab','aria-selected':key===k,className:cx('chip',key===k&&'on'),onClick:()=>setTrendSec(k)},l)))},h(Area,{pts,height:220})),
+   h('div',{className:'grid-2'},h(Card,{title:'Most improved',sub:'Cumulative score, first review in range to '+monthLabel(M)+'.'},h('div',{className:'kudos'},mv.slice(0,3).map(x=>h('div',{key:x.cm.id,className:'kudo'},h('span',{className:'avatar'},initials(x.cm.name)),h('div',null,h('strong',null,x.cm.name),h('small',null,pct(x.a,1)+' → '+pct(x.b,1))),h('span',{className:'up'},'+'+(x.delta*100).toFixed(1)))))),
+    h(Card,{title:'Falling',sub:'Biggest drops over the same period.'},h('div',{className:'kudos'},mv.slice().reverse().filter(x=>x.delta<0).slice(0,3).map(x=>h('div',{key:x.cm.id,className:'kudo'},h('span',{className:'avatar warn'},initials(x.cm.name)),h('div',null,h('strong',null,x.cm.name),h('small',null,pct(x.a,1)+' → '+pct(x.b,1))),h('span',{className:'down'},(x.delta*100).toFixed(1))))))),
+   h(Card,{title:'Cumulative score by month',sub:'Blank = no review that month (0% in the pack Summary).'},h('div',{className:'heat-wrap'},h('table',{className:'heat'},h('thead',null,h('tr',null,h('th',null,'Contract manager'),months.map(m=>h('th',{key:m},monthLabel(m))))),h('tbody',null,heat.map(c=>h('tr',{key:c.id,onClick:()=>go('review',c.id),className:'clickable'},h('td',null,c.name),months.map(m=>{const v=reviewed(c,m)?cumPct(c,m):null;return h('td',{key:m,className:cx('hc',pctTone(v)),title:v==null?'Not reviewed':pct(v,1)},v==null?'':Math.round(v*100));}))))))));}
+
+ function finance(){const f=D.finance||{};const r=cms.map(c=>({c,x:f[c.id]})).filter(o=>o.x);
+  return h('div',{className:'page'},scopeHead('Finance','F001 debt, F003 WIP, F007 renewals and F011 quotes for this scope. Margin by contract needs Evision 365 job costing (see Admin › Data sources).'),
+   h('div',{className:'kpi-strip wide'},kpiTile('Total debt',shortMoney(fin.debtTotal),pct(fin.debtOver60Share)+' over 60 days','F001',fin.debtOver60Share>.2?'bad':'good'),kpiTile('WIP',shortMoney(fin.wipTotal),pct(fin.wipOver60Share)+' over 60 days','F003',fin.wipOver60Share>.2?'bad':'good'),kpiTile('Open quotes',shortMoney(fin.quoteValue),(fin.quoteCount??'–')+' quotes','F011','none'),kpiTile('Renewals',fin.renewals??'–',(fin.renewalsSoon??0)+' in next 6 months','F007',fin.renewalsSoon?'watch':'good'),kpiTile('Negative-margin jobs',fin.negJobs??'–','in cost analysis','F003.1',fin.negJobs?'bad':'good')),
+   h(Card,{title:'By contract manager'},h(Table,{cols:['CM','Debt','Over 60d','WIP','Over 60d','Quotes','Renewals','F001','F003'],rows:r.map(({c,x})=>[c.name,money(x.debt?.total),cell2(x.debt?.over60Share),money(x.wip?.total),cell2(x.wip?.over60Share),x.quotes?money(x.quotes.value):'–',x.renewals?.length||0,h(Pill,{v:c.kpi?.[lastReviewed(D,c,M)]?.F001}),h(Pill,{v:c.kpi?.[lastReviewed(D,c,M)]?.F003})]),empty:'No finance rows matched to these contract managers.'})),
+   h(Card,{title:'Renewals (F007)'},h(Table,{cols:['Contract','CM','Renewal date','Status'],rows:r.flatMap(({c,x})=>(x.renewals||[]).map(rn=>[rn.contract,c.name,niceDate(rn.date),rn.status||'–'])).sort((a,b)=>String(a[2]).localeCompare(String(b[2]))).slice(0,40)})));}
+ const cell2=v=>v==null?'–':h('span',{className:cx('pct',v>.2?'bad':'good')},pct(v));
+
+ function peoplePage(){const w=D.workforce||{};const r=cms.map(c=>({c,x:w[c.id]||{},team:teamOf(D,c)}));
+  return h('div',{className:'page'},scopeHead('People','HR01 team lists, QHSE003 e-learning and HR02 movements. Individual absence and leaving reasons are not shown in the prototype.'),
+   h('div',{className:'kpi-strip wide'},kpiTile('Headcount',wf.headcount??'–','in HR01 team lists','HR01','none'),kpiTile('Vacancies',wf.vacancies??'–','open roles','HR01',wf.vacancies?'watch':'good'),kpiTile('Starters',wf.starters??'–','this month','HR02','none'),kpiTile('Leavers',wf.leavers??'–',(wf.tupeOut??0)+' TUPE out','HR02',wf.leavers?'watch':'good'),kpiTile('E-learning',wf.elearn??'–','modules outstanding','QHSE003',wf.elearn?'watch':'good'),kpiTile('Above Bradford threshold',wf.bradfordOver??'–','people (count only)','HR06',wf.bradfordOver?'watch':'good')),
+   h(Card,{title:'Teams',sub:'Click a row for the contract manager\'s org chart.'},h(Table,{cols:['CM','Team','Vacancies','E-learning outstanding','HR01','HR03','HR06'],rows:r.map(({c,x,team})=>[c.name,team.filter(e=>!e.vacancy).length,team.filter(e=>e.vacancy).length,x.elearn||0,h(Pill,{v:c.kpi?.[lastReviewed(D,c,M)]?.HR01}),h(Pill,{v:c.kpi?.[lastReviewed(D,c,M)]?.HR03}),h(Pill,{v:c.kpi?.[lastReviewed(D,c,M)]?.HR06})]),onRow:i=>{setOrgQ(r[i].c.name);go('org');}})));}
+
+ function org(){const t=tree(D,cms),qq=norm(orgQ);const match=c=>!qq||norm(c.name).includes(qq)||teamOf(D,c).some(e=>norm(e.employee).includes(qq))||norm(c.bud).includes(qq)||norm(c.opd).includes(qq);
+  const cmNode=c=>{const team=teamOf(D,c),lm=lastReviewed(D,c,M),k='org'+c.id,isOpen=open_[k]||(qq&&team.some(e=>norm(e.employee).includes(qq)));const byRole=team.reduce((m,e)=>((m[e.position||'Other']=m[e.position||'Other']||[]).push(e),m),{});
+   return h('div',{key:c.id,className:'node cm'},h('button',{type:'button',className:'node-card',onClick:()=>setOpen_({...open_,[k]:!open_[k]}),'aria-expanded':!!isOpen},h('span',{className:'avatar'},initials(c.name)),h('span',{className:'node-txt'},h('strong',null,c.name),h('small',null,(c.title||'Contract Manager')+' · '+(c.contracts||'–'))),h('span',{className:'node-meta'},lm?h('span',{className:cx('pct',pctTone(cumPct(c,lm)))},pct(cumPct(c,lm))):h(Tone,{t:'none'},'No review'),h('small',null,team.filter(e=>!e.vacancy).length+' staff'+(team.some(e=>e.vacancy)?' · '+team.filter(e=>e.vacancy).length+' vacant':'')))),
+    isOpen&&h('div',{className:'team'},team.length?Object.entries(byRole).sort().map(([role,list])=>h('div',{key:role,className:'role'},h('p',{className:'eyebrow'},role.toUpperCase()+' · '+list.length),h('div',{className:'people'},list.map((e,i)=>h('span',{key:i,className:cx('person',e.vacancy&&'vacant',qq&&norm(e.employee).includes(qq)&&'hit')},e.vacancy?'Vacancy':e.employee))))):h('p',{className:'caption'},'No team listed against this name in HR01.')));};
+  return h('div',{className:'page'},scopeHead('Org chart',"Op'D → BUD → contract manager → team, from the pack's Summary and HR01 tabs. HR01 is the one tab CMs build by hand, so gaps here are data gaps."),
+   h('div',{className:'org-tools'},h('span',{className:'search'},h(Icon,{n:'search'}),h('input',{value:orgQ,placeholder:'Find a person, CM or BUD',onChange:e=>setOrgQ(e.target.value),'aria-label':'Find a person'})),h('span',{className:'caption'},t.reduce((n,o)=>n+o.buds.reduce((m,b)=>m+b.cms.length,0),0)+' contract managers · '+(D.org||[]).filter(e=>!e.vacancy).length+' people in HR01')),
+   h('div',{className:'org'},t.map(o=>{const ob=o.buds.map(b=>({...b,cms:b.cms.filter(match)})).filter(b=>b.cms.length);if(!ob.length)return null;
+    return h('div',{key:o.name,className:'node opd'},h('div',{className:'node-card top'},h('span',{className:'avatar dark'},initials(o.name)),h('span',{className:'node-txt'},h('strong',null,o.name),h('small',null,"Operations Director · "+ob.reduce((n,b)=>n+b.cms.length,0)+' CMs'))),
+     h('div',{className:'children'},ob.map(b=>h('div',{key:b.name,className:'node bud'},h('div',{className:'node-card mid'},h('span',{className:'avatar'},initials(b.name)),h('span',{className:'node-txt'},h('strong',null,b.name),h('small',null,'Business Unit Director · '+b.cms.length+' CMs')),h('span',{className:'node-meta'},h('span',{className:cx('pct',pctTone(avg(b.cms.map(c=>reviewed(c,M)?cumPct(c,M):null))))},pct(avg(b.cms.map(c=>reviewed(c,M)?cumPct(c,M):null)))))),h('div',{className:'children'},b.cms.map(cmNode))))));})));}
+
+ function admin(){const tabs=[['groups','Profile groups'],['scoring','Scoring'],['sources','Data sources'],['changelog','Changelog']];
+  return h('div',{className:'page'},h('div',{className:'page-head'},h('div',null,h('p',{className:'eyebrow'},'ADMIN'),h('h1',null,'Platform settings'))),
+   h('div',{className:'filters',role:'tablist'},tabs.map(([k,l])=>h('button',{key:k,type:'button',role:'tab','aria-selected':adminTab===k,className:cx('chip',adminTab===k&&'on'),onClick:()=>setAdminTab(k)},l))),
+   adminTab==='groups'&&h(Card,{title:'Profile groups',sub:'One group per layer of the hierarchy, plus central teams. In the build these map to Entra security groups and SSO/SCIM fills them. For now, assign by hand.'},
+    h('div',{className:'groups'},GROUPS.map(g=>{const members=people.filter(p=>p.group===g.id);return h('div',{key:g.id,className:'group'},h('div',{className:'group-head'},h('strong',null,g.name),h(Tone,{t:'none'},members.length+' users'),h('small',{className:'caption'},'Sees: '+g.view)),h('p',{className:'caption'},g.desc),
+     h('div',{className:'people'},members.slice(0,40).map(p=>h('span',{key:p.name,className:'person'},p.name,h('select',{value:p.group,'aria-label':'Group for '+p.name,onChange:e=>setAssign({...assign,[p.name]:e.target.value})},GROUPS.map(x=>h('option',{key:x.id,value:x.id},x.name))))),members.length>40&&h('span',{className:'caption'},'+'+(members.length-40)+' more')));}))),
+   adminTab==='scoring'&&h(Card,{title:'Section weights',sub:'Default = the pack\'s own weighting (one point per KPI: HSE 5, HR 6, Ops 5, Finance 14). Change to see every score update.'},
+    h('div',{className:'weights'},SECTIONS.map(s=>h('label',{key:s.key,className:'weight'},h('span',null,s.long),h('input',{type:'range',min:0,max:20,value:weights[s.key],onChange:e=>setWeights({...weights,[s.key]:+e.target.value}),'aria-label':s.label+' weight'}),h('strong',null,weights[s.key])))),
+    h('div',{className:'scale'},SCORE_LABELS.map((l,i)=>h('div',{key:l},h(S4,{v:i}),h('strong',null,l),h('small',null,['Red three reviews running','Red this review','Amber this review','Green this review','Green three reviews running'][i])))),
+    h(Btn,{kind:'compact',onClick:()=>setWeights(DEFAULT_WEIGHTS)},'Reset to pack weighting')),
+   adminTab==='sources'&&h(Card,{title:'Data sources',sub:'What feeds each tab today, and how the build would connect. Findings from the 2 December architecture session.'},h(Table,{cols:['System','Tabs','Today','Connection route','Status'],rows:SOURCES.map(s=>[h('strong',null,s[0]),s[1],s[2],s[3],h(Tone,{t:s[5]},s[4])])}),h('p',{className:'caption'},'Prototype data: '+(D.meta.source||[]).join('; ')+'. Built '+niceDate(D.meta.built)+'.')),
+   adminTab==='changelog'&&h(Card,{title:'Changelog',sub:'What changed from one version to the next.'},h('div',{className:'changelog'},CHANGELOG.map(c=>h('article',{key:c.version},h('div',{className:'cl-head'},h('span',{className:'version'},'v'+c.version),h('strong',null,c.title),h('small',{className:'caption'},niceDate(c.date))),h('ul',null,c.items.map((t,i)=>h('li',{key:i},t))))))));}
+
+ function whyPanel(){if(!why)return null;const ex=explain(D,why);
+  return h('div',{className:'drawer',role:'dialog','aria-label':'Why this action'},h('div',{className:'drawer-head'},h('div',null,h('p',{className:'eyebrow'},'AI INSIGHT · '+why.code),h('h2',null,why.kpi.title),h('p',{className:'caption'},why.cm+' · '+monthLong(why.month))),h(Btn,{kind:'ghost',icon:'close',onClick:()=>setWhy(null),'aria-label':'Close'})),
+   h('div',{className:'drawer-body'},h('ul',{className:'facts'},ex.facts.map((f,i)=>h('li',{key:i},f))),h('div',{className:'next'},h('strong',null,'What gets it back to green'),h('p',null,ex.next)),
+    ex.evidence?.rows?.length?h(Table,{cols:ex.evidence.cols,rows:ex.evidence.rows}):null,
+    h('p',{className:'cite'},'Sources: '+ex.source.join(', ')),
+    h('div',{className:'drawer-actions'},h(Btn,{kind:'ai',icon:'spark',onClick:()=>askAI('Why is '+why.code+' failing across the business?')},'Is this business-wide?'),h(Btn,{onClick:()=>{setFocusCm(why.cmId);setPage('review');setWhy(null);}},'Open review'))));}
+
+ function aiPanel(){return h('aside',{className:cx('ai-panel',aiOpen&&'open'),'aria-label':'AI assistant'},h('div',{className:'ai-head'},h('span',{className:'ai-badge'},h(Icon,{n:'spark'})),h('div',null,h('strong',null,'Ask the pack'),h('small',null,'Answers only from the data you can see')),h(Btn,{kind:'ghost',icon:'close',onClick:()=>setAiOpen(false),'aria-label':'Close assistant'})),
+  h('div',{className:'ai-thread',ref:threadRef},!thread.length&&h('div',{className:'ai-empty'},h('p',null,'Ask about scores, KPIs, trends or people in your scope.'),h('div',{className:'suggest'},SUGGESTED.map(s=>h('button',{key:s,type:'button',className:'chip',onClick:()=>askAI(s)},s)))),
+   thread.map((t,i)=>h('div',{key:i,className:'turn'},h('p',{className:'you'},t.q),h('div',{className:'bot'},h('p',null,t.a.text),t.a.table&&t.a.table.rows.length?h(Table,{cols:t.a.table.cols,rows:t.a.table.rows}):null,t.a.cite?.length?h('p',{className:'cite'},'Sources: '+t.a.cite.join(', ')):null)))),
+  h('form',{className:'ai-input',onSubmit:e=>{e.preventDefault();askAI();}},h('input',{value:q,onChange:e=>setQ(e.target.value),placeholder:'e.g. Who fell most in Finance?','aria-label':'Ask a question'}),h(Btn,{kind:'primary',icon:'send',type:'submit','aria-label':'Send'})),
+  h('p',{className:'ai-foot'},'Prototype: answers come from a rules engine over the pack. In the build a language model (e.g. Claude Enterprise) phrases them, swappable without changing the data layer.'));}
+
+ const pages={home,review,actions,trends,finance,people:peoplePage,org,admin};
+ return h('div',{className:cx('app',aiOpen&&'ai-on')},
+  h('aside',{className:cx('side',navOpen&&'open')},h('div',{className:'brand'},h('span',{className:'logo'},'S'),h('div',null,h('strong',null,'SMART'),h('small',null,'Contract Review'))),
+   h('nav',null,nav.map(([k,l,i])=>h('button',{key:k,type:'button',className:cx('nav',page===k&&'on'),onClick:()=>go(k),'aria-current':page===k?'page':undefined},h(Icon,{n:i}),l,k==='actions'&&acts.length?h('span',{className:'count'},acts.length):null))),
+   h('div',{className:'me'},h('span',{className:'avatar'},initials(user.name)),h('div',null,h('strong',null,user.name),h('small',null,G.name)),h(Btn,{kind:'ghost',icon:'logout','aria-label':'Sign out',onClick:()=>{setUser(null);setThread([]);}}))),
+  h('main',{className:'main'},h('div',{className:'topbar'},h(Btn,{kind:'ghost menu',icon:'menu','aria-label':'Menu',onClick:()=>setNavOpen(!navOpen)}),h('form',{className:'ask',onSubmit:e=>{e.preventDefault();askAI();}},h(Icon,{n:'spark'}),h('input',{value:q,onChange:e=>setQ(e.target.value),placeholder:'Ask anything about the pack…','aria-label':'Ask the pack'})),h(Btn,{kind:'ai',icon:'spark',onClick:()=>setAiOpen(!aiOpen)},'Assistant')),
+   (pages[page]||home)()),
+  aiPanel(),whyPanel());
 }
 
+const SOURCES=[
+ ['Evision 365 (Dynamics 365 Business Central)','F001, F003, F003.1, F006, F011','Weekly debt and WIP exports into Excel','OAuth app registration in Entra (already used by Claude Enterprise). Business Central has standard APIs; custom fields need the vendor change process.','Feasible, to test','watch'],
+ ['Vantify / Elogbooks','OP001, OP002, HSE002 (risk manager)','CMs filter site by site and copy-paste','Vantify API confirmed possible; sandbox provisioned. 7 client instances plus internal; no operational owner today.','Sandbox ready','watch'],
+ ['SafetyCulture (Mitti / iAuditor)','HSE001, HSE002, HSE004, HSE005','QHSE exports','Current subscription has no test environment; live API only. Documentation being gathered.','Needs tier check','bad'],
+ ['TalentLMS','HSE003','Export by QHSE','Public API. Entra registration not yet confirmed.','To confirm','watch'],
+ ['Exelsys (moving to HiBob)','HR01–HR06','People team exports twice a cycle','HR system holds reporting lines for leave approval only; contract teams are not stored centrally. Plan for HiBob API.','Design with HiBob','watch'],
+ ['Metabase / EQ2 (legacy SQL VM)','F009, F012','Sales invoice summaries','Historical only; Evision replaces it as source of record.','Retire','none'],
+ ['Microsoft Entra ID','Profile groups, sign-in','Security groups scoped to SharePoint only','New security groups per profile group, SSO + SCIM as already done for Claude Enterprise.','Pattern proven','good'],
+ ['Claude Enterprise','AI assistant','41–45 SMT seats','Model layer behind the assistant; kept swappable so the platform is not tied to one model.','Available','good']];
+
+// Everyone who can sign in: the hierarchy from the pack plus manual assignments.
+function directory(D,assign={}){
+ const out=new Map(),add=(name,group,title)=>{if(!name||out.has(name))return;out.set(name,{name,group:assign[name]||group,title});};
+ for(const c of D.cms)add(c.opd,'opd',"Operations Director");
+ for(const c of D.cms)add(c.bud,'bud','Business Unit Director');
+ for(const c of D.cms)add(c.name,/account (director|manager)/i.test(c.title||'')?'ad':'cm',c.title||'Contract Manager');
+ for(const p of D.extraUsers||[])add(p.name,p.group,p.title);
+ add('Finance team','finance','Pack owner');add('QHSE team','qhse','QHSE');add('People team','people','HR');add('Platform admin','admin','Singulier demo');
+ return [...out.values()].sort((a,b)=>a.name.localeCompare(b.name));
+}
+function finTotals(D,cms){const f=D.finance||{},xs=cms.map(c=>f[c.id]).filter(Boolean);if(!xs.length)return {};
+ const dt=sum(xs.map(x=>x.debt?.total)),d60=sum(xs.map(x=>x.debt?.over60)),wt=sum(xs.map(x=>x.wip?.total)),w60=sum(xs.map(x=>x.wip?.over60));
+ const soon=xs.flatMap(x=>x.renewals||[]).filter(r=>r.date&&r.date>=D.meta.asOf&&r.date<=addMonths(D.meta.asOf,6));
+ return {debtTotal:dt||null,debtOver60Share:dt?d60/dt:null,wipTotal:wt||null,wipOver60Share:wt?w60/wt:null,quoteValue:sum(xs.map(x=>x.quotes?.value))||null,quoteCount:sum(xs.map(x=>x.quotes?.count))||null,renewals:xs.flatMap(x=>x.renewals||[]).length,renewalsSoon:soon.length,negJobs:sum(xs.map(x=>x.costIssues?.negJobs))||0};}
+function wfTotals(D,cms){const w=D.workforce||{},xs=cms.map(c=>w[c.id]).filter(Boolean),team=cms.flatMap(c=>teamOf(D,c));
+ return {headcount:team.filter(e=>!e.vacancy).length,vacancies:team.filter(e=>e.vacancy).length,elearn:sum(xs.map(x=>x.elearn)),elearnPeople:sum(xs.map(x=>x.elearnPeople)),starters:sum(xs.map(x=>x.starters)),leavers:sum(xs.map(x=>x.leavers)),tupeOut:sum(xs.map(x=>x.tupeOut)),bradfordOver:sum(xs.map(x=>x.bradfordOver)),openHs:sum(xs.map(x=>x.openHs)),openHsOverdue:sum(xs.map(x=>x.openHsOverdue))};}
+function addMonths(d,n){const x=new Date(d+'T00:00:00Z');x.setUTCMonth(x.getUTCMonth()+n);return x.toISOString().slice(0,10);}
+
 module.exports=SmartPlatform;
+exports.directory=directory;
 },
 1:function(module,exports,__require){
 /**
@@ -801,346 +813,410 @@ exports.version = "19.3.1";
 
 },
 2:function(module,exports,__require){
-const PERIODS=['2026-05','2026-06','2026-07','2026-08','2026-09','2026-10'];
-const TODAY='2026-10-30';
-const PEOPLE=[
- {id:'alex',name:'Alex Morgan',role:'Contract Manager',initials:'AM',scope:'alex'},
- {id:'jamie',name:'Jamie Ellis',role:'Contract Manager',initials:'JE',scope:'jamie'},
- {id:'sam',name:'Sam Reed',role:'Business Unit Director',initials:'SR',scope:'all'},
- {id:'admin',name:'Taylor Quinn',role:'Platform Admin',initials:'TQ',scope:'all'},
- {id:'lead',name:'Avery Stone',role:'Finance Director',initials:'AS',scope:'all'}
-];
-/* What each profile may see. People data is named only for line management; leadership sees aggregates. */
-const ACCESS={alex:{margin:'contract',people:'named'},jamie:{margin:'contract',people:'named'},sam:{margin:'client',people:'named'},admin:{margin:'division',people:'named'},lead:{margin:'division',people:'aggregate'}};
-const DIVISIONS={London:'London & South East',Manchester:'North',Birmingham:'Midlands'};
-const TRADES=['Electrical','Mechanical','Multi-skilled','Fire & security'];
-const TRADE_NEEDS=[['Electrical','Mechanical','Fire & security'],['Electrical','Multi-skilled'],['Mechanical','Multi-skilled'],['Electrical','Mechanical'],['Electrical','Fire & security'],['Multi-skilled'],['Electrical','Mechanical','Fire & security'],['Mechanical','Multi-skilled'],['Multi-skilled','Electrical']];
-const SITES=[
- ['S01','Willow Tower','Northbank Estates','alex','London','Static',108000],
- ['S02','Foundry Place','Northbank Estates','alex','London','Static',74000],
- ['S03','Harbour Exchange','Cedar Property','alex','London','Mobile',52000],
- ['S04','Orchard Square','Cedar Property','jamie','Manchester','Static',96000],
- ['S05','Limehouse Works','Northbank Estates','jamie','London','Static',63000],
- ['S06','Meridian House','Westmere Group','jamie','Birmingham','Mobile',45000],
- ['S07','Alder Campus','Westmere Group','riley','Manchester','Static',124000],
- ['S08','Bridgewater Court','Cedar Property','riley','Birmingham','Static',57000],
- ['S09','Union Yard','Northbank Estates','riley','London','Mobile',42000]
-].map(([id,name,client,cm,region,type,revenue],i)=>({id,name,client,cm,region,type,revenue,contract:'DEMO-MC-'+(1001+i),division:DIVISIONS[region],trades:TRADE_NEEDS[i],manager:cm==='alex'?'Alex Morgan':cm==='jamie'?'Jamie Ellis':'Riley Brooks',bud:'Sam Reed',renewal:['2026-11-30','2027-03-31','2027-01-31','2027-02-28','2026-12-15','2027-05-31','2026-12-31','2027-08-31','2027-04-30'][i]}));
-const HISTORY_PERIODS=['2026-03','2026-04'];
-const build=(periods,offset)=>SITES.flatMap((s,i)=>periods.map((period,mm)=>{const m=mm+offset;
- const recovering=i===4||i===8,bad=i===0||i===3||i===6||(recovering&&m<2), factor=0.9+m*0.02;
- const labourBudget=Math.round(s.revenue*.56), salary=Math.round(labourBudget*(bad?(.78+m*.024):(.78+m*.005)));
- const agency=Math.round((bad?4200:1000)+m*(bad?520:70)+i*93),ot=Math.round((bad?2800:1200)+m*(bad?240:30));
- const required=640+i*80, leave=32+i*4, absence=bad?32:8, vacancy=bad?40:0;
- return {siteId:s.id,period,revenue:s.revenue,labourBudget,salary,agency,ot,committed:bad?1900:600,required,leave,absence,vacancy,
-   available:required-leave-absence-vacancy,cover:bad?40:leave+absence,
-   debt:Math.round((bad?41000:14000)*factor+i*1600),older:Math.round((bad?28000:1200)*factor+i*650),
-   wip:Math.round((bad?38000:16000)*factor),wipCost:Math.round((bad?31000:10500)*factor),
-   wipBudget:Math.round((bad?28000:13000)*factor),ew:Math.round(s.revenue*(.18+i*.02)),
-   ppmDone:bad?178+m:198+m,ppmDue:205,reactiveDone:bad?76+m:89+m,reactiveDue:95,
-   certificates:bad?11:12,certificatesDue:12,trainingDone:bad?82+m:97,trainingDue:100,
-   hazards:bad?4:1,overdueSafety:bad?3:0,cciDone:bad?0:1,cciDue:1,
-   reports:bad?0:1,meetings:1,eops:bad?8:10,eopsDue:10,starters: i%2,probations:bad?1:0,
-   expenses:750+i*130,consumables:2100+i*200,consumableBudget:2500+i*150,comprehensive:3700+i*200,comprehensiveBudget:4500,
-   piQueries:bad?7:1,credits:bad?2600:0,quotes:bad?41000:9000,quoteCount:bad?8:3,
-   reactiveRevenue:Math.round(s.revenue*(.07+(i%3)*.015)),subcontract:Math.round(s.revenue*(bad?.15:.11)),ewSubcontract:Math.round(s.revenue*(.18+i*.02)*(bad?.52:.44)),
-   miscoded:bad?Math.round(2600+m*150):i%4===0?900:0,negativeJobs:bad?4+(m%3):i%3===0?1:0,
-   mappingIssue:i===2, sourceUpdated:period+'-28T07:30:00Z'};
-}));
-const SNAPSHOTS=build(PERIODS,0);
-/* Two earlier months, used only so the trend-aware score has a full three-month window from May. Not selectable. */
-const PRIOR_SNAPSHOTS=build(HISTORY_PERIODS,-2);
-const MEASURES=[
- ['F000','Prior review actions','Review','actions'],
- ['HSE001','Contract compliance inspections','QHSE','cci'],['HSE002','Open safety actions','QHSE','safety'],['HSE003','Training / e-learning','QHSE','training'],['HSE004','Hazards & incidents','QHSE','hazards'],['HSE005','Risk radar review','QHSE','risk'],
- ['HR01','Team structure','People','org'],['HR02','Starters, leavers & vacancies','People','starters'],['HR03','Probationary reviews','People','probations'],['HR04','Annual leave & cover','People','leave'],['HR05','Agency spend','People','agency'],['HR06','Absence','People','absence'],
- ['OP001','PPM & reactive performance','Operations','ppm'],['OP002','Statutory compliance','Operations','certificates'],['OP003','Monthly client reports','Operations','reports'],['OP004','CM & support meetings','Operations','meetings'],['OP005','EOP / SOP tracker','Operations','eops'],
- ['F001','Debt profile','Finance','debt'],['F002','Employee expenses','Finance','expenses'],['F003','Work in progress','Finance','wip'],['F003.1','Extra works cost analysis','Finance','cost'],['F004','Consumables','Finance','consumables'],['F005','Comprehensive spend','Finance','comprehensive'],['F006','Maintenance invoicing','Finance','maintenance'],['F007','Renewals','Finance','renewals'],['F008','Purchase invoice queries','Finance','piQueries'],['F009','Credit notes','Finance','credits'],['F010','Labour against contract','Finance','labour'],['F010a','PPM overtime','Finance','ot'],['F010b','Holiday & sickness cover','Finance','cover'],['F011','Open quotations','Finance','quotes'],['F012','Extra works / maintenance ratio','Finance','ew'],['GM01','Gross margin by revenue type','Finance','gm']
-].map(([code,title,category,key])=>({code,title,category,key,source:category==='Finance'?'Evision 365 / Business Central (proposed)':category==='People'?'Exelsys → HiBob, TalentLMS (proposed)':category==='QHSE'?'Mitti / SafetyCulture, TalentLMS (proposed)':category==='Operations'?'Vantify, one instance per client (proposed)':'Workspace'}));
-const INITIAL_ACTIONS=[
- {id:'ACT-201',siteId:'S01',period:'2026-10',code:'F010',title:'Agree vacancy cover plan and remove repeat agency booking',owner:'Alex Morgan',due:'2026-10-27',priority:'High',status:'In progress',evidence:'',created:'2026-10-12',history:['12 Oct · Created at contract review']},
- {id:'ACT-202',siteId:'S01',period:'2026-10',code:'OP002',title:'Obtain and verify emergency lighting certificate',owner:'Casey Lane',due:'2026-10-29',priority:'High',status:'Open',evidence:'',created:'2026-10-20',history:['20 Oct · Missing certificate identified']},
- {id:'ACT-203',siteId:'S02',period:'2026-10',code:'F001',title:'Confirm payment date for disputed extra works invoice',owner:'Alex Morgan',due:'2026-11-04',priority:'Medium',status:'In progress',evidence:'Client acknowledged invoice on 26 Oct.',created:'2026-10-19',history:['19 Oct · Created by Alex Morgan']},
- {id:'ACT-204',siteId:'S03',period:'2026-10',code:'HSE003',title:'Confirm leaver removed from training allocation',owner:'Casey Lane',due:'2026-10-30',priority:'Medium',status:'Done',evidence:'Removal confirmed by training administrator, DEMO-TR-22.',created:'2026-10-10',history:['28 Oct · Done, evidence recorded']},
- {id:'ACT-205',siteId:'S04',period:'2026-10',code:'F007',title:'Validate renewal terms with client',owner:'Jamie Ellis',due:'2026-11-05',priority:'High',status:'Open',evidence:'',created:'2026-10-20',history:[]},
- {id:'ACT-206',siteId:'S07',period:'2026-10',code:'HSE002',title:'Close overdue inspection actions with evidence',owner:'Riley Brooks',due:'2026-10-22',priority:'High',status:'Open',evidence:'',created:'2026-10-12',history:[]},
- {id:'ACT-198',siteId:'S01',period:'2026-09',code:'F003',title:'Resolve aged WIP billing hold',owner:'Alex Morgan',due:'2026-10-06',priority:'High',status:'Open',evidence:'',created:'2026-09-15',history:['15 Sep · Carried forward from September']}
-];
-const INITIAL_NOTES=[
- {id:'NOTE-101',siteId:'S01',period:'2026-10',code:'F010',text:'Agency cover is filling a vacant shift, not planned leave. Separate the cover reason before agreeing next month’s plan.',author:'Alex Morgan',date:'2026-10-27',type:'Observation',actionId:'ACT-201'},
- {id:'NOTE-102',siteId:'S01',period:'2026-10',code:'OP002',text:'Job is marked complete. Certificate still needs a technical check before we treat the item as compliant.',author:'Casey Lane',date:'2026-10-28',type:'Decision',actionId:'ACT-202'},
- {id:'NOTE-103',siteId:'S02',period:'2026-09',code:'F001',text:'Client asked for the job completion sheet before releasing payment. Keep the invoice in the debt view until paid.',author:'Alex Morgan',date:'2026-09-24',type:'Observation',actionId:''},
- {id:'NOTE-104',siteId:'S04',period:'2026-10',code:'F007',text:'Review uplift assumptions with the client before renewal.',author:'Jamie Ellis',date:'2026-10-26',type:'Decision',actionId:'ACT-205'}
-];
-/* Fictional workforce. HR (Exelsys, moving to HiBob) supplies status, hours, service and absence; TalentLMS supplies
-   mandatory training; trade qualifications and expiry dates sit with HR. All names and figures are invented. */
-const TRADE_QUAL={Electrical:'18th Edition wiring regs','Mechanical':'F-Gas certification','Multi-skilled':'Multi-trade competency card','Fire & security':'BAFE fire alarm technician'};
-const W=(id,name,siteId,skill,free,status,trainingPct,qualExpiry,rate,sickOcc,sickDays,start)=>({id,name,siteId,skill,free,status,trainingPct,training:trainingPct>=100,contracted:160,rate,
- quals:[{name:TRADE_QUAL[skill],expires:qualExpiry},{name:'Asbestos awareness',expires:'2027-03-31'}],sickOcc,sickDays,start});
-const WORKFORCE=[
- W('ENG-01','Casey Lane','S01','Electrical',8,'Available',100,'2027-08-31',29,1,2,'2019-04-01'),
- W('ENG-02','Jordan Blake','S02','Electrical',16,'Available',100,'2027-05-31',28,0,0,'2021-09-13'),
- W('ENG-03','Morgan Lee','S03','Mechanical',12,'Available',100,'2027-01-31',30,1,1,'2018-02-05'),
- W('ENG-04','Drew Parker','S02','Electrical',8,'Available',72,'2027-02-28',26,2,3,'2026-07-06'),
- W('ENG-05','Cameron Wells','S04','Electrical',24,'Available',100,'2027-01-15',29,0,0,'2020-11-02'),
- W('ENG-06','Priya Nandra','S01','Mechanical',10,'Available',100,'2026-11-20',31,1,1,'2017-06-19'),
- W('ENG-07','Tom Okafor','S01','Fire & security',0,'Sickness',100,'2027-04-30',30,4,9,'2022-01-10'),
- W('ENG-08','Sasha Grant','S02','Multi-skilled',12,'Available',100,'2027-06-30',25,0,0,'2023-03-27'),
- W('ENG-09','Ellis Ward','S03','Multi-skilled',14,'Available',100,'2026-09-30',24,1,2,'2020-08-17'),
- W('ENG-10','Noor Haddad','S04','Mechanical',10,'Available',100,'2027-09-30',30,0,0,'2016-10-03'),
- W('ENG-11','Ben Carter','S05','Electrical',6,'Available',100,'2027-03-31',27,2,2,'2021-05-24'),
- W('ENG-12','Lena Fox','S05','Fire & security',0,'Annual leave',100,'2027-07-31',29,0,0,'2019-12-02'),
- W('ENG-13','Owen Price','S06','Multi-skilled',14,'Available',100,'2027-02-28',24,1,1,'2024-02-12'),
- W('ENG-14','Maya Singh','S07','Electrical',0,'Sickness',100,'2027-06-30',28,5,11,'2018-09-10'),
- W('ENG-15','Rory Hale','S07','Mechanical',0,'Available',100,'2027-01-31',30,0,0,'2015-04-20'),
- W('ENG-16','Isla Brennan','S08','Mechanical',20,'Available',100,'2026-12-20',29,1,1,'2022-06-06'),
- W('ENG-17','Theo Marsh','S08','Multi-skilled',8,'Available',100,'2027-05-31',23,0,0,'2026-06-01'),
- W('ENG-18','Kai Robson','S09','Multi-skilled',8,'Available',100,'2027-08-31',24,1,3,'2023-11-13'),
- W('ENG-19','Zara Mills','S09','Electrical',16,'Available',80,'2027-04-30',27,3,4,'2021-02-22')
-];
-const ENGINEERS=WORKFORCE;
-const CONNECTIONS=[
- {id:'erp',name:'Evision 365 (Business Central)',area:'Finance, revenue & margin',fields:'Debt, WIP, revenue by type, job costs, timesheets, labour budgets, credits',method:'Business Central API, replacing Jet Reports',cadence:'Hourly target',state:'Not connected',readiness:'Maintenance labour is not yet allocated to sites. Margin uses a roster-based model until it is.'},
- {id:'cafm',name:'Vantify / client CAFM',area:'Operations & compliance',fields:'PPM, reactive jobs, statutory records, certificates',method:'API per tenant (unverified)',cadence:'15-minute target',state:'API unverified',readiness:'Seven Vantify instances identified. Validate current API documentation and client access.'},
- {id:'safety',name:'Mitti / SafetyCulture',area:'QHSE',fields:'CCIs (iAuditor), open actions, hazards, risk radar',method:'API (available, not yet used)',cadence:'Hourly target',state:'Not connected',readiness:'No test environment on the current tier. Hazard priority field often blank.'},
- {id:'training',name:'TalentLMS',area:'Training & competence',fields:'Course assignments, completion, certificates, expiry',method:'API (available, not yet used)',cadence:'Daily target',state:'Not connected',readiness:'HR movers and leavers do not flow to TalentLMS today, so assignments go stale.'},
- {id:'hr',name:'Exelsys → HiBob',area:'People & availability',fields:'Status, contracted hours, absence episodes, starters, leavers, qualifications',method:'Build against HiBob API (Exelsys being replaced)',cadence:'Hourly target',state:'Not connected',readiness:'Absence export takes about 2 hours today. Sensitive fields need role-based access.'},
- {id:'identity',name:'Microsoft Entra ID',area:'Identity & access',fields:'SSO, groups, CM and business unit scopes',method:'OIDC (not implemented)',cadence:'At sign-in',state:'Demo only',readiness:'Tenant registration, consent and server-side authorisation required'}
+// Non-sensitive reference data for the v2 prototype: the pack's KPI catalogue
+// (taken from the MASTER pack "KPI Scoring" tab, NEW SCORING column, October 2026),
+// profile groups and the version changelog. No personal data lives in this file.
+
+const SECTIONS=[
+ {key:'HSE',label:'HSE',long:'Health, safety & environment'},
+ {key:'HR',label:'HR',long:'People'},
+ {key:'OP',label:'Ops',long:'Operations'},
+ {key:'F',label:'Finance',long:'Finance'}
 ];
 
-exports.PERIODS=PERIODS;
-exports.TODAY=TODAY;
-exports.PEOPLE=PEOPLE;
-exports.ACCESS=ACCESS;
-exports.DIVISIONS=DIVISIONS;
-exports.TRADES=TRADES;
-exports.SITES=SITES;
-exports.HISTORY_PERIODS=HISTORY_PERIODS;
-exports.SNAPSHOTS=SNAPSHOTS;
-exports.PRIOR_SNAPSHOTS=PRIOR_SNAPSHOTS;
-exports.MEASURES=MEASURES;
-exports.INITIAL_ACTIONS=INITIAL_ACTIONS;
-exports.INITIAL_NOTES=INITIAL_NOTES;
-exports.TRADE_QUAL=TRADE_QUAL;
-exports.WORKFORCE=WORKFORCE;
-exports.ENGINEERS=ENGINEERS;
-exports.CONNECTIONS=CONNECTIONS;
+// tab = the pack tab a CM would open; source/owner = who provides the data today.
+const KPIS=[
+ {code:'HSE001',section:'HSE',title:'Contract compliance inspections',tab:'QHSE001 - CCI',source:'SafetyCulture (QHSE)',owner:'QHSE',
+  g:'Planned CCI audit schedule complete',a:null,r:'Planned CCI not completed for prior month'},
+ {code:'HSE002',section:'HSE',title:'Open H&S actions',tab:'QHSE002 OAs',source:'SafetyCulture (QHSE)',owner:'QHSE',
+  g:'Evidence submitted and closed before due date',a:'Evidence submitted, awaiting QHSE close-out',r:'Open actions past due without evidence'},
+ {code:'HSE003',section:'HSE',title:'E-learning',tab:'QHSE003 Elearning',source:'TalentLMS',owner:'QHSE',
+  g:'100% of team training complete',a:'Explanation for modules since completed or opened in error',r:'Any modules outstanding'},
+ {code:'HSE004',section:'HSE',title:'Hazard reporting',tab:'QHSE004 - Hazards',source:'SafetyCulture iAuditor',owner:'QHSE',
+  g:'At least 2 hazards a month per static site, 1 per mobile site',a:null,r:'Fewer hazards than required'},
+ {code:'HSE005',section:'HSE',title:'Risk Radar',tab:'QHSE005 - RR',source:'SafetyCulture (QHSE)',owner:'QHSE',
+  g:'All items have Elogs quote numbers and are reviewed with client',a:'No movement on Risk Radar',r:'Client-responsibility audit actions not on Risk Radar'},
+ {code:'HR01',section:'HR',title:'Business structure',tab:'HR01 - Org',source:'Employee list (People team) + CM org chart',owner:'People',
+  g:'Structure up to date, progression and vacancies discussed',a:'Structure up to date',r:'Structure out of date or wrong format'},
+ {code:'HR02',section:'HR',title:'Starters, leavers & vacancies',tab:'HR02 - Starters',source:'Exelsys (People team)',owner:'People',
+  g:'No leavers in month',a:'Leavers under 10% of BU workforce with under 6 months service',r:'Leavers within 6 months or no exit interview'},
+ {code:'HR03',section:'HR',title:'Probations & appraisals',tab:'HR03 - Probations',source:'Exelsys (People team)',owner:'People',
+  g:'All probations and appraisals done and logged',a:null,r:'Probation or appraisal dates expired'},
+ {code:'HR04',section:'HR',title:'Annual leave',tab:'HR04 - AL',source:'Exelsys (People team)',owner:'People',
+  g:'Leave taken at the expected rate',a:'Staff with no leave booked by June',r:'Staff with no leave taken or booked after June'},
+ {code:'HR05',section:'HR',title:'Agency spend',tab:'HR05 - Agency',source:'Temp breakdown report',owner:'Finance',
+  g:'No agency spend',a:'Unavoidable, alternatives reviewed',r:'Agency spend not managed'},
+ {code:'HR06',section:'HR',title:'Absence',tab:'HR06 - Absence',source:'Exelsys (People team)',owner:'People',
+  g:'Everyone below the Bradford threshold',a:'Absence being managed (RTW, meetings)',r:'High Bradford score with no action'},
+ {code:'OP001',section:'OP',title:'Elogbooks attendance',tab:'OP001 - Elogs',source:'Elogbooks / Vantify',owner:'CM',
+  g:'PPM & reactive attendance above 95%',a:'Between 85% and 95%',r:'Below 85%'},
+ {code:'OP002',section:'OP',title:'Statutory compliance',tab:'OP002 - SC',source:'CM tracker',owner:'CM',
+  g:'Statutory compliance managed on all sites',a:'PPM done, awaiting report or remedials',r:'Statutory compliance failure'},
+ {code:'OP003',section:'OP',title:'Client monthly report',tab:'OP003 - Monthly Report',source:'CM',owner:'CM',
+  g:'Bespoke reports with minutes and actions',a:'Standard-format reports on all sites',r:'Reports not complete'},
+ {code:'OP004',section:'OP',title:'CM & contract support meetings',tab:'OP004 - CMCS',source:'CM',owner:'CM',
+  g:'Meetings with minutes and actions',a:'Regular engagement',r:'No evidence of meetings',flag:'Marked "possibly remove" in the pack'},
+ {code:'OP005',section:'OP',title:'EOPs & SOPs',tab:'OP005 - EOPs',source:'Intranet tracker',owner:'CM',
+  g:'All sites approved and current',a:'All sites in draft awaiting review',r:'No EOP/SOP in place'},
+ {code:'F001',section:'F',title:'Debt',tab:'F001 - Debt',source:'Evision 365 weekly debt report',owner:'CM',
+  g:'All current, or remittance evidenced for overdue',a:'P1 debt under 37 days',r:'Any debt in Older, or aged debt over 20%'},
+ {code:'F002',section:'F',title:'Expenses',tab:'F002 - Expenses',source:'Finance',owner:'Finance',
+  g:'All expenses explained, chargeables invoiced',a:'Client and staff entertainment evidenced',r:'Expenses not managed'},
+ {code:'F003',section:'F',title:'WIP',tab:'F003 WIP',source:'Evision 365 weekly WIP report',owner:'CM',
+  g:'Nothing aged with costs incurred',a:'Items over 30 days with costs',r:'Items over 60 days with costs'},
+ {code:'F003.1',section:'F',title:'Cost analysis',tab:'F003.1 - Cost Analysis',source:'Finance (1st of month)',owner:'Finance',
+  g:'No cost analysis issues',a:'Issues since resolved with evidence',r:'Issues with no explanation'},
+ {code:'F004',section:'F',title:'Consumables',tab:'F004 - Consumables',source:'Finance monthly reports',owner:'Finance',
+  g:'Under budget and tracker updated',a:'Forecast in line with budget',r:'Over budget'},
+ {code:'F005',section:'F',title:'Comprehensive spend',tab:'F005 - Comp',source:'Finance monthly reports',owner:'Finance',
+  g:'Under budget and tracker updated',a:'Forecast in line with budget',r:'Over budget'},
+ {code:'F006',section:'F',title:'Maintenance billing',tab:'F006 Maintenance Tracker',source:'Maintenance tracker',owner:'Finance',
+  g:'Interim billing up to date and correct',a:null,r:'Contract dates, values or billing wrong'},
+ {code:'F007',section:'F',title:'Contract renewals',tab:'F007 Renewals',source:'Cost sheet renewals',owner:'Finance',
+  g:'Renewal complete and cost sheet matches E2',a:'Renewal under way before expiry',r:'Renewal not managed or expired'},
+ {code:'F008',section:'F',title:'Purchase invoice queries',tab:'F008 - PI Queries',source:'PI query log',owner:'Finance',
+  g:'All PI queries closed or updated',a:null,r:'PIs awaiting approval over 15 days'},
+ {code:'F009',section:'F',title:'Credit notes',tab:'F009 - Credits',source:'Metabase sales invoices',owner:'Finance',
+  g:'No credit notes',a:'Format re-issue at client request',r:'Any other credit notes'},
+ {code:'F010',section:'F',title:'Labour against contract (overtime)',tab:'F010a - PPM OT',source:'Finance monthly reports',owner:'Finance',
+  g:'Overtime recovered or within budget',a:'Coding errors to fix',r:'Overtime at cost to SMART'},
+ {code:'F011',section:'F',title:'Open quotations',tab:'F011 - Quotes',source:'Evision 365 open quotes',owner:'CM',
+  g:'No legacy quotes, margin above mark-up',a:'Housekeeping since fixed',r:'Legacy or poorly managed quotes'},
+ {code:'F012',section:'F',title:'Extra works to MC ratio',tab:'F012 - EW to MC ratio',source:'Metabase sales invoices',owner:'Finance',
+  g:'EW ratio above 85%',a:'Above company ratio',r:'Below 50% or company ratio'},
+ {code:'F000',section:'F',title:'Actions from last review',tab:'Action from last review',source:'Previous review',owner:'CM',
+  g:'All actions closed',a:'Most actions closed',r:'Actions not closed'}
+];
+// Column codes used in the pack's Scoring Matrix tab, mapped to the catalogue.
+const MATRIX_CODE={F0010:'F010',F0011:'F011',F0012:'F012',F0000:'F000'};
+
+const SCORE_LABELS=['Persistent','Not met','Watch','Met','Sustained'];
+
+// Profile groups follow the hierarchy described by the Operations Director in the
+// 2 December process-insights session: site → CM → account manager/director →
+// area GM → BUD → Ops Director, plus central functions. Users are populated from
+// Entra security groups via SSO/SCIM in the build; here they are assigned by hand.
+const GROUPS=[
+ {id:'board',name:'Board & SMT',level:6,scope:'company',view:'Company portfolio',desc:'Whole business. Trends and exceptions only.'},
+ {id:'opd',name:'Operations Director',level:5,scope:'opd',view:'My division',desc:'Everything under their BUDs and CMs.'},
+ {id:'bud',name:'Business Unit Director',level:4,scope:'bud',view:'My business unit',desc:'Their CMs, contracts and sites.'},
+ {id:'agm',name:'Area General Manager',level:3,scope:'bud',view:'My area',desc:'Placeholder: layer used on larger contracts.'},
+ {id:'ad',name:'Account Director / Manager',level:2,scope:'cm',view:'My accounts',desc:'Contracts above roughly £1–1.5M with account roles.'},
+ {id:'cm',name:'Contract Manager',level:1,scope:'cm',view:'My contracts',desc:'Their own contracts, sites and team.'},
+ {id:'finance',name:'Finance (central)',level:0,scope:'company',view:'Finance view',desc:'Pack owner. Finance tabs across the business.'},
+ {id:'qhse',name:'QHSE (central)',level:0,scope:'company',view:'QHSE view',desc:'HSE tabs across the business.'},
+ {id:'people',name:'People team (central)',level:0,scope:'company',view:'People view',desc:'HR tabs across the business.'},
+ {id:'admin',name:'Platform admin',level:0,scope:'company',view:'Admin',desc:'Scoring rules, groups, connections.'}
+];
+
+const CHANGELOG=[
+ {version:'2.0',date:'2026-12-03',title:'Real pack data, hierarchy, org chart and AI assistant',items:[
+  'Replaced the synthetic data with the October 2026 MASTER contract review pack: real CMs, BUDs, Op\'Ds, contracts, monthly section scores (Apr–Oct 2026) and per-KPI scores from the Scoring Matrix tab.',
+  'Data is encrypted in the repository and decrypted in the browser after sign-in. Leaving reasons, dismissals, probation outcomes and individual absence scores are left out; those views show totals.',
+  'Profile groups for each layer of the hierarchy (Board, Op\'D, BUD, Area GM, Account Director/Manager, CM) and central teams. Users are assigned in Admin; SSO/SCIM will populate them later.',
+  'Org chart viewer: Op\'D → BUD → CM → team, built from the pack Summary and HR01 tabs, with scores, vacancies and gaps on each node.',
+  'UX pass in SMART\'s language: tab codes (QHSE001, HR06, F003…), HSE / HR / Ops / Finance sections, Cumulative % alongside the 0–4 score, G/A/R per KPI as in the pack.',
+  'Middle-layer KPIs from the Ops Director\'s weekly dashboard: aged debt and WIP over 60 days, open H&S actions, e-learning outstanding.',
+  'AI assistant sidebar: ask questions of the pack in plain English; every answer cites the tab it used. "Why this?" explanations and trajectory projections on each action.',
+  '0–4 scoring now derived from the pack\'s own G/A/R history: Sustained (green 3 reviews running), Met, Watch (amber), Not met, Persistent (red 3 reviews running).',
+  'Admin changelog (this page).'
+ ]},
+ {version:'0.3',date:'2026-12-02',title:'Ideas round',items:[
+  'Renewal radar on the overview, margin what-if sliders, skills-gap forecast at 30/60/90 days, "most improved" on trends.',
+  'Demo password on sign-in.']},
+ {version:'0.2',date:'2026-12-02',title:'Margin, workforce and 0–4 scoring',items:[
+  '0–4 trend-aware scoring replaced the 0–1 pass/fail. Weights held centrally in Admin.',
+  'Gross margin by revenue type and workforce availability pages, built into each profile.',
+  'Animated charts replaced trend tables and KPI tiles.']},
+ {version:'0.1',date:'2026-12-02',title:'First prototype',items:[
+  'Role-filtered CM workspace on synthetic data: overview, digital pack, actions, notes, guided review mode, admin and connections.']}
+];
+
+exports.SECTIONS=SECTIONS;
+exports.KPIS=KPIS;
+exports.MATRIX_CODE=MATRIX_CODE;
+exports.SCORE_LABELS=SCORE_LABELS;
+exports.GROUPS=GROUPS;
+exports.CHANGELOG=CHANGELOG;
 },
 3:function(module,exports,__require){
-const {SITES,SNAPSHOTS,PRIOR_SNAPSHOTS,HISTORY_PERIODS,MEASURES,PERIODS,TODAY,TRADES}=__require(2);
-const ALL_PERIODS=[...HISTORY_PERIODS,...PERIODS],ALL_SNAPSHOTS=[...PRIOR_SNAPSHOTS,...SNAPSHOTS];
-const money=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:0}).format(n||0);
-const shortMoney=n=>Math.abs(n)>=1000?'£'+(n/1000).toFixed(1)+'k':money(n);
-const pct=(n,d)=>d?100*n/d:0;
-const sum=(rows,key)=>rows.reduce((n,r)=>n+(Number(r[key])||0),0);
-const month=p=>new Date(p+'-01T12:00:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'});
-const niceDate=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}):'—';
-const actualLabour=r=>r.salary+r.agency+r.ot;
-const forecastLabour=r=>actualLabour(r)+r.committed;
-const gapHours=r=>Math.max(0,r.required-r.available-r.cover);
-function scopedSites(user,filters={}){return SITES.filter(s=>(user.scope==='all'||s.cm===user.scope)&&(!filters.cm||s.cm===filters.cm)&&(!filters.client||s.client===filters.client)&&(!filters.site||s.id===filters.site)&&(!filters.q||(s.name+' '+s.client+' '+s.contract+' '+s.manager).toLowerCase().includes(filters.q.toLowerCase())));}
-function rowsFor(sites,period){const ids=new Set(sites.map(s=>s.id));return SNAPSHOTS.filter(r=>ids.has(r.siteId)&&r.period===period);}
-function aggregate(rows){const budget=sum(rows,'labourBudget'),actual=rows.reduce((s,r)=>s+actualLabour(r),0),forecast=actual+sum(rows,'committed');return {revenue:sum(rows,'revenue'),budget,actual,forecast,variance:forecast-budget,debt:sum(rows,'debt'),older:sum(rows,'older'),wip:sum(rows,'wip'),agency:sum(rows,'agency'),ot:sum(rows,'ot'),ppm:pct(sum(rows,'ppmDone'),sum(rows,'ppmDue')),training:pct(sum(rows,'trainingDone'),sum(rows,'trainingDue')),compliance:pct(sum(rows,'certificates'),sum(rows,'certificatesDue')),gap:rows.reduce((n,r)=>n+gapHours(r),0),required:sum(rows,'required'),available:sum(rows,'available')+sum(rows,'cover'),...(m=>({gm:m.gm,gmPct:m.gmPct,marginRevenue:m.revenue}))(marginTotals(rows))};}
-function exceptions(rows){return rows.flatMap(r=>{const s=SITES.find(s=>s.id===r.siteId),out=[];
- const add=(code,title,value,detail,priority=2)=>out.push({id:s.id+'-'+code,siteId:s.id,site:s.name,code,title,value,detail,priority});
- if(r.certificates<r.certificatesDue)add('OP002','Statutory evidence missing',(r.certificatesDue-r.certificates)+' item','Completion is not proof of compliant paperwork.',0);
- if(r.overdueSafety)add('HSE002','Overdue safety actions',r.overdueSafety+' actions','Escalate with an owner and evidence deadline.',0);
- if(forecastLabour(r)>r.labourBudget)add('F010','Labour forecast above budget',money(forecastLabour(r)-r.labourBudget),'Agency and overtime are included; commitments are additional.',1);
- if(r.older>10000)add('F001','Debt in older ageing bucket',money(r.older),'Age bucket is illustrative; payment terms need confirmation.',1);
- if(gapHours(r))add('HR04','Uncovered contracted hours',gapHours(r)+' hrs','Check skills, availability and site authorisation before cover.',1);
- if(pct(r.ppmDone,r.ppmDue)<95)add('OP001','PPM completion below 95%',pct(r.ppmDone,r.ppmDue).toFixed(1)+'%','Illustrative threshold, not the legacy pack score.',2);
- return out;}).sort((a,b)=>a.priority-b.priority||a.site.localeCompare(b.site));}
-const isOverdue=a=>a.status!=='Done'&&a.due<TODAY;
-function measure(r,m,actions=[]){const site=SITES.find(s=>s.id===r.siteId);let value='',target='',bad=false,watch=false;
- const ratio=(n,d,t=100)=>{value=n+' / '+d;target=t+'%';bad=pct(n,d)<t;};
- switch(m.key){
- case 'actions':{const a=actions.filter(a=>a.siteId===r.siteId&&a.period<=r.period);if(a.length)ratio(a.filter(a=>a.status==='Done').length,a.length);else{value='No prior actions';target='No carry-forward';}break;}
- case 'cci':ratio(r.cciDone,r.cciDue);break;
- case 'safety':value=r.overdueSafety+' overdue';target='0 overdue';bad=r.overdueSafety>0;break;
- case 'training':ratio(r.trainingDone,r.trainingDue);break;
- case 'hazards':value=r.hazards+' open';target='Review open items';watch=r.hazards>0;break;
- case 'risk':value=r.overdueSafety?'Review required':'Reviewed';target='Current review';bad=!!r.overdueSafety;break;
- case 'org':value=r.vacancy?'1 vacancy':'Fully staffed';target='Current team';watch=!!r.vacancy;break;
- case 'starters':value=r.starters+' starters · '+(r.vacancy?1:0)+' vacancies';target='JML up to date';watch=!!r.vacancy;break;
- case 'probations':value=r.probations+' due';target='0 overdue';watch=!!r.probations;break;
- case 'leave':value=r.leave+' hrs leave';target=gapHours(r)+' hrs uncovered';bad=gapHours(r)>0;break;
- case 'agency':value=money(r.agency);target='Included in labour';watch=r.agency>5000;break;
- case 'absence':value=r.absence+' hrs';target='Cover plan agreed';watch=r.absence>20;break;
- case 'ppm':value=pct(r.ppmDone,r.ppmDue).toFixed(1)+'%';target='≥95% (demo)';bad=pct(r.ppmDone,r.ppmDue)<95;break;
- case 'certificates':ratio(r.certificates,r.certificatesDue);break;
- case 'reports':ratio(r.reports,1);break;
- case 'meetings':ratio(r.meetings,1);break;
- case 'eops':ratio(r.eops,r.eopsDue);break;
- case 'debt':value=money(r.debt);target=money(r.older)+' older';bad=r.older>10000;break;
- case 'expenses':value=money(r.expenses);target='Review chargeability';break;
- case 'wip':value=money(r.wip);target='Outstanding sales';watch=r.wip>30000;break;
- case 'cost':value=money(r.wipCost);target=money(r.wipBudget)+' budget';bad=r.wipCost>r.wipBudget;break;
- case 'consumables':value=money(r.consumables);target=money(r.consumableBudget);bad=r.consumables>r.consumableBudget;break;
- case 'comprehensive':value=money(r.comprehensive);target=money(r.comprehensiveBudget);bad=r.comprehensive>r.comprehensiveBudget;break;
- case 'maintenance':value=money(r.revenue);target='Monthly MC invoicing';break;
- case 'renewals':value=niceDate(site.renewal);target='Review 90 days ahead';watch=site.renewal<'2027-01-28';break;
- case 'piQueries':value=r.piQueries+' queries';target='Clear posting blockers';watch=r.piQueries>0;break;
- case 'credits':value=money(r.credits);target='Review cause';watch=r.credits>0;break;
- case 'labour':value=money(forecastLabour(r));target=money(r.labourBudget)+' budget';bad=forecastLabour(r)>r.labourBudget;break;
- case 'ot':value=money(r.ot);target='Chargeable split in detail';watch=r.ot>3000;break;
- case 'cover':value=r.cover+' hrs cover';target=(r.leave+r.absence)+' leave / sick hrs';watch=gapHours(r)>0;break;
- case 'quotes':value=money(r.quotes)+' · '+r.quoteCount+' open';target='Review conversion / age';watch=r.quoteCount>5;break;
- case 'ew':value=pct(r.ew,r.revenue).toFixed(1)+'%';target=money(r.ew)+' extra works';break;
- case 'gm':{const g=margin(r),low=g.types.filter(t=>t.gmPct<t.target*100);value=g.gmPct.toFixed(1)+'%';target=low.length?low.map(t=>t.short).join(', ')+' below target':'All revenue types at target';bad=g.gmPct<GM_TARGET*100;watch=low.length>0;break;}
- }
- return {value,target,status:bad?'Attention':watch?'Review':'On track'};
+// v2 domain model over the decrypted pack dataset (see scripts/build-data.mjs for its shape).
+const {KPIS,SECTIONS,SCORE_LABELS,GROUPS}=__require(2);
+
+const sum=a=>a.reduce((s,x)=>s+(+x||0),0);
+const avg=a=>{const v=a.filter(x=>x!=null&&!isNaN(x));return v.length?sum(v)/v.length:null;};
+const pct=(v,d=0)=>v==null||isNaN(v)?'–':(v*100).toFixed(d)+'%';
+const money=v=>v==null||isNaN(v)?'–':(v<0?'-':'')+'£'+Math.round(Math.abs(v)).toLocaleString('en-GB');
+const shortMoney=v=>{if(v==null||isNaN(v))return '–';const a=Math.abs(v),s=v<0?'-':'';return a>=1e6?s+'£'+(a/1e6).toFixed(1)+'m':a>=1e3?s+'£'+Math.round(a/1e3)+'k':s+'£'+Math.round(a);};
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthLabel=m=>m?MN[+m.slice(5,7)-1]+' '+m.slice(2,4):'–';
+const monthLong=m=>m?['January','February','March','April','May','June','July','August','September','October','November','December'][+m.slice(5,7)-1]+' '+m.slice(0,4):'–';
+const niceDate=d=>{if(!d)return '–';const x=new Date(d+'T00:00:00Z');return isNaN(x)?d:x.getUTCDate()+' '+MN[x.getUTCMonth()]+' '+x.getUTCFullYear();};
+const norm=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,' ').replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();
+const initials=n=>String(n||'?').replace(/\(.*?\)/g,'').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+
+const DEFAULT_WEIGHTS={HSE:5,HR:6,OP:5,F:14}; // pack's implicit weighting: one point per KPI
+const KPI_BY_CODE=Object.fromEntries(KPIS.map(k=>[k.code,k]));
+const sectionKpis=sec=>KPIS.filter(k=>k.section===sec);
+
+// ---------- months & reviews ----------
+const monthsOf=D=>D.meta.months;
+const latest=D=>D.meta.latest;
+const prevMonth=(D,m)=>{const ms=monthsOf(D),i=ms.indexOf(m);return i>0?ms[i-1]:null;};
+const cmById=(D,id)=>D.cms.find(c=>c.id===id);
+const reviewed=(cm,m)=>{const k=cm.kpi?.[m];if(k&&Object.values(k).some(v=>v>0))return true;const s=cm.months?.[m];return !!(s&&s.cum>0);};
+const reviewedMonths=(D,cm,upTo)=>monthsOf(D).filter(m=>(!upTo||m<=upTo)&&reviewed(cm,m));
+const gar=v=>v==null?null:v>=1?'G':v>=.5?'A':'R';
+
+// Trend-aware 0–4 from the pack's own G/A/R history (reviewed months only).
+function kpiScore4(D,cm,code,m){
+ const hist=reviewedMonths(D,cm,m).filter(x=>cm.kpi?.[x]?.[code]!=null);
+ if(!hist.length||hist[hist.length-1]!==m)return null;
+ const v=hist.slice(-3).map(x=>cm.kpi[x][code]),cur=v[v.length-1];
+ if(cur>=1)return v.length===3&&v.every(x=>x>=1)?4:3;
+ if(cur>=.5)return 2;
+ return v.length===3&&v.every(x=>x<.5)?0:1;
 }
-function packRows(sites,period,actions,category='All',code=''){return rowsFor(sites,period).flatMap(r=>MEASURES.filter(m=>(category==='All'||m.category===category)&&(!code||m.code===code)).map(m=>{const site=SITES.find(s=>s.id===r.siteId),score=scoreMeasure(site,period,m,actions);return {id:r.siteId+'-'+m.code,siteId:r.siteId,site:site.name,manager:site.manager,client:site.client,...m,...measure(r,m,actions),score,scoreLabel:score==null?'Not scored':SCORE_LABELS[score]};}));}
-function trend(sites,key){return PERIODS.map(period=>({period,value:aggregate(rowsFor(sites,period))[key]}));}
-function eligibleCover(engineers,sites,targetSite,skill,allocations=[]){const ids=new Set(sites.map(s=>s.id));return engineers.filter(e=>ids.has(e.siteId)&&e.siteId!==targetSite&&isCompliant(e)&&e.skill===skill&&e.free-allocations.filter(a=>a.engineerId===e.id).reduce((n,a)=>n+a.hours,0)>0).map(e=>({...e,remaining:e.free-allocations.filter(a=>a.engineerId===e.id).reduce((n,a)=>n+a.hours,0)}));}
-function csv(rows){if(!rows.length)return '';const keys=Object.keys(rows[0]);const safe=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};return [keys.map(safe).join(','),...rows.map(r=>keys.map(k=>safe(r[k])).join(','))].join('\r\n');}
-function agenda(items){const n=Math.min(items.length,4);const mins=n?Math.floor(35/n):0;return [{title:'Previous actions & carry-forward',minutes:5},...items.slice(0,n).map((e,i)=>({title:e.site+' · '+e.title,minutes:mins+(i===0?35-mins*n:0),exception:e})),...(n?[]:[{title:'Portfolio review — no rule-based exceptions',minutes:35}]),{title:'Confirm decisions, owners & dates',minutes:5}];}
+function sectionScore4(D,cm,sec,m){return avg(sectionKpis(sec).map(k=>kpiScore4(D,cm,k.code,m)));}
+function overall4(D,cm,m,w=DEFAULT_WEIGHTS){
+ let t=0,ws=0;for(const s of SECTIONS){const v=sectionScore4(D,cm,s.key,m);if(v!=null){t+=v*(w[s.key]||0);ws+=w[s.key]||0;}}
+ return ws?t/ws:null;
+}
+const scoreLabel=v=>v==null?'Not reviewed':SCORE_LABELS[Math.max(0,Math.min(4,Math.round(v)))];
+const scoreTone=v=>v==null?'none':v>=3.25?'good':v>=2.25?'watch':'bad';
+const pctTone=v=>v==null?'none':v>=.85?'good':v>=.75?'watch':'bad';
+// Section % exactly as the pack shows it (Summary tab), with a fallback from the matrix.
+function sectionPct(cm,sec,m){
+ const s=cm.months?.[m];const key={HSE:'hse',HR:'hr',OP:'ops',F:'fin'}[sec];
+ if(s&&s.cum>0&&s[key]!=null)return s[key];
+ const k=cm.kpi?.[m];if(!k)return null;const v=sectionKpis(sec).map(x=>k[x.code]).filter(x=>x!=null);return v.length?sum(v)/v.length:null;
+}
+function cumPct(cm,m){const s=cm.months?.[m];if(s&&s.cum>0)return s.cum;const k=cm.kpi?.[m];if(!k)return null;const v=Object.values(k).filter(x=>x!=null);return v.length&&v.some(x=>x>0)?sum(v)/v.length:null;}
+function lastReviewed(D,cm,m=latest(D)){const r=reviewedMonths(D,cm,m);return r[r.length-1]||null;}
 
-/* ---------- Gross margin by revenue type ----------
-   Maintenance labour is not allocated to sites in Evision today, so maintenance-contract labour is MODELLED
-   from rostered hours x loaded rate. Extra works and reactive labour are job-coded. All figures are synthetic. */
-const GM_TARGET=.30;
-const REVENUE_TYPES=[
- {key:'mc',label:'Maintenance contract',short:'Maintenance',target:.30,allocation:'Modelled from roster'},
- {key:'ew',label:'Extra works',short:'Extra works',target:.25,allocation:'Job-coded'},
- {key:'reactive',label:'Reactive (chargeable)',short:'Reactive',target:.35,allocation:'Job-coded'}];
-function margin(r){const labour=forecastLabour(r);
- const parts={mc:{revenue:r.revenue,labour:Math.round(labour*.86),subcontract:r.subcontract,materials:r.consumables+r.comprehensive},
-  ew:{revenue:r.ew,labour:Math.round(labour*.09),subcontract:r.ewSubcontract,materials:Math.round(r.ew*.1)},
-  reactive:{revenue:r.reactiveRevenue,labour:Math.round(labour*.05),subcontract:Math.round(r.reactiveRevenue*.12),materials:Math.round(r.reactiveRevenue*.14)}};
- const types=REVENUE_TYPES.map(t=>{const p=parts[t.key],cost=p.labour+p.subcontract+p.materials,gm=p.revenue-cost;return {...t,...p,cost,gm,gmPct:pct(gm,p.revenue)};});
- const revenue=sum(types,'revenue'),cost=sum(types,'cost');
- return {types,revenue,cost,gm:revenue-cost,gmPct:pct(revenue-cost,revenue),labour:sum(types,'labour'),subcontract:sum(types,'subcontract'),materials:sum(types,'materials'),
-  leakage:{agencyPremium:Math.round(r.agency*.35),overtimePremium:Math.round(r.ot/3),miscoded:r.miscoded,negativeJobs:r.negativeJobs}};}
-function marginTotals(rows){const ms=rows.map(margin);const types=REVENUE_TYPES.map(t=>{const xs=ms.map(m=>m.types.find(x=>x.key===t.key));const o={...t,revenue:sum(xs,'revenue'),labour:sum(xs,'labour'),subcontract:sum(xs,'subcontract'),materials:sum(xs,'materials')};o.cost=o.labour+o.subcontract+o.materials;o.gm=o.revenue-o.cost;o.gmPct=pct(o.gm,o.revenue);return o;});
- const revenue=sum(types,'revenue'),cost=sum(types,'cost');
- return {types,revenue,cost,gm:revenue-cost,gmPct:pct(revenue-cost,revenue),labour:sum(types,'labour'),subcontract:sum(types,'subcontract'),materials:sum(types,'materials'),
-  leakage:{agencyPremium:ms.reduce((n,m)=>n+m.leakage.agencyPremium,0),overtimePremium:ms.reduce((n,m)=>n+m.leakage.overtimePremium,0),miscoded:ms.reduce((n,m)=>n+m.leakage.miscoded,0),negativeJobs:ms.reduce((n,m)=>n+m.leakage.negativeJobs,0)}};}
-function marginBy(sites,period,level='contract'){const key=s=>level==='client'?s.client:level==='division'?s.division:s.name;const groups={};
- sites.forEach(s=>{(groups[key(s)]??=[]).push(s);});
- return Object.entries(groups).map(([name,ss])=>{const now=marginTotals(rowsFor(ss,period)),i=PERIODS.indexOf(period),prev=i>0?marginTotals(rowsFor(ss,PERIODS[i-1])):null;
-  return {name,sites:ss,ids:ss.map(s=>s.id),...now,prevPct:prev?prev.gmPct:null};}).sort((a,b)=>a.gmPct-b.gmPct);}
+// ---------- hierarchy & scope ----------
+function scopeCms(D,user){
+ if(!user)return [];
+ const g=user.group,n=norm(user.name);
+ if(['board','finance','qhse','people','admin'].includes(g))return D.cms;
+ if(g==='opd')return D.cms.filter(c=>norm(c.opd)===n);
+ if(g==='bud'||g==='agm')return D.cms.filter(c=>norm(c.bud)===n);
+ // CM / account roles: their own row plus anyone who reports to them in HR01.
+ const team=new Set((D.org||[]).filter(e=>norm(e.manager)===n).map(e=>norm(e.employee)));
+ return D.cms.filter(c=>norm(c.name)===n||team.has(norm(c.name))||(c.aliases||[]).some(a=>norm(a)===n));
+}
+function tree(D,cms=D.cms){
+ const by=(arr,k)=>arr.reduce((m,x)=>((m[x[k]||'Unassigned']=m[x[k]||'Unassigned']||[]).push(x),m),{});
+ return Object.entries(by(cms,'opd')).sort().map(([opd,a])=>({name:opd,role:"Op'D",buds:Object.entries(by(a,'bud')).sort().map(([bud,b])=>({name:bud,role:'BUD',cms:b.slice().sort((x,y)=>x.name.localeCompare(y.name))}))}));
+}
+function teamOf(D,cm){const keys=[norm(cm.name),...(cm.aliases||[]).map(norm)];return (D.org||[]).filter(e=>keys.includes(norm(e.manager))&&!keys.includes(norm(e.employee)));}
 
-/* ---------- 0-4 trend-aware scoring (replaces legacy 0 / 0.5 / 1) ----------
-   4 Sustained: met this month and the two before.   3 Met: met this month.
-   2 Watch: near threshold, or not met with an in-date action.   1 Not met: no plan.
-   0 Persistent: not met three months running.   Informational measures are not scored. */
-const SCORE_LABELS=['Persistent','Not met','Watch','Met','Sustained'];
-const INFO_MEASURES=new Set(['expenses','maintenance','ew']);
-const DEFAULT_WEIGHTS={QHSE:25,People:20,Operations:25,Finance:20,Review:10};
-function scoreMeasure(site,period,m,actions=[]){if(INFO_MEASURES.has(m.key))return null;const i=ALL_PERIODS.indexOf(period);if(i<0)return null;
- const statusAt=p=>{const r=ALL_SNAPSHOTS.find(x=>x.siteId===site.id&&x.period===p);return r?measure(r,m,actions).status:null;};
- const now=statusAt(period),hist=[ALL_PERIODS[i-1],ALL_PERIODS[i-2]].filter(Boolean).map(statusAt);
- if(now==='On track')return hist.length===2&&hist.every(x=>x==='On track')?4:3;
- if(now==='Review')return 2;
- if(hist.length===2&&hist.every(x=>x==='Attention'))return 0;
- const plan=actions.some(a=>a.siteId===site.id&&a.code===m.code&&a.period<=period&&a.status!=='Done'&&a.due>=TODAY);
- return plan?2:1;}
-const avg=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
-function contractScore(site,period,actions=[],weights=DEFAULT_WEIGHTS){const sections={};
- MEASURES.forEach(m=>{const s=scoreMeasure(site,period,m,actions);if(s!=null)(sections[m.category]??=[]).push(s);});
- const bySection=Object.fromEntries(Object.entries(sections).map(([k,v])=>[k,avg(v)]));
- const keys=Object.keys(bySection).filter(k=>(weights[k]||0)>0),w=keys.reduce((n,k)=>n+weights[k],0);
- return {overall:w?keys.reduce((n,k)=>n+bySection[k]*weights[k],0)/w:null,sections:bySection};}
-function portfolioScore(sites,period,actions=[],weights=DEFAULT_WEIGHTS){const xs=sites.map(s=>contractScore(s,period,actions,weights));
- const sec={};xs.forEach(x=>Object.entries(x.sections).forEach(([k,v])=>(sec[k]??=[]).push(v)));
- return {overall:avg(xs.map(x=>x.overall).filter(x=>x!=null)),sections:Object.fromEntries(Object.entries(sec).map(([k,v])=>[k,avg(v)]))};}
-function scoreTrend(sites,actions=[],weights=DEFAULT_WEIGHTS){return PERIODS.map(period=>({period,value:portfolioScore(sites,period,actions,weights).overall??0}));}
+// ---------- portfolio ----------
+function portfolio(D,cms,m=latest(D),w=DEFAULT_WEIGHTS){
+ const p=prevMonth(D,m);
+ return cms.map(cm=>{const rev=reviewed(cm,m);const cum=rev?cumPct(cm,m):null;const prior=p&&reviewed(cm,p)?cumPct(cm,p):null;
+  return {cm,reviewed:rev,cum,prior,delta:cum!=null&&prior!=null?cum-prior:null,score:rev?overall4(D,cm,m,w):null,
+   sections:Object.fromEntries(SECTIONS.map(s=>[s.key,rev?sectionPct(cm,s.key,m):null])),
+   reds:rev?KPIS.filter(k=>cm.kpi?.[m]?.[k.code]!=null&&cm.kpi[m][k.code]<.5).length:0};});
+}
+function rollup(rows){const r=rows.filter(x=>x.reviewed);return {n:rows.length,reviewed:r.length,cum:avg(r.map(x=>x.cum)),score:avg(r.map(x=>x.score)),sections:Object.fromEntries(SECTIONS.map(s=>[s.key,avg(r.map(x=>x.sections[s.key]))]))};}
+function series(D,cms,months=monthsOf(D)){return months.map(m=>{const r=cms.filter(c=>reviewed(c,m));return {m,cum:avg(r.map(c=>cumPct(c,m))),n:r.length,sections:Object.fromEntries(SECTIONS.map(s=>[s.key,avg(r.map(c=>sectionPct(c,s.key,m)))]))};});}
 
-/* ---------- Workforce availability and skills ----------
-   Compliantly available = at work and not on leave or sick, mandatory TalentLMS training complete,
-   and every required qualification in date. Free hours are this month's spare capacity. */
-const qualValid=(p,asOf=TODAY)=>p.quals.every(q=>q.expires>=asOf);
-const isCompliant=(p,asOf=TODAY)=>p.status==='Available'&&p.training&&qualValid(p,asOf);
-function readiness(p,asOf=TODAY){const reasons=[];if(p.status!=='Available')reasons.push(p.status);if(!p.training)reasons.push('Training '+p.trainingPct+'%');
- p.quals.filter(q=>q.expires<asOf).forEach(q=>reasons.push(q.name+' expired'));
- return {state:reasons.length?(p.status!=='Available'?'Unavailable':'Not compliant'):'Ready',reasons};}
-const bradford=p=>p.sickOcc*p.sickOcc*p.sickDays;
-function serviceYears(p,asOf=TODAY){return (new Date(asOf)-new Date(p.start))/(365.25*864e5);}
-function expiringQuals(people,asOf=TODAY,days=90){const limit=new Date(new Date(asOf).getTime()+days*864e5).toISOString().slice(0,10);
- return people.flatMap(p=>p.quals.filter(q=>q.expires<=limit).map(q=>({person:p,qual:q.name,expires:q.expires,expired:q.expires<asOf}))).sort((a,b)=>a.expires.localeCompare(b.expires));}
-function workforceFor(sites,people){const ids=new Set(sites.map(s=>s.id));return people.filter(p=>ids.has(p.siteId));}
-function availability(people,rows){const contracted=sum(people,'contracted'),atWork=sum(people.filter(p=>p.status==='Available'),'contracted'),
- compliant=sum(people.filter(p=>isCompliant(p)),'contracted'),spare=sum(people.filter(p=>isCompliant(p)),'free');
- return {headcount:people.length,contracted,atWork,compliant,spare,required:sum(rows,'required'),notCompliant:atWork-compliant,away:contracted-atWork};}
-function skillsMatrix(sites,people){return TRADES.map(trade=>({trade,cells:sites.map(s=>{const team=people.filter(p=>p.siteId===s.id&&p.skill===trade),ok=team.filter(p=>isCompliant(p)).length,needed=s.trades.includes(trade);
- return {siteId:s.id,site:s.name,needed,people:team.length,compliant:ok,state:needed?(ok>=2?'Resilient':ok===1?'Single point':'Gap'):team.length?'Spare':'None'};})}));}
-const AGENCY_RATE=38;
-function agencySwap(rows,people){const agencyHours=Math.round(sum(rows,'agency')/AGENCY_RATE),ready=people.filter(p=>isCompliant(p)),spare=sum(ready,'free'),
- rate=ready.length?sum(ready,'rate')/ready.length:0,hours=Math.min(agencyHours,spare);return {agencyHours,spare,hours,saving:Math.round(hours*(AGENCY_RATE-rate))};}
+// Peer view of one KPI this month: share of reviewed CMs at green.
+function peerRate(D,code,m){const r=D.cms.filter(c=>reviewed(c,m)&&c.kpi?.[m]?.[code]!=null);return r.length?r.filter(c=>c.kpi[m][code]>=1).length/r.length:null;}
+function redRun(D,cm,code,m){let n=0;for(const x of reviewedMonths(D,cm,m).reverse()){const v=cm.kpi?.[x]?.[code];if(v!=null&&v<.5)n++;else break;}return n;}
+function kpiHistory(D,cm,code,m){return reviewedMonths(D,cm,m).map(x=>({m:x,v:cm.kpi?.[x]?.[code]??null}));}
 
-/* ---------- What-if, forecast, renewal and recognition views ---------- */
-function whatIfMargin(rows,people,agencyHours=0,otAvoidPct=0){const mt=marginTotals(rows),ready=people.filter(p=>isCompliant(p)),rate=ready.length?sum(ready,'rate')/ready.length:28;
- const agencySaving=Math.round(agencyHours*(AGENCY_RATE-rate)),otSaving=Math.round(mt.leakage.overtimePremium*otAvoidPct/100),gm=mt.gm+agencySaving+otSaving;
- return {revenue:mt.revenue,before:mt.gmPct,after:pct(gm,mt.revenue),gmBefore:mt.gm,gmAfter:gm,agencySaving,otSaving,rate:Math.round(rate*10)/10};}
-const addDays=(d,n)=>new Date(new Date(d+'T12:00:00Z').getTime()+n*864e5).toISOString().slice(0,10);
-const FORECAST_HORIZONS=[0,30,60,90];
-function skillsForecast(sites,people,horizons=FORECAST_HORIZONS,asOf=TODAY){const stateFor=n=>n>=2?'Resilient':n===1?'Single point':'Gap',rank={Resilient:2,'Single point':1,Gap:0};
- return sites.flatMap(s=>s.trades.map(trade=>{const team=people.filter(p=>p.siteId===s.id&&p.skill===trade),states=horizons.map(d=>stateFor(team.filter(p=>isCompliant(p,addDays(asOf,d))).length));
-  const causes=team.filter(p=>p.status==='Available'&&p.training).flatMap(p=>p.quals.filter(q=>q.expires>=asOf&&q.expires<=addDays(asOf,horizons.at(-1))).map(q=>({person:p,qual:q.name,expires:q.expires})));
-  return {siteId:s.id,site:s.name,trade,states,causes,worsens:rank[states.at(-1)]<rank[states[0]],firstChange:horizons.find((d,i)=>states[i]!==states[0])??null};}))
- .filter(r=>r.worsens).sort((a,b)=>Number(b.worsens)-Number(a.worsens)||(a.firstChange??999)-(b.firstChange??999));}
-function renewalRadar(sites,period,actions=[],people=[],weights=DEFAULT_WEIGHTS,asOf=TODAY){return sites.map(s=>{const r=rowsFor([s],period)[0],g=margin(r),score=contractScore(s,period,actions,weights).overall,cells=skillsMatrix([s],people.map(p=>({...p,status:'Available'}))).flatMap(x=>x.cells).filter(c=>c.needed),
-  skills=cells.some(c=>c.state==='Gap')?'Gap':cells.some(c=>c.state==='Single point')?'Single point':'Resilient',days=Math.round((new Date(s.renewal)-new Date(asOf))/864e5),issues=[];
-  if(g.gmPct<GM_TARGET*100)issues.push('Margin '+g.gmPct.toFixed(1)+'% below 30%');if(score!=null&&score<2)issues.push('Score '+score.toFixed(1)+' of 4');if(skills==='Gap')issues.push('No qualified cover for a required trade');
-  const verdict=!issues.length?'Renew':issues.length===1&&issues[0].startsWith('Margin')?'Reprice':'Fix first';
-  return {site:s,days,renewal:s.renewal,revenue:r.revenue*12,gmPct:g.gmPct,score,skills,issues,verdict};}).sort((a,b)=>a.days-b.days);}
-function mostImproved(sites,period,actions=[],weights=DEFAULT_WEIGHTS,min=.3){const from=PERIODS[0];if(period===from)return [];
- return sites.map(s=>{const a=contractScore(s,from,actions,weights).overall,b=contractScore(s,period,actions,weights).overall;return {site:s,from:a,to:b,delta:(b??0)-(a??0)};}).filter(x=>x.delta>=min).sort((a,b)=>b.delta-a.delta).slice(0,3);}
-/* Not security: a static site cannot keep a secret. This only keeps the demo password out of plain text. */
-function demoKey(text){let h=0x811c9dc5;for(const c of String(text)){h^=c.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0;}return h.toString(16);}
+// Least-squares projection of a CM's cumulative % (Shannon: "if we carry on this trajectory…").
+function projection(D,cm,m=latest(D),ahead=3){
+ const pts=reviewedMonths(D,cm,m).slice(-4).map((x,i)=>[i,cumPct(cm,x)]).filter(p=>p[1]!=null);
+ if(pts.length<2)return null;
+ const n=pts.length,mx=avg(pts.map(p=>p[0])),my=avg(pts.map(p=>p[1]));
+ const slope=sum(pts.map(p=>(p[0]-mx)*(p[1]-my)))/(sum(pts.map(p=>(p[0]-mx)**2))||1);
+ const last=pts[n-1][1],proj=Math.max(0,Math.min(1,last+slope*ahead));
+ return {slope,last,proj,ahead,direction:Math.abs(slope)<.005?'flat':slope>0?'up':'down'};
+}
 
+// ---------- actions ----------
+// Every red/amber KPI in the latest review becomes an action, plus actions logged in the pack.
+function derivedActions(D,cms,m=latest(D)){
+ const out=[];
+ for(const cm of cms){const lm=lastReviewed(D,cm,m);if(!lm)continue;
+  for(const k of KPIS){const v=cm.kpi?.[lm]?.[k.code];if(v==null||v>=1)continue;
+   const s4=kpiScore4(D,cm,k.code,lm),run=redRun(D,cm,k.code,lm);
+   out.push({id:cm.id+':'+k.code,cmId:cm.id,cm:cm.name,code:k.code,kpi:k,month:lm,value:v,score:s4,run,
+    priority:(v<.5?2:1)+(run>=3?2:run===2?1:0)+(k.section==='HSE'?1:0),
+    title:(v<.5?'Fix ':'Close out ')+k.title.toLowerCase(),status:'Open'});}
+ }
+ return out.sort((a,b)=>b.priority-a.priority||a.cm.localeCompare(b.cm));
+}
+
+// "Why this action?" facts. The language layer only rephrases these; it never adds numbers.
+function explain(D,act){
+ const cm=cmById(D,act.cmId),k=act.kpi,m=act.month,hist=kpiHistory(D,cm,k.code,m);
+ const peer=peerRate(D,k.code,m),sec=SECTIONS.find(s=>s.key===k.section);
+ const n=sectionKpis(k.section).length,lost=(1-act.value)/n;
+ const facts=[];
+ facts.push(`${monthLong(m)} review scored ${k.code} ${act.value>=.5?'amber (0.5)':'red (0)'}: ${act.value>=.5?(k.a||'working towards'):k.r}.`);
+ if(act.run>=2)facts.push(`Red for ${act.run} reviews running${act.run>=3?', so it is now Persistent (0 on the 0–4 scale)':''}.`);
+ const greens=hist.filter(h=>h.v>=1).length;facts.push(`History: ${hist.map(h=>monthLabel(h.m)+' '+(h.v==null?'–':gar(h.v))).join(', ')} (${greens} of ${hist.length} green).`);
+ if(peer!=null)facts.push(`${pct(peer)} of reviewed CMs were green on ${k.code} this month${peer>=.7?', so this is specific to this contract rather than a business-wide issue':peer<.4?', so this looks like a business-wide issue worth fixing centrally':''}.`);
+ facts.push(`It costs ${pct(lost,1)} on the ${sec.label} section score and ${pct((1-act.value)/30,1)} on the cumulative score.`);
+ const ev=evidence(D,cm,k.code);if(ev&&ev.summary)facts.push(ev.summary);
+ const note=x=>cm.notes?.[x]?.[k.code]??cm.notes?.[x]?.[k.code.replace(/^F0/,'FO')];// pack spells some finance codes FO01
+ const nm=Object.keys(cm.notes||{}).filter(x=>x<=m&&note(x)).sort().pop();if(nm)facts.push(`CM's note in the pack (${monthLabel(nm)} review): "${note(nm)}"`);
+ const pr=projection(D,cm,m);
+ if(pr)facts.push(`Trajectory: cumulative score is ${pr.direction==='flat'?'flat':pr.direction==='up'?'rising':'falling'} (${pr.slope>=0?'+':''}${(pr.slope*100).toFixed(1)} pts a review). If nothing changes it reaches about ${pct(pr.proj)} in ${pr.ahead} months.`);
+ const next=act.value>=.5?`To reach green: ${k.g}.`:act.run>=2?`If still red next review it stays Persistent and drags ${sec.label} down further. To reach green: ${k.g}.`:`If still red next review it moves toward Persistent. To reach green: ${k.g}.`;
+ return {facts,next,source:[`${k.tab} tab`,'Scoring Matrix tab',...(nm?['Notes and Actions workbook']:[])],evidence:ev};
+}
+
+// Evidence rows from the underlying tabs, where the pack carries them.
+function evidence(D,cm,code){
+ const keys=[norm(cm.name),...(cm.aliases||[]).map(norm)],mine=v=>keys.some(k=>norm(v).includes(k));
+ const E=D.evidence||{};
+ if(code==='HSE002'&&E.openActions){const r=E.openActions.filter(a=>(a.assignees||[]).some(mine));const over=r.filter(a=>a.due&&a.due<D.meta.asOf);return {rows:r.slice(0,8).map(a=>[a.site,a.title,a.priority,niceDate(a.due),a.status]),cols:['Site','Action','Priority','Due','Status'],summary:r.length?`${r.length} open H&S actions assigned (QHSE002), ${over.length} past due.`:null};}
+ if(code==='HSE001'&&E.cci){const r=E.cci.find(p=>mine(p.person));if(!r)return null;const ms=Object.entries(r.months).filter(([,v])=>v&&!v.na&&v.planned).slice(-4);return {rows:ms.map(([m,v])=>[monthLabel(m),v.done+' of '+v.planned]),cols:['Month','Inspections done'],summary:ms.length?`CCI: ${ms.map(([m,v])=>monthLabel(m)+' '+v.done+'/'+v.planned).join(', ')}.`:null};}
+ if(code==='HSE003'&&E.elearning){const team=new Set(teamOf(D,cm).map(e=>norm(e.employee)));const r=E.elearning.filter(p=>team.has(norm(p.person))&&(p.notStarted||p.partial));const t=sum(r.map(p=>(p.notStarted||0)+(p.partial||0)));return {rows:r.slice(0,8).map(p=>[p.person,p.notStarted||0,p.partial||0]),cols:['Team member','Not started','In progress'],summary:r.length?`${r.length} team members have ${t} e-learning modules outstanding (QHSE003).`:null};}
+ const f=(D.finance||{})[cm.id];
+ if(code==='F001'&&f?.debt)return {rows:[],cols:[],summary:`Debt: ${money(f.debt.total)} total, ${pct(f.debt.over60Share)} over 60 days (F001).`};
+ if(code==='F003'&&f?.wip)return {rows:[],cols:[],summary:`WIP: ${money(f.wip.total)}, ${pct(f.wip.over60Share)} over 60 days (F003).`};
+ if(code==='F007'&&f?.renewals?.length)return {rows:f.renewals.slice(0,6).map(r=>[r.contract,niceDate(r.date),r.status||'–']),cols:['Contract','Renewal','Status'],summary:`${f.renewals.length} renewals on the F007 list.`};
+ if(code==='F011'&&f?.quotes)return {rows:[],cols:[],summary:`${f.quotes.count} open quotes worth ${money(f.quotes.value)}, ${f.quotes.over6m} older than 6 months (F011).`};
+ return null;
+}
+
+// Biggest movers between two reviewed months.
+function movers(D,cms,m=latest(D)){
+ return cms.map(cm=>{const r=reviewedMonths(D,cm,m);if(r.length<2||r[r.length-1]!==m)return null;const a=cumPct(cm,r[0]),b=cumPct(cm,m);return {cm,from:r[0],a,b,delta:b-a};}).filter(Boolean).sort((x,y)=>y.delta-x.delta);
+}
+
+// ---------- the assistant ----------
+// Deterministic analytics answer the question; a language model (Claude Enterprise in the
+// build, swappable) would only phrase it. Every answer cites the tabs it used.
+const SEC_WORDS={HSE:/\b(hse|h&s|health|safety|qhse)\b/,HR:/\b(hr|people|staff|absence|agency|leavers?)\b/,OP:/\b(ops|operations?|elogs?|statutory|compliance)\b/,F:/\b(finance|financial|debt|wip|margin|money)\b/};
+function findNames(D,q){
+ const t=' '+norm(q)+' ';const hit=[];
+ for(const c of D.cms){const ns=[c.name,...(c.aliases||[])].map(norm);if(ns.some(n=>t.includes(' '+n+' ')||t.includes(' '+n.split(' ').slice(-1)[0]+' ')&&n.split(' ').slice(-1)[0].length>4))hit.push({type:'cm',item:c});}
+ for(const k of ['bud','opd'])for(const n of [...new Set(D.cms.map(c=>c[k]))])if(n&&t.includes(' '+norm(n)+' '))hit.push({type:k,name:n});
+ const raw=' '+String(q).toLowerCase().replace(/[^a-z0-9.' ]/g,' ')+' ';for(const kp of KPIS)if(raw.includes(' '+kp.code.toLowerCase()+' ')||raw.includes(' '+kp.code.toLowerCase()+'?')||t.includes(' '+norm(kp.title)+' '))hit.push({type:'kpi',item:kp});
+ return hit;
+}
+const SUGGESTED=['Who needs attention first this month?','Which CMs have been red on the same KPI three reviews running?','Why is HSE003 failing across the business?','Who improved most since May?','Where will my portfolio be in three months?','Which KPIs fail most often?'];
+function ask(D,user,q,w=DEFAULT_WEIGHTS){
+ const cms=scopeCms(D,user),m=latest(D),t=norm(q).replace(/'/g,''),names=findNames(D,q);
+ const rows=portfolio(D,cms,m,w).filter(r=>r.reviewed);
+ const sec=Object.keys(SEC_WORDS).find(k=>SEC_WORDS[k].test(t));
+ const cite=(...s)=>[...new Set(s)];
+ const scopeTxt=cms.length===D.cms.length?'across the business':`across your ${cms.length} CMs`;
+ const cmHit=names.find(n=>n.type==='cm'),kpiHit=names.find(n=>n.type==='kpi');
+ if(!cms.length)return {text:'You have no contracts in scope yet. An admin can assign your profile group.',cite:[]};
+ // why / explain a KPI or CM
+ if(/\bwhy\b|explain|reason/.test(t)&&kpiHit&&!cmHit){const k=kpiHit.item;const r=cms.filter(c=>reviewed(c,m)&&c.kpi?.[m]?.[k.code]!=null);const red=r.filter(c=>c.kpi[m][k.code]<.5),amb=r.filter(c=>c.kpi[m][k.code]===.5);
+  return {text:`${k.code} ${k.title}: ${red.length} red and ${amb.length} amber of ${r.length} reviewed CMs ${scopeTxt} in ${monthLong(m)}. Red means "${k.r}". ${red.length/(r.length||1)>.4?'That is a business-wide pattern, so the fix is likely central (data, process or the rule itself) rather than individual CMs.':'It is concentrated in a few contracts.'} Data comes from ${k.source}.`,
+   table:{cols:['CM','Score','Red run'],rows:red.slice(0,10).map(c=>[c.name,'Red',redRun(D,c,k.code,m)+' reviews'])},cite:cite(k.tab+' tab','Scoring Matrix tab','KPI Scoring tab')};}
+ if(cmHit&&(/\bwhy\b|explain|summar|how is|how are|tell me/.test(t)||names.length===1)){const c=cmHit.item;const lm=lastReviewed(D,c,m);if(!lm)return {text:`${c.name} has no completed review in the pack.`,cite:['Summary tab']};
+  const acts=derivedActions(D,[c],m);const pr=projection(D,c,lm);
+  return {text:`${c.name} (${c.contracts||'contracts not listed'}; BUD ${c.bud}, Op'D ${c.opd}) scored ${pct(cumPct(c,lm),1)} cumulative in ${monthLong(lm)}: HSE ${pct(sectionPct(c,'HSE',lm))}, HR ${pct(sectionPct(c,'HR',lm))}, Ops ${pct(sectionPct(c,'OP',lm))}, Finance ${pct(sectionPct(c,'F',lm))}. 0–4 score ${(overall4(D,c,lm,w)??0).toFixed(1)} (${scoreLabel(overall4(D,c,lm,w))}). ${acts.length} KPIs not green${acts.length?', led by '+acts.slice(0,3).map(a=>a.code).join(', '):''}.${pr?` Trend ${pr.direction}; about ${pct(pr.proj)} in three months if nothing changes.`:''}`,
+   table:{cols:['KPI','Score','Why it matters'],rows:acts.slice(0,8).map(a=>[a.code+' '+a.kpi.title,a.value>=.5?'Amber':'Red',a.run>=3?'Persistent':a.run===2?'Red twice':'This month'])},cite:cite('Summary tab','Scoring Matrix tab')};}
+ if(/forecast|trajector|predict|three months|next quarter|where will|carry on/.test(t)){const ps=cms.map(c=>({c,p:projection(D,c,m)})).filter(x=>x.p&&reviewed(x.c,m));const falling=ps.filter(x=>x.p.direction==='down').sort((a,b)=>a.p.slope-b.p.slope);const now=avg(ps.map(x=>x.p.last)),later=avg(ps.map(x=>x.p.proj));
+  return {text:`If current trends continue, the average cumulative score ${scopeTxt} moves from ${pct(now)} to about ${pct(later)} in three months. ${falling.length} CMs are on a falling trend${falling.length?'; steepest: '+falling.slice(0,3).map(x=>x.c.name).join(', '):''}. This is a straight-line projection over the last four reviews, not a forecast model.`,
+   table:{cols:['CM','Now','In 3 months','Trend'],rows:falling.slice(0,8).map(x=>[x.c.name,pct(x.p.last),pct(x.p.proj),(x.p.slope*100).toFixed(1)+' pts/review'])},cite:cite('Summary tab')};}
+ if(/persist|running|in a row|consecutive|three reviews|3 reviews/.test(t)){const out=[];for(const c of cms)for(const k of KPIS){const r=redRun(D,c,k.code,lastReviewed(D,c,m)||m);if(r>=3&&reviewed(c,m))out.push([c.name,k.code+' '+k.title,r+' reviews']);}
+  return {text:out.length?`${out.length} CM/KPI pairs ${scopeTxt} have been red for three or more reviews running (Persistent). These are the ones a review should not let slide.`:'Nothing has been red three reviews running.',table:{cols:['CM','KPI','Red run'],rows:out.slice(0,15)},cite:cite('Scoring Matrix tab')};}
+ if(/improv|most improved|best progress|biggest gain/.test(t)){const mv=movers(D,cms,m).slice(0,8);return {text:mv.length?`Biggest gains in cumulative score ${scopeTxt}: ${mv.slice(0,3).map(x=>`${x.cm.name} +${(x.delta*100).toFixed(1)} pts since ${monthLabel(x.from)}`).join('; ')}.`:'Not enough review history to compare.',table:{cols:['CM','From','To','Change'],rows:mv.map(x=>[x.cm.name,pct(x.a,1)+' ('+monthLabel(x.from)+')',pct(x.b,1),(x.delta>=0?'+':'')+(x.delta*100).toFixed(1)+' pts'])},cite:cite('Summary tab')};}
+ if(/drop|fell|fall|declin|worse|slipp/.test(t)){const d=rows.filter(r=>r.delta!=null).sort((a,b)=>a.delta-b.delta).slice(0,8);return {text:d.length?`Largest falls from last review ${scopeTxt}: ${d.slice(0,3).map(r=>`${r.cm.name} ${(r.delta*100).toFixed(1)} pts`).join('; ')}.`:'No comparable prior review.',table:{cols:['CM','This month','Prior','Change'],rows:d.map(r=>[r.cm.name,pct(r.cum,1),pct(r.prior,1),(r.delta*100).toFixed(1)+' pts'])},cite:cite('Summary tab')};}
+ if(/fail most|most often|common|which kpis?/.test(t)){const cnt=KPIS.map(k=>{const r=cms.filter(c=>reviewed(c,m)&&c.kpi?.[m]?.[k.code]!=null);return {k,n:r.length,red:r.filter(c=>c.kpi[m][k.code]<.5).length};}).filter(x=>x.n).sort((a,b)=>b.red/b.n-a.red/a.n);
+  return {text:`Most-failed KPIs ${scopeTxt} in ${monthLong(m)}: ${cnt.slice(0,3).map(x=>`${x.k.code} ${x.k.title} (${x.red} of ${x.n} red)`).join('; ')}.`,table:{cols:['KPI','Red','Reviewed'],rows:cnt.slice(0,10).map(x=>[x.k.code+' '+x.k.title,x.red,x.n])},cite:cite('Scoring Matrix tab')};}
+ if(/not reviewed|missing|no review|zero/.test(t)){const nr=cms.filter(c=>!reviewed(c,m));return {text:`${nr.length} CMs ${scopeTxt} have no ${monthLong(m)} review in the pack (shown as 0% in the Summary tab).`,table:{cols:['CM','BUD','Last reviewed'],rows:nr.map(c=>[c.name,c.bud,monthLabel(lastReviewed(D,c,m))])},cite:cite('Summary tab')};}
+ if(/attention|first|priorit|focus|worst|lowest|bottom|risk/.test(t)||sec){let r=rows.slice();if(sec)r.sort((a,b)=>(a.sections[sec]??1)-(b.sections[sec]??1));else r.sort((a,b)=>(a.score??4)-(b.score??4));r=r.slice(0,8);
+  const acts=derivedActions(D,cms,m).slice(0,5);
+  return {text:sec?`Lowest ${SECTIONS.find(s=>s.key===sec).label} scores ${scopeTxt} in ${monthLong(m)}: ${r.slice(0,3).map(x=>`${x.cm.name} ${pct(x.sections[sec])}`).join('; ')}.`:`Start with ${r.slice(0,3).map(x=>`${x.cm.name} (${(x.score??0).toFixed(1)}, ${x.reds} red)`).join('; ')}. Highest-priority single items: ${acts.slice(0,3).map(a=>a.cm+' '+a.code).join(', ')}.`,
+   table:{cols:['CM',sec?SECTIONS.find(s=>s.key===sec).label:'0–4','Cumulative','Red KPIs'],rows:r.map(x=>[x.cm.name,sec?pct(x.sections[sec]):(x.score??0).toFixed(1),pct(x.cum,1),x.reds])},cite:cite('Summary tab','Scoring Matrix tab')};}
+ if(/best|top|highest|leader/.test(t)){const r=rows.slice().sort((a,b)=>(b.cum??0)-(a.cum??0)).slice(0,8);return {text:`Top cumulative scores ${scopeTxt}: ${r.slice(0,3).map(x=>`${x.cm.name} ${pct(x.cum,1)}`).join('; ')}.`,table:{cols:['CM','Cumulative','0–4'],rows:r.map(x=>[x.cm.name,pct(x.cum,1),(x.score??0).toFixed(1)])},cite:cite('Summary tab')};}
+ const ru=rollup(portfolio(D,cms,m,w));
+ return {text:`I can answer questions about scores, KPIs, trends and people in the pack. ${scopeTxt[0].toUpperCase()+scopeTxt.slice(1)}: ${ru.reviewed} of ${ru.n} CMs reviewed in ${monthLong(m)}, average cumulative ${pct(ru.cum,1)}. Try one of the suggestions.`,cite:['Summary tab'],suggest:SUGGESTED};
+}
+
+
+exports.sum=sum;
+exports.avg=avg;
+exports.pct=pct;
 exports.money=money;
 exports.shortMoney=shortMoney;
-exports.pct=pct;
-exports.sum=sum;
-exports.month=month;
+exports.monthLabel=monthLabel;
+exports.monthLong=monthLong;
 exports.niceDate=niceDate;
-exports.actualLabour=actualLabour;
-exports.forecastLabour=forecastLabour;
-exports.gapHours=gapHours;
-exports.scopedSites=scopedSites;
-exports.rowsFor=rowsFor;
-exports.aggregate=aggregate;
-exports.exceptions=exceptions;
-exports.isOverdue=isOverdue;
-exports.measure=measure;
-exports.packRows=packRows;
-exports.trend=trend;
-exports.eligibleCover=eligibleCover;
-exports.csv=csv;
-exports.agenda=agenda;
-exports.GM_TARGET=GM_TARGET;
-exports.REVENUE_TYPES=REVENUE_TYPES;
-exports.margin=margin;
-exports.marginTotals=marginTotals;
-exports.marginBy=marginBy;
-exports.SCORE_LABELS=SCORE_LABELS;
-exports.INFO_MEASURES=INFO_MEASURES;
+exports.norm=norm;
+exports.initials=initials;
 exports.DEFAULT_WEIGHTS=DEFAULT_WEIGHTS;
-exports.scoreMeasure=scoreMeasure;
-exports.contractScore=contractScore;
-exports.portfolioScore=portfolioScore;
-exports.scoreTrend=scoreTrend;
-exports.qualValid=qualValid;
-exports.isCompliant=isCompliant;
-exports.readiness=readiness;
-exports.bradford=bradford;
-exports.serviceYears=serviceYears;
-exports.expiringQuals=expiringQuals;
-exports.workforceFor=workforceFor;
-exports.availability=availability;
-exports.skillsMatrix=skillsMatrix;
-exports.AGENCY_RATE=AGENCY_RATE;
-exports.agencySwap=agencySwap;
-exports.whatIfMargin=whatIfMargin;
-exports.FORECAST_HORIZONS=FORECAST_HORIZONS;
-exports.skillsForecast=skillsForecast;
-exports.renewalRadar=renewalRadar;
-exports.mostImproved=mostImproved;
-exports.demoKey=demoKey;
+exports.KPI_BY_CODE=KPI_BY_CODE;
+exports.sectionKpis=sectionKpis;
+exports.monthsOf=monthsOf;
+exports.latest=latest;
+exports.prevMonth=prevMonth;
+exports.cmById=cmById;
+exports.reviewed=reviewed;
+exports.reviewedMonths=reviewedMonths;
+exports.gar=gar;
+exports.kpiScore4=kpiScore4;
+exports.sectionScore4=sectionScore4;
+exports.overall4=overall4;
+exports.scoreLabel=scoreLabel;
+exports.scoreTone=scoreTone;
+exports.pctTone=pctTone;
+exports.sectionPct=sectionPct;
+exports.cumPct=cumPct;
+exports.lastReviewed=lastReviewed;
+exports.scopeCms=scopeCms;
+exports.tree=tree;
+exports.teamOf=teamOf;
+exports.portfolio=portfolio;
+exports.rollup=rollup;
+exports.series=series;
+exports.peerRate=peerRate;
+exports.redRun=redRun;
+exports.kpiHistory=kpiHistory;
+exports.projection=projection;
+exports.derivedActions=derivedActions;
+exports.explain=explain;
+exports.evidence=evidence;
+exports.movers=movers;
+exports.findNames=findNames;
+exports.SUGGESTED=SUGGESTED;
+exports.ask=ask;
+exports.KPIS=KPIS;
+exports.SECTIONS=SECTIONS;
+exports.SCORE_LABELS=SCORE_LABELS;
+exports.GROUPS=GROUPS;
 },
 4:function(module,exports,__require){
+// Encrypted data vault. The pack data ships as AES-GCM ciphertext; the key is
+// derived from the sign-in passphrase with PBKDF2-SHA256. Works in browsers and Node 20+.
+const KDF_ITERATIONS=600000;
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=buf=>typeof Buffer!=='undefined'?Buffer.from(buf).toString('base64'):btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64=s=>typeof Buffer!=='undefined'?new Uint8Array(Buffer.from(s,'base64')):Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function key(pass,salt,usage){
+ const base=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:KDF_ITERATIONS,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,[usage]);
+}
+async function seal(obj,pass){
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(pass,salt,'encrypt'),enc.encode(JSON.stringify(obj)));
+ return {v:1,kdf:'PBKDF2-SHA256',iterations:KDF_ITERATIONS,salt:b64(salt),iv:b64(iv),data:b64(ct)};
+}
+async function open(box,pass){
+ if(!box||!box.data)throw new Error('No data');
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},await key(pass,unb64(box.salt),'decrypt'),unb64(box.data));
+ return JSON.parse(dec.decode(pt));
+}
+
+exports.KDF_ITERATIONS=KDF_ITERATIONS;
+exports.seal=seal;
+exports.open=open;
+},
+5:function(module,exports,__require){
 /**
  * @license React
  * react-dom-client.production.js
@@ -1155,9 +1231,9 @@ exports.demoKey=demoKey;
  Modernizr 3.0.0pre (Custom Build) | MIT
 */
 "use strict";
-var Scheduler = __require(5),
+var Scheduler = __require(6),
   React = __require(1),
-  ReactDOM = __require(6);
+  ReactDOM = __require(7);
 function formatProdErrorMessage(code) {
   var url = "https://react.dev/errors/" + code;
   if (1 < arguments.length) {
@@ -19804,7 +19880,7 @@ exports.version = "19.3.1";
 
 
 },
-5:function(module,exports,__require){
+6:function(module,exports,__require){
 /**
  * @license React
  * scheduler.production.js
@@ -20148,7 +20224,7 @@ exports.unstable_wrapCallback = function (callback) {
 
 
 },
-6:function(module,exports,__require){
+7:function(module,exports,__require){
 /**
  * @license React
  * react-dom.production.js
@@ -20380,4 +20456,4 @@ exports.useFormStatus = function () {
 exports.version = "19.3.1";
 
 
-}};const cache={};function __require(id){if(cache[id])return cache[id].exports;const m=cache[id]={exports:{}};modules[id](m,m.exports,__require);return m.exports;}const React=__require(1),ReactDOM=__require(4),App=__require(0);ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));})();
+}};const cache={};function __require(id){if(cache[id])return cache[id].exports;const m=cache[id]={exports:{}};modules[id](m,m.exports,__require);return m.exports;}const React=__require(1),ReactDOM=__require(5),App=__require(0);ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));})();

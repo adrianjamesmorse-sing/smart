@@ -1,115 +1,81 @@
-# SMART / Contract Workspace
+# SMART / Contract Review (prototype v2)
 
-An interactive **art-of-the-possible prototype**, not a production platform.
+An interactive prototype of the SMART contract review platform, built on the **real October 2026 MASTER contract review pack**. It is a prototype, not a production platform. See the changelog in **Admin → Changelog**.
 
-## Open it now
+## Open it
 
-**Open `index.html` in a modern browser.** The flat distribution is included, has no CDN dependencies and does not require npm, a server or a build. If local-file restrictions affect browser storage, serve the folder instead:
+Open `index.html` in a modern browser, or serve the folder:
 
 ```sh
 python3 -m http.server 3000
 ```
 
-Then open `http://localhost:3000`. Changes are stored in that browser only. The same browser may maintain separate storage for `file://` and `http://`.
+1. **Unlock** with the password from the Singulier team. This decrypts the pack data in your browser.
+2. **Sign in as** a person: pick a profile group (Board, Op'D, BUD, AGM, AD, CM, Finance, QHSE, People, Admin), then a name. With SSO this step is automatic.
 
-### Publish to GitHub Pages
+## What is in v2
 
-1. Extract this ZIP and upload its **contents** to the root of a repository, not a containing folder. Include `index.html`, `assets/` and the hidden `.github/` directory.
-2. In **Settings → Pages**, choose **GitHub Actions** as the source.
-3. Run **Actions → Deploy flat prototype** or push to `main`. The included workflow publishes only the flat distribution, not the source or documentation.
+- **Real pack data.** 62 CMs with BUD and Op'D, monthly section scores (Apr–Oct 2026, from the Summary tab) and per-KPI G/A/R scores for all 30 KPIs (from the Scoring Matrix tab). There is also evidence from the HSE, Finance and HR tabs, the HR01 org list and the site sheet.
+- **Scoped by profile group.** A CM sees their own contracts plus anyone reporting to them in HR01. A BUD or AGM sees their CMs, an Op'D sees their division, and the central teams see everything. Admin can reassign people to groups by hand until SSO groups exist.
+- **Contract review page.** The pack's KPI grid, with G/A/R by month, the 0–4 trend score, the rule for each KPI and evidence rows.
+- **Actions.** Every red or amber KPI becomes an action, ranked by severity, red run and HSE. Actions logged in the Notes and Actions workbook are included.
+- **AI insight ("Why?").** For each action: the score history, the peer rate, the points lost, the evidence, the CM's own note from the pack, the trajectory and what green needs. Sources are cited.
+- **Assistant sidebar.** Ask questions of the pack, e.g. who needs attention, persistent reds, most improved, a 3-month projection, most-failed KPIs. Answers stay within the user's scope.
+- **Trends.** The cumulative and section trend, most improved and falling CMs, and a CM × month heatmap.
+- **Org chart.** Op'D → BUD → CM → team (HR01) with vacancies and search.
+- **Admin.** Profile groups, scoring weights and 0–4 scale, data sources, changelog.
 
-Alternatively, set Pages to **Deploy from a branch → main → /(root)**. All runtime asset references are relative, so a repository subpath works. Do not select `/docs`.
+## How scores work
 
-## What to try
+- **Pack scores, unchanged.** Each KPI is green 1, amber 0.5 or red 0. A section % is points ÷ KPIs in the section (HSE 5, HR 6, Ops 5, Finance 14). Cumulative = all points ÷ 30.
+- **0–4 trend score (proposed).** It is built from the pack's G/A/R history:
+  - **4 Sustained:** green 3 reviews running.
+  - **3 Met:** green.
+  - **2 Watch:** amber.
+  - **1 Not met:** red.
+  - **0 Persistent:** red 3 reviews running.
+- **What counts as a review.** A month is reviewed only if some KPI scored above 0. The pack shows 0% for months not reviewed.
+- **Weighting.** Default weights equal the pack's implicit weighting of one point per KPI. Admin can change them.
 
-Sign in with the shared demo password from the Singulier team. It is a light gate, not authentication: a static site sends every record to the browser, so do not rely on it to protect anything sensitive.
+## Data handling
 
+- **Encrypted at rest.** The data lives only in `assets/vault.js`, encrypted with AES-256-GCM. The key is derived from the password (PBKDF2-SHA256, 600,000 iterations), and nothing readable is in the repository.
+- **Excluded.** The most sensitive individual HR data is left out: leaving reasons, dismissals, probation outcomes and individual absence/Bradford scores. The People page shows totals only.
+- **Weak password.** The current password is short. Anyone with the repository and the password can read the data. Before wider sharing, change it to a long passphrase and rebuild the vault.
+- **Not authentication.** "Sign in as" is a demo picker. Real access control needs SSO and server-side scoping.
 
-- **Alex Morgan, CM**: three fictional contracts. Start with the overview, then inspect Willow Tower's labour or statutory evidence exception.
-- **Jamie Ellis, CM**: a different three-contract portfolio.
-- **Sam Reed, BUD**: all nine fictional contracts; filter by manager or client.
-- **Taylor Quinn, Admin**: all contracts plus connection simulations, mapping requests, rules, central scoring weights, AI preferences and local activity.
-- **Avery Stone, Finance Director**: all nine contracts with gross margin rolled up by contract, client and division. Workforce data is shown as totals only, with no named absence data.
-- Switch profiles using the name at the bottom of the navigation. The Microsoft button is visual only, with no redirects or authentication.
-
-| Area | Working demonstration |
-| --- | --- |
-| Gross margin | Margin by revenue type (maintenance contract, extra works, reactive), a revenue-to-margin waterfall, contract, client and division rollups by profile, and margin leakage. Maintenance labour is modelled from roster hours × loaded rate until Evision allocates labour to sites |
-| Workforce | Compliantly available people (at work, TalentLMS training complete, qualifications in date), skills coverage matrix, named team cards for line managers, expiring qualifications, Bradford Factor with adjustable threshold, agency-to-internal margin lever, cover planning, labour cost against budget |
-| Renewal radar | Every contract placed by time to renewal, with score, margin and skills cover, and a verdict: Renew, Reprice or Fix first |
-| What-if | Sliders move agency hours to ready internal engineers and plan out overtime premium; margin updates live, flags when hours exceed ready capacity |
-| Skills-gap forecast | Today, +30, +60 and +90 days per contract and trade, with the expiring qualification named and a one-click action |
-| Most improved | Recognition of the biggest score gains since May, replacing the league table, with a "Recognise in review" note |
-| 0–4 scoring | Trend-aware score per measure (4 sustained, 3 met, 2 watch or plan in place, 1 not met, 0 persistent), section and contract scores, centrally held weights with live preview. Replaces the legacy 0 / 0.5 / 1 |
-| Shared CM pack | 33 measure views per contract; QHSE, People, Operations, Finance and prior actions; no cloned packs |
-| Filters & views | Period, manager, client, contract, text search, exception-only mode; pack grouping, sorting, column toggles and personal saved views |
-| Context | Click a measure or exception to inspect values, proposed source, snapshot timestamp, notes and actions |
-| Labour & cover | Budget, salary, agency, overtime, commitments, variance, leave, absence, vacancies, training and skill-matched internal cover scenarios |
-| Trends | Animated area chart with hover values, a mover (dumbbell) view and a contract × month score heatmap. No trend tables |
-| Notes | Create and edit measure-linked notes or decisions; retain history across review periods; convert a note into an action |
-| Key actions | Owners, due dates, priorities, statuses, carry-forward and completion evidence; CSV export |
-| Review room | Exception-led 45-minute agenda, start/pause/reset clock, linked decisions/actions, local point-in-time snapshots and JSON download |
-| Administration | Six proposed source connections, simulated success/error paths, proposed refresh cadence, ownership correction requests, read-only definitions |
-| Optional AI | Off-by-default capability preferences and explicitly fixed example outputs; no AI narrative fields in the pack |
-
-Demo clock: **30 October 2026**. Available periods: **May–October 2026**. Browser activity timestamps use the actual local clock and are separate from the reporting date.
-
-## Important boundaries
-
-- **No authentication or server-side authorisation.** Profile scoping is a UI demonstration only. Every fictional record is delivered to the browser. Do not upload real client, employee or financial data.
-- **No live APIs, models, credential collection or external network requests.** “Simulate sync” updates a local status, never the source figures. Cadences are design targets, not verified vendor capabilities.
-- **No real employee, site, contract or commercial values are embedded.** Source workbooks and transcripts are not included. Field families were used to shape the interface; all working records are synthetic.
-- **Vantify's current API capabilities remain unverified.** Multiple client tenants, access rights, supported endpoints and latency require technical discovery. A controlled-import fallback is described, not implemented.
-- Notes, actions, views, settings, cover scenarios and review snapshots persist in local browser storage only. No collaboration, synchronisation, central database, restore/import or backup service exists. Admin can download a JSON state copy and reset the local demo.
-- Cover allocations are monthly what-if scenarios. They reduce the displayed planning gap but do not alter source hours, costs or a roster. Shift conflicts, travel, site approval, qualifications and working-time limits require production validation.
-- Snapshot records are point-in-time copies within this UI, not tamper-proof records. The local activity log is not a secure audit service.
-- “Evidence present” does **not** mean evidence is correct or compliance has been technically verified. No documents are actually uploaded or assessed.
-- Attention thresholds, margin targets (30 / 25 / 35%) and default section weights are illustrative and **not SMART-approved**. The 0–4 rules need sign-off.
-- Gross margin figures are synthetic. Maintenance labour is modelled, not actual. The agency saving assumes a £38/hr agency rate.
-- The green/charcoal/white treatment is a **brand-led approximation**, not a certified extraction of SMART's website design tokens. Replace the illustrative wordmark and confirm official assets before external publication. Palette tokens are at the top of `components/design.css`.
-
-## Next.js + Tailwind source
-
-The same React UI is provided as a Next.js App Router project, with static export and Tailwind's current PostCSS integration:
+To rebuild the vault from JSON extracts of the pack (kept outside the repository):
 
 ```sh
-npm install
-npm test
-npm run dev
-# http://localhost:3000
-npm run build
-# Static Next.js export is generated in out/
+SMART_PASS='<passphrase>' node scripts/build-data.mjs <extract-dir>
 ```
 
-- `next`, `tailwindcss` and `@tailwindcss/postcss` use npm's **`latest`** tag at install time. React/React DOM use the compatible 19.3 line bundled in the supplied flat preview. Commit the generated lockfile after your first successful install to pin a reproducible dependency set.
-- Node.js **22 LTS**, version 22.9 or later, is recommended. `app/globals.css` imports Tailwind and the shared design stylesheet. Most visual styling is deliberately custom rather than default component-library styling.
-- The Next.js source and flat demo use the **same component and data modules**. The flat preview is a separately packaged React production runtime, not a claimed prebuilt Next.js export.
-- **Validation limitation:** the delivery environment could not install Next.js or compile Tailwind offline. The Next.js/Tailwind framework build has therefore **not been executed or verified here**. Use **Actions → Validate Next.js source and export** to install current packages, run the tests and produce an `out/` artifact on GitHub.
-- To build for a repository subpath locally: set `NEXT_PUBLIC_BASE_PATH=/your-repository` when running `npm run build`. Leave it empty for a root-domain deployment. Next's static export does not require a Node server when hosted.
-- `npm run build:flat` regenerates `index.html` and `assets/` from source using installed React packages. It is an intentionally small packer for this no-JSX prototype, **not** a substitute for the Next.js build pipeline. Rebuild the flat distribution after editing the source before using the default Pages workflow.
+Then rebuild the flat bundle:
 
-### Source layout
-
-```text
-index.html, assets/             Ready-to-run flat React site
-app/                           Next.js layout, entrypoint and Tailwind CSS import
-components/SmartPlatform.js    Shared interactive React UI, without JSX
-components/design.css          Custom design system and responsive layouts
-lib/data.mjs                   Synthetic fixtures and original pack measure families
-lib/domain.mjs                 Scoping, aggregation, exceptions, CSV and cover logic
-tests/                         Domain, real React SSR and headless handler/state tests
-scripts/build-flat.cjs          Offline flat-distribution packer
-.github/workflows/             Flat Pages deployment and optional Next validation
+```sh
+npm install --no-save --no-package-lock react@^19.3.0 react-dom@^19.3.0
 ```
 
-## Validation included
+```sh
+node scripts/build-flat.cjs
+```
 
-**94 automated tests passed**: 30 domain/calculation checks, 51 React server-render combinations and 13 headless handler/state integration checks. Checks cover scope isolation, empty views, weighted rates, labour reconciliation, agenda timing, cover eligibility, CSV safety, filters, note-to-action conversion, evidence gating, saved views, snapshots and simulated admin controls.
+## Known data gaps
 
-The production JavaScript bundle also passed Node syntax checking. **No real-browser visual, accessibility or cross-browser test was available**; the UI-state harness is not Playwright. A manual browser checklist is in `docs/VALIDATION.md`. Next.js/Tailwind build validation is outstanding as described above.
+- **Truncated tabs.** The connector truncated some large tabs (debt, WIP, quotes, e-learning detail, hazards), so per-CM finance and training totals are **understated**.
+- **Empty tabs.** E-logs, monthly reports and CMCS came through empty.
+- **No contract values.** The site sheet has none.
+- **Assumed debt buckets.** Over 60 days = P2 + P3 + Older; the day ranges are assumed.
+- **Bradford threshold.** It defaults to 100 because the pack header has no value.
+- **The assistant is a rules engine.** It runs over the data and cites the tabs it used. In the build a language model would phrase its answers, but it would not add numbers.
 
-## Production integration direction
+## Structure
 
-Use read-only, server-side vendor adapters feeding a canonical contract model. Enforce effective-dated site/contract/CM ownership, keep source keys and data timestamps, separate data-quality issues from business exceptions, and use centrally governed definitions. Persist notes and actions in a separate transactional store. Implement Entra ID and server-enforced row-level access before connecting real data. Keep API secrets out of the browser and Git repository. Validate refresh support and rate limits vendor by vendor; do not promise universal real time.
-
-See `docs/SOURCE-MAP.md`, `docs/INTEGRATION.md` and `THIRD_PARTY_NOTICES.md`.
+- `components/SmartPlatform.js`: the UI (React, no JSX).
+- `components/design.css`: the styles.
+- `lib/kpis.mjs`: the 30 KPIs and their rules, the profile groups and the changelog. It holds no personal data.
+- `lib/model.mjs`: scores, scope, hierarchy, actions, explanations, projection and the assistant.
+- `lib/vault.mjs`: encryption.
+- `scripts/build-data.mjs`: pack extracts → encrypted vault.
+- `scripts/build-flat.cjs`: the flat `index.html` + `assets/` bundle.
+- `tests/`: model, vault and UI tests against a **synthetic** fixture (`tests/fixture.mjs`). Run them with `node --test tests/*.test.mjs`. React must be installed as above.

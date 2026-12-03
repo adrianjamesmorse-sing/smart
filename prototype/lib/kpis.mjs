@@ -1,0 +1,118 @@
+// Non-sensitive reference data for the v2 prototype: the pack's KPI catalogue
+// (taken from the MASTER pack "KPI Scoring" tab, NEW SCORING column, October 2026),
+// profile groups and the version changelog. No personal data lives in this file.
+
+export const SECTIONS=[
+ {key:'HSE',label:'HSE',long:'Health, safety & environment'},
+ {key:'HR',label:'HR',long:'People'},
+ {key:'OP',label:'Ops',long:'Operations'},
+ {key:'F',label:'Finance',long:'Finance'}
+];
+
+// tab = the pack tab a CM would open; source/owner = who provides the data today.
+export const KPIS=[
+ {code:'HSE001',section:'HSE',title:'Contract compliance inspections',tab:'QHSE001 - CCI',source:'SafetyCulture (QHSE)',owner:'QHSE',
+  g:'Planned CCI audit schedule complete',a:null,r:'Planned CCI not completed for prior month'},
+ {code:'HSE002',section:'HSE',title:'Open H&S actions',tab:'QHSE002 OAs',source:'SafetyCulture (QHSE)',owner:'QHSE',
+  g:'Evidence submitted and closed before due date',a:'Evidence submitted, awaiting QHSE close-out',r:'Open actions past due without evidence'},
+ {code:'HSE003',section:'HSE',title:'E-learning',tab:'QHSE003 Elearning',source:'TalentLMS',owner:'QHSE',
+  g:'100% of team training complete',a:'Explanation for modules since completed or opened in error',r:'Any modules outstanding'},
+ {code:'HSE004',section:'HSE',title:'Hazard reporting',tab:'QHSE004 - Hazards',source:'SafetyCulture iAuditor',owner:'QHSE',
+  g:'At least 2 hazards a month per static site, 1 per mobile site',a:null,r:'Fewer hazards than required'},
+ {code:'HSE005',section:'HSE',title:'Risk Radar',tab:'QHSE005 - RR',source:'SafetyCulture (QHSE)',owner:'QHSE',
+  g:'All items have Elogs quote numbers and are reviewed with client',a:'No movement on Risk Radar',r:'Client-responsibility audit actions not on Risk Radar'},
+ {code:'HR01',section:'HR',title:'Business structure',tab:'HR01 - Org',source:'Employee list (People team) + CM org chart',owner:'People',
+  g:'Structure up to date, progression and vacancies discussed',a:'Structure up to date',r:'Structure out of date or wrong format'},
+ {code:'HR02',section:'HR',title:'Starters, leavers & vacancies',tab:'HR02 - Starters',source:'Exelsys (People team)',owner:'People',
+  g:'No leavers in month',a:'Leavers under 10% of BU workforce with under 6 months service',r:'Leavers within 6 months or no exit interview'},
+ {code:'HR03',section:'HR',title:'Probations & appraisals',tab:'HR03 - Probations',source:'Exelsys (People team)',owner:'People',
+  g:'All probations and appraisals done and logged',a:null,r:'Probation or appraisal dates expired'},
+ {code:'HR04',section:'HR',title:'Annual leave',tab:'HR04 - AL',source:'Exelsys (People team)',owner:'People',
+  g:'Leave taken at the expected rate',a:'Staff with no leave booked by June',r:'Staff with no leave taken or booked after June'},
+ {code:'HR05',section:'HR',title:'Agency spend',tab:'HR05 - Agency',source:'Temp breakdown report',owner:'Finance',
+  g:'No agency spend',a:'Unavoidable, alternatives reviewed',r:'Agency spend not managed'},
+ {code:'HR06',section:'HR',title:'Absence',tab:'HR06 - Absence',source:'Exelsys (People team)',owner:'People',
+  g:'Everyone below the Bradford threshold',a:'Absence being managed (RTW, meetings)',r:'High Bradford score with no action'},
+ {code:'OP001',section:'OP',title:'Elogbooks attendance',tab:'OP001 - Elogs',source:'Elogbooks / Vantify',owner:'CM',
+  g:'PPM & reactive attendance above 95%',a:'Between 85% and 95%',r:'Below 85%'},
+ {code:'OP002',section:'OP',title:'Statutory compliance',tab:'OP002 - SC',source:'CM tracker',owner:'CM',
+  g:'Statutory compliance managed on all sites',a:'PPM done, awaiting report or remedials',r:'Statutory compliance failure'},
+ {code:'OP003',section:'OP',title:'Client monthly report',tab:'OP003 - Monthly Report',source:'CM',owner:'CM',
+  g:'Bespoke reports with minutes and actions',a:'Standard-format reports on all sites',r:'Reports not complete'},
+ {code:'OP004',section:'OP',title:'CM & contract support meetings',tab:'OP004 - CMCS',source:'CM',owner:'CM',
+  g:'Meetings with minutes and actions',a:'Regular engagement',r:'No evidence of meetings',flag:'Marked "possibly remove" in the pack'},
+ {code:'OP005',section:'OP',title:'EOPs & SOPs',tab:'OP005 - EOPs',source:'Intranet tracker',owner:'CM',
+  g:'All sites approved and current',a:'All sites in draft awaiting review',r:'No EOP/SOP in place'},
+ {code:'F001',section:'F',title:'Debt',tab:'F001 - Debt',source:'Evision 365 weekly debt report',owner:'CM',
+  g:'All current, or remittance evidenced for overdue',a:'P1 debt under 37 days',r:'Any debt in Older, or aged debt over 20%'},
+ {code:'F002',section:'F',title:'Expenses',tab:'F002 - Expenses',source:'Finance',owner:'Finance',
+  g:'All expenses explained, chargeables invoiced',a:'Client and staff entertainment evidenced',r:'Expenses not managed'},
+ {code:'F003',section:'F',title:'WIP',tab:'F003 WIP',source:'Evision 365 weekly WIP report',owner:'CM',
+  g:'Nothing aged with costs incurred',a:'Items over 30 days with costs',r:'Items over 60 days with costs'},
+ {code:'F003.1',section:'F',title:'Cost analysis',tab:'F003.1 - Cost Analysis',source:'Finance (1st of month)',owner:'Finance',
+  g:'No cost analysis issues',a:'Issues since resolved with evidence',r:'Issues with no explanation'},
+ {code:'F004',section:'F',title:'Consumables',tab:'F004 - Consumables',source:'Finance monthly reports',owner:'Finance',
+  g:'Under budget and tracker updated',a:'Forecast in line with budget',r:'Over budget'},
+ {code:'F005',section:'F',title:'Comprehensive spend',tab:'F005 - Comp',source:'Finance monthly reports',owner:'Finance',
+  g:'Under budget and tracker updated',a:'Forecast in line with budget',r:'Over budget'},
+ {code:'F006',section:'F',title:'Maintenance billing',tab:'F006 Maintenance Tracker',source:'Maintenance tracker',owner:'Finance',
+  g:'Interim billing up to date and correct',a:null,r:'Contract dates, values or billing wrong'},
+ {code:'F007',section:'F',title:'Contract renewals',tab:'F007 Renewals',source:'Cost sheet renewals',owner:'Finance',
+  g:'Renewal complete and cost sheet matches E2',a:'Renewal under way before expiry',r:'Renewal not managed or expired'},
+ {code:'F008',section:'F',title:'Purchase invoice queries',tab:'F008 - PI Queries',source:'PI query log',owner:'Finance',
+  g:'All PI queries closed or updated',a:null,r:'PIs awaiting approval over 15 days'},
+ {code:'F009',section:'F',title:'Credit notes',tab:'F009 - Credits',source:'Metabase sales invoices',owner:'Finance',
+  g:'No credit notes',a:'Format re-issue at client request',r:'Any other credit notes'},
+ {code:'F010',section:'F',title:'Labour against contract (overtime)',tab:'F010a - PPM OT',source:'Finance monthly reports',owner:'Finance',
+  g:'Overtime recovered or within budget',a:'Coding errors to fix',r:'Overtime at cost to SMART'},
+ {code:'F011',section:'F',title:'Open quotations',tab:'F011 - Quotes',source:'Evision 365 open quotes',owner:'CM',
+  g:'No legacy quotes, margin above mark-up',a:'Housekeeping since fixed',r:'Legacy or poorly managed quotes'},
+ {code:'F012',section:'F',title:'Extra works to MC ratio',tab:'F012 - EW to MC ratio',source:'Metabase sales invoices',owner:'Finance',
+  g:'EW ratio above 85%',a:'Above company ratio',r:'Below 50% or company ratio'},
+ {code:'F000',section:'F',title:'Actions from last review',tab:'Action from last review',source:'Previous review',owner:'CM',
+  g:'All actions closed',a:'Most actions closed',r:'Actions not closed'}
+];
+// Column codes used in the pack's Scoring Matrix tab, mapped to the catalogue.
+export const MATRIX_CODE={F0010:'F010',F0011:'F011',F0012:'F012',F0000:'F000'};
+
+export const SCORE_LABELS=['Persistent','Not met','Watch','Met','Sustained'];
+
+// Profile groups follow the hierarchy described by the Operations Director in the
+// 2 December process-insights session: site → CM → account manager/director →
+// area GM → BUD → Ops Director, plus central functions. Users are populated from
+// Entra security groups via SSO/SCIM in the build; here they are assigned by hand.
+export const GROUPS=[
+ {id:'board',name:'Board & SMT',level:6,scope:'company',view:'Company portfolio',desc:'Whole business. Trends and exceptions only.'},
+ {id:'opd',name:'Operations Director',level:5,scope:'opd',view:'My division',desc:'Everything under their BUDs and CMs.'},
+ {id:'bud',name:'Business Unit Director',level:4,scope:'bud',view:'My business unit',desc:'Their CMs, contracts and sites.'},
+ {id:'agm',name:'Area General Manager',level:3,scope:'bud',view:'My area',desc:'Placeholder: layer used on larger contracts.'},
+ {id:'ad',name:'Account Director / Manager',level:2,scope:'cm',view:'My accounts',desc:'Contracts above roughly £1–1.5M with account roles.'},
+ {id:'cm',name:'Contract Manager',level:1,scope:'cm',view:'My contracts',desc:'Their own contracts, sites and team.'},
+ {id:'finance',name:'Finance (central)',level:0,scope:'company',view:'Finance view',desc:'Pack owner. Finance tabs across the business.'},
+ {id:'qhse',name:'QHSE (central)',level:0,scope:'company',view:'QHSE view',desc:'HSE tabs across the business.'},
+ {id:'people',name:'People team (central)',level:0,scope:'company',view:'People view',desc:'HR tabs across the business.'},
+ {id:'admin',name:'Platform admin',level:0,scope:'company',view:'Admin',desc:'Scoring rules, groups, connections.'}
+];
+
+export const CHANGELOG=[
+ {version:'2.0',date:'2026-12-03',title:'Real pack data, hierarchy, org chart and AI assistant',items:[
+  'Replaced the synthetic data with the October 2026 MASTER contract review pack: real CMs, BUDs, Op\'Ds, contracts, monthly section scores (Apr–Oct 2026) and per-KPI scores from the Scoring Matrix tab.',
+  'Data is encrypted in the repository and decrypted in the browser after sign-in. Leaving reasons, dismissals, probation outcomes and individual absence scores are left out; those views show totals.',
+  'Profile groups for each layer of the hierarchy (Board, Op\'D, BUD, Area GM, Account Director/Manager, CM) and central teams. Users are assigned in Admin; SSO/SCIM will populate them later.',
+  'Org chart viewer: Op\'D → BUD → CM → team, built from the pack Summary and HR01 tabs, with scores, vacancies and gaps on each node.',
+  'UX pass in SMART\'s language: tab codes (QHSE001, HR06, F003…), HSE / HR / Ops / Finance sections, Cumulative % alongside the 0–4 score, G/A/R per KPI as in the pack.',
+  'Middle-layer KPIs from the Ops Director\'s weekly dashboard: aged debt and WIP over 60 days, open H&S actions, e-learning outstanding.',
+  'AI assistant sidebar: ask questions of the pack in plain English; every answer cites the tab it used. "Why this?" explanations and trajectory projections on each action.',
+  '0–4 scoring now derived from the pack\'s own G/A/R history: Sustained (green 3 reviews running), Met, Watch (amber), Not met, Persistent (red 3 reviews running).',
+  'Admin changelog (this page).'
+ ]},
+ {version:'0.3',date:'2026-12-02',title:'Ideas round',items:[
+  'Renewal radar on the overview, margin what-if sliders, skills-gap forecast at 30/60/90 days, "most improved" on trends.',
+  'Demo password on sign-in.']},
+ {version:'0.2',date:'2026-12-02',title:'Margin, workforce and 0–4 scoring',items:[
+  '0–4 trend-aware scoring replaced the 0–1 pass/fail. Weights held centrally in Admin.',
+  'Gross margin by revenue type and workforce availability pages, built into each profile.',
+  'Animated charts replaced trend tables and KPI tiles.']},
+ {version:'0.1',date:'2026-12-02',title:'First prototype',items:[
+  'Role-filtered CM workspace on synthetic data: overview, digital pack, actions, notes, guided review mode, admin and connections.']}
+];

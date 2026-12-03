@@ -41,8 +41,8 @@ function Ring({value,max=100,size=104,stroke=9,children,tone=''}){const r=(size-
   h('circle',{cx:mid,cy:mid,r,className:'ring-track',strokeWidth:stroke,fill:'none'}),
   h('circle',{cx:mid,cy:mid,r,className:'ring-value',strokeWidth:stroke,fill:'none',strokeDasharray:c.toFixed(2),strokeDashoffset:off.toFixed(2),strokeLinecap:'round',transform:'rotate(-90 '+mid+' '+mid+')',style:{'--c':c.toFixed(2)}})),
   h('div',{className:'ring-centre'},children));}
-function ScorePips({score,label=true}){if(score==null)return h('span',{className:'pips none'},'Not scored');const s=Math.max(0,Math.min(4,Math.round(score)));
- return h('span',{className:cx('pips','s'+s),title:(Number.isInteger(score)?score:score.toFixed(1))+' / 4 · '+SCORE_LABELS[s]},h('span',{className:'pip-row','aria-hidden':true},[0,1,2,3].map(i=>h('i',{key:i,className:i<s?'on':''}))),label&&h('b',null,Number.isInteger(score)?score+' · '+SCORE_LABELS[s]:score.toFixed(1)));}
+function ScorePips({score,label=true,word=true}){if(score==null)return h('span',{className:'pips none'},'Not scored');const s=Math.max(0,Math.min(4,Math.round(score)));
+ return h('span',{className:cx('pips','s'+s),title:(Number.isInteger(score)?score:score.toFixed(1))+' / 4 · '+SCORE_LABELS[s]},h('span',{className:'pip-row','aria-hidden':true},[0,1,2,3].map(i=>h('i',{key:i,className:i<s?'on':''}))),label&&h('b',null,Number.isInteger(score)?score+(word?' · '+SCORE_LABELS[s]:''):score.toFixed(1)));}
 function Meter({segments}){const total=segments.reduce((n,s)=>n+s[0],0)||1;return h('div',{className:'meter'},segments.map(([v,cls],i)=>v>0&&h('span',{key:i,className:cls,style:{width:(v/total*100)+'%',animationDelay:i*90+'ms'}})));}
 function Signal({label,value,fmt='int',suffix='',prev,deltaFmt,goodUp=true,series,target,caption,tone='',segments,onClick}){
  return h('button',{type:'button',className:cx('signal',tone),onClick},h('span',{className:'eyebrow'},label),h('div',{className:'signal-main'},h('strong',null,h(Count,{value,fmt}),suffix&&h('small',null,suffix)),prev!==undefined&&h(Delta,{now:value,prev,fmt:deltaFmt||fmt,goodUp})),
@@ -164,7 +164,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
    h('div',{className:'info-block'},h(Icon,{name:'info'}),h('p',null,'Cumulative '+pct(cumPct(cm,lm),1)+' ('+(cumPct(cm,lm)==null?'–':pts(cumPct(cm,lm)*30))+' of 30 points) · contract score '+(overall4(D,cm,lm,weights)??0).toFixed(1)+' of 4'),h(TrafficKey)),
    SECTIONS.map(s=>h('section',{className:'panel',key:s.key},sectionTitle(s.long),
     table(['KPI and green target',...hist.map(monthLabel),'Trend score (0–4)',''],sectionKpis(s.key).map(k=>{const v=cm.kpi?.[lm]?.[k.code],a={id:cm.id+':'+k.code,cmId:cm.id,cm:cm.name,code:k.code,kpi:k,month:lm,value:v,score:kpiScore4(D,cm,k.code,lm),run:redRun(D,cm,k.code,lm)};
-     return h('tr',{key:k.code},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>setWhy(a)},k.code+' · '+k.title),h('small',null,'Target: '+k.g)),...hist.map(m=>h('td',{key:m},h(GAR,{v:cm.kpi?.[m]?.[k.code]}))),h('td',null,h(ScorePips,{score:a.score})),h('td',null,v!=null&&v<1?whyBtn(a):h(Button,{kind:'ghost compact','aria-label':'Rule for '+k.code,onClick:()=>setWhy(a)},'Rule')));})))),
+     return h('tr',{key:k.code},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>setWhy(a)},k.code+' · '+k.title),h('small',null,'Target: '+k.g)),...hist.map(m=>h('td',{key:m},h(GAR,{v:cm.kpi?.[m]?.[k.code]}))),h('td',null,h(ScorePips,{score:a.score,word:false})),h('td',null,v!=null&&v<1?whyBtn(a):h(Button,{kind:'ghost compact','aria-label':'Rule for '+k.code,onClick:()=>setWhy(a)},'Rule')));})))),
    h('section',{className:'panel'},sectionTitle('Actions logged in the pack'),logged.length?table(['KPI','Action','Owner','Due','Status'],logged.map((a,i)=>h('tr',{key:i},h('td',null,a.kpi||'–'),h('td',null,a.text),h('td',null,a.owner||'–'),h('td',null,a.due?niceDate(a.due):'–'),h('td',null,a.status?h(Badge,null,a.status):'–')))):h(Empty,{title:'No logged actions',text:'Nothing logged for this contract manager in the October workbook.'}))));}
 
  function actionPage(){const shown=acts.filter(a=>(actionState==='All'||actionState==='Not done'&&a.status!=='Done'||actionState==='Persistent'&&a.run>=3||actionState==='HSE'&&a.kpi.section==='HSE'||actionState==='Done'&&a.status==='Done')&&(a.cm+' '+a.code+' '+a.kpi.title).toLowerCase().includes(actionQuery.toLowerCase()));
@@ -1062,8 +1062,10 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.19',date:'2026-12-03',title:'CM pack: trend score without the label word',items:[
+  'In the CM pack KPI grid, the trend score shows the bars and the number only (e.g. "4"), without "Sustained", "Not met" and so on. The label still appears when you hover over the bars.']},
  {version:'2.18',date:'2026-12-03',title:'One "Contracts that need your attention" table',items:[
-  'My overview: the renewals panel and the scores table are merged into one table, "Contracts that need your attention". Each row shows the section scores, trend score, change and the next renewal with its traffic light, date and days to go (plus a count if more renewals are due).',
+  'My overview: the renewals panel and the scores table are merged into one table, "Contracts that need your attention". Each row shows the section scores, trend score, change vs last review and the next renewal with its traffic light, date and days to go (plus a count if more renewals are due).',
   'The colour key subtitle is removed.']},
  {version:'2.17',date:'2026-12-03',title:'Next step on each warning; assistant in the top bar',items:[
   'My overview: each item in "Needs your attention" shows the key action to take instead of the % cost. It shows the plan note if one is set, otherwise a suggested next step drawn from the KPI\'s green rule. The cost stays in Key actions and the Why? panel.',

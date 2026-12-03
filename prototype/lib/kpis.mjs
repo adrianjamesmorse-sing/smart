@@ -95,6 +95,8 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.19',date:'2026-12-03',title:'CM pack: trend score without the label word',items:[
+  'In the CM pack KPI grid, the trend score shows the bars and the number only (e.g. "4"), without "Sustained", "Not met" and so on. The label still appears when you hover over the bars.']},
  {version:'2.18',date:'2026-12-03',title:'One "Contracts that need your attention" table',items:[
   'My overview: the renewals panel and the scores table are merged into one table, "Contracts that need your attention". Each row shows the section scores, trend score, change vs last review and the next renewal with its traffic light, date and days to go (plus a count if more renewals are due).',
   'The colour key subtitle is removed.']},

@@ -71,7 +71,6 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  const [page,setPage]=useState(initialPage);
  const [month,setMonth]=useState(null);
  const [cmF,setCmF]=useState('');
- const [attention,setAttention]=useState(false);
  const [aiOpen,setAiOpen]=useState(false);
  const [thread,setThread]=useState([]);
  const [q,setQ]=useState('');
@@ -96,7 +95,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  useEffect(()=>{if(threadRef.current)threadRef.current.scrollTop=threadRef.current.scrollHeight;},[thread,aiOpen]);
  useEffect(()=>{if(typeof window==='undefined'||!document.querySelectorAll)return;const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('[data-count]').forEach(el=>{const key=el.dataset.count,target=Number(key),fmt=FMT[el.dataset.fmt]||FMT.int;if(el.dataset.shown===key)return;const from=Number(el.dataset.shown)||0;el.dataset.shown=key;const node=el.firstChild;if(reduce||!node||node.nodeType!==3||!Number.isFinite(target))return;const final=node.nodeValue,t0=performance.now(),dur=800;const tick=t=>{if(el.dataset.count!==key)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);node.nodeValue=k<1?fmt(from+(target-from)*e):final;if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);});});
 
- const enter=(data,key)=>{const ex=examples(data)[key];if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setAttention(false);setWhy(null);setThread([]);setMonth(null);setOrgFocus(undefined);setOrgMode('line');setOrgOpen({});setOrgQ('');};
+ const enter=(data,key)=>{const ex=examples(data)[key];if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setWhy(null);setThread([]);setMonth(null);setOrgFocus(undefined);setOrgMode('line');setOrgOpen({});setOrgQ('');};
  async function signIn(){setPassError('');if(D){enter(D,persona);setPass('');return;}setBusy(true);
   try{const box=typeof window!=='undefined'?window.__SMART_VAULT__:null;if(!box)throw new Error('missing');const data=await open(box,pass.trim());setD(data);setPass('');enter(data,persona);}
   catch(e){setPassError(e.message==='missing'?'The data file did not load. Refresh the page.':'That password is not right. Ask the Singulier team for access.');}setBusy(false);}
@@ -113,8 +112,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  const months=monthsOf(D),M=month||latest(D),prev=prevMonth(D,M);
  const isAdmin=user.group==='admin';
  const allScope=scopeCms(D,user);
- const redNow=c=>{const lm=lastReviewed(D,c,M);return !!lm&&KPIS.some(k=>(c.kpi?.[lm]?.[k.code]??1)<.5);};
- const cms=allScope.filter(c=>(!cmF||c.id===cmF)&&(!attention||redNow(c)));
+ const cms=allScope.filter(c=>!cmF||c.id===cmF);
  const single=cms.length===1;
  const rows=portfolio(D,cms,M,weights),ru=rollup(rows),ruPrev=prev?rollup(portfolio(D,cms,prev,weights)):null;
  const acts=derivedActions(D,cms,M).map(a=>({...a,status:statuses[a.id]||a.status}));
@@ -310,8 +308,8 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
    h('div',{className:'demo-banner'},h(Icon,{name:'info',size:14}),h('span',null,'Real data from the October 2026 contract review pack. SSO and live connections are simulated; status changes stay in this browser.')),
    page!=='admin'&&h('section',{className:'global-controls','aria-label':'Portfolio filters'},h('div',{className:'filter-row'},h(Select,{label:'Review month',value:M,onChange:v=>setMonth(v),options:months.slice().reverse().map(m=>({value:m,label:monthLong(m)}))}),h(Select,{label:'Contract manager',value:cmF,onChange:setCmF,options:cmOptions}),
      h('form',{className:'filter-search',onSubmit:e=>{e.preventDefault();askAI();}},h(Icon,{name:'spark',size:16}),h('input',{'aria-label':'Ask the pack',placeholder:'Ask the pack… e.g. who needs attention first?',value:q,onChange:e=>setQ(e.target.value)}))),
-    h('div',{className:'view-row'},h('div',{className:'flex items-center gap-2'},h('button',{type:'button',className:cx('view-chip',!attention&&'active'),onClick:()=>setAttention(false)},'Full portfolio'),h('button',{type:'button',className:cx('view-chip',attention&&'active'),onClick:()=>setAttention(true)},h('span',{className:'attention-dot'}),'Needs attention'),h('span',{className:'scope-count'},cms.length+' contract managers in view')),
-     h('div',{className:'view-actions'},h(Button,{kind:'ghost',icon:'spark',onClick:()=>setAiOpen(true)},'Assistant'),h(Button,{kind:'ghost',onClick:()=>{setCmF('');setAttention(false);setMonth(null);}},'Reset filters')))),
+    h('div',{className:'view-row'},h('div',{className:'flex items-center gap-2'},h('span',{className:'scope-count'},cms.length+' contract managers in view')),
+     h('div',{className:'view-actions'},h(Button,{kind:'ghost',icon:'spark',onClick:()=>setAiOpen(true)},'Assistant'),h(Button,{kind:'ghost',onClick:()=>{setCmF('');setMonth(null);}},'Reset filters')))),
    h('main',{id:'main-content'},(renderers[page]||overview)()),h('footer',{className:'app-footer'},h('span',null,'SMART / Contract Workspace'),h('span',null,'October 2026 pack · Encrypted in the browser · Art of the possible'))),
   whyDrawer(),assistant(),
   modal==='profile'&&h(Modal,{title:'Explore another profile',onClose:()=>setModal(null)},h(Select,{label:'Demo profile',value:persona,onChange:setPersona,options:ROLES.filter(([k])=>ex[k]).map(([k,l])=>({value:k,label:ex[k].name+' · '+l}))}),h('p',{className:'caption'},'Five example profiles until the group breakdown is agreed. In the build, SSO sets the profile from Entra groups.'),
@@ -1015,6 +1013,9 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.4',date:'2026-12-03',title:'Contract list: full portfolio only',items:[
+  'Removed the "Full portfolio" and "Needs attention" view filters above the contract list. The list always shows the full portfolio in your scope.',
+  'The count of contract managers in view stays. Red and amber items are still ranked under "Needs your attention" on the overview.']},
  {version:'2.3',date:'2026-12-03',title:'Org chart: reporting line by default, whole organisation on demand',items:[
   'Opens on your reporting line, like the Teams org chart: your managers up to the top, your peers alongside (you highlighted), your direct reports below.',
   'Select anyone to move to them. Their managers stay visible above, so no one disappears into a breadcrumb.',

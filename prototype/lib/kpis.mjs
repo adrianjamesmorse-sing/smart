@@ -95,6 +95,9 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.4',date:'2026-12-03',title:'Contract list: full portfolio only',items:[
+  'Removed the "Full portfolio" and "Needs attention" view filters above the contract list. The list always shows the full portfolio in your scope.',
+  'The count of contract managers in view stays. Red and amber items are still ranked under "Needs your attention" on the overview.']},
  {version:'2.3',date:'2026-12-03',title:'Org chart: reporting line by default, whole organisation on demand',items:[
   'Opens on your reporting line, like the Teams org chart: your managers up to the top, your peers alongside (you highlighted), your direct reports below.',
   'Select anyone to move to them. Their managers stay visible above, so no one disappears into a breadcrumb.',

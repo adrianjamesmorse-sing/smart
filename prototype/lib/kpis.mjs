@@ -95,6 +95,8 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.9',date:'2026-12-03',title:'Traffic lights in Key actions',items:[
+  'The Key actions table shows the same traffic light as "Needs your attention" instead of the words Red and Amber.']},
  {version:'2.8',date:'2026-12-03',title:'Traffic lights in "Needs your attention"',items:[
   'Each item shows a traffic light (red or amber lit) instead of the words Red and Amber.',
   'With no red or amber KPIs, the panel shows "No warnings" with the green light lit.',

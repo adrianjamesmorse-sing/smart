@@ -163,7 +163,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
   return h('div',{className:'page-content'},sectionTitle('Key actions'),
    h('div',{className:'stats-grid small-stats'},h(Stat,{label:'Red',value:acts.filter(a=>a.value<.5).length,tone:'adverse'}),h(Stat,{label:'Amber',value:acts.filter(a=>a.value>=.5).length}),h(Stat,{label:'Persistent',value:acts.filter(a=>a.run>=3).length,detail:'Red three reviews running'}),h(Stat,{label:'Done',value:acts.filter(a=>a.status==='Done').length})),
    h('div',{className:'list-toolbar'},h('div',{className:'segmented'},['All','Not done','Persistent','HSE','Done'].map(s=>h('button',{key:s,type:'button',className:cx(actionState===s&&'active'),onClick:()=>setActionState(s)},s))),h('input',{className:'search-input',placeholder:'Search actions or CM…','aria-label':'Search actions',value:actionQuery,onChange:e=>setActionQuery(e.target.value)})),
-   h('section',{className:'panel'},shown.length?table(['Action','Contract manager','Review','Severity','Status',''],shown.slice(0,150).map(a=>h('tr',{key:a.id},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>setWhy(a)},a.code+' · '+a.title),h('small',null,a.kpi.tab+' tab')),h('td',null,a.cm),h('td',null,monthLabel(a.month)),h('td',null,h(Badge,null,a.value<.5?'Red':'Amber'),a.run>=3?h('small',null,'Persistent'):a.run===2?h('small',null,'Red twice'):null),
+   h('section',{className:'panel'},shown.length?table(['Action','Contract manager','Review','Severity','Status',''],shown.slice(0,150).map(a=>h('tr',{key:a.id},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>setWhy(a)},a.code+' · '+a.title),h('small',null,a.kpi.tab+' tab')),h('td',null,a.cm),h('td',null,monthLabel(a.month)),h('td',null,h(TrafficLight,{state:a.value<.5?'red':'amber'}),a.run>=3?h('small',null,'Persistent'):a.run===2?h('small',null,'Red twice'):null),
     h('td',null,h('select',{value:a.status,'aria-label':'Status for '+a.cm+' '+a.code,onChange:e=>setStatuses({...statuses,[a.id]:e.target.value})},['Open','In progress','Done'].map(s=>h('option',{key:s},s)))),h('td',null,whyBtn(a))))):h(Empty,{title:'No matching actions'})));}
 
  function trends(){const defs={cum:'Cumulative',...Object.fromEntries(SECTIONS.map(s=>[s.key,s.long]))},key=defs[trendKey]?trendKey:'cum';
@@ -1036,6 +1036,8 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.9',date:'2026-12-03',title:'Traffic lights in Key actions',items:[
+  'The Key actions table shows the same traffic light as "Needs your attention" instead of the words Red and Amber.']},
  {version:'2.8',date:'2026-12-03',title:'Traffic lights in "Needs your attention"',items:[
   'Each item shows a traffic light (red or amber lit) instead of the words Red and Amber.',
   'With no red or amber KPIs, the panel shows "No warnings" with the green light lit.',

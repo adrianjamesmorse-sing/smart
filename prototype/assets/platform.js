@@ -138,7 +138,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  function sectionTitle(title,subtitle,right){return h('div',{className:'section-head'},h('div',null,h('h2',null,title),subtitle&&h('p',{className:'muted'},subtitle)),right);}
 
  function overview(){const ser=series(D,cms,months).filter(s=>s.m<=M&&s.cum!=null).map(s=>({period:s.m,value:s.cum*100}));
-  const red=acts.filter(a=>a.value<.5),open_=acts.filter(a=>a.status!=='Done'),persistent=acts.filter(a=>a.run>=3),hseRed=red.filter(a=>a.kpi.section==='HSE'),renew=renewalsDue(D,cms),nextRenew=Object.fromEntries(cms.map(c=>[c.id,renew.find(r=>r.cmId===c.id)])),renewCount=Object.fromEntries(cms.map(c=>[c.id,renew.filter(r=>r.cmId===c.id).length]));
+  const red=acts.filter(a=>a.value<.5),open_=acts.filter(a=>a.status!=='Done'),persistent=acts.filter(a=>a.run>=3),hseRed=cms.flatMap(c=>{const lm=lastReviewed(D,c,M);return lm?sectionKpis('HSE').filter(k=>(c.kpi?.[lm]?.[k.code]??1)<.5).map(k=>({cm:c.id,code:k.code})):[];}),renew=renewalsDue(D,cms),nextRenew=Object.fromEntries(cms.map(c=>[c.id,renew.find(r=>r.cmId===c.id)])),renewCount=Object.fromEntries(cms.map(c=>[c.id,renew.filter(r=>r.cmId===c.id).length]));
   return h('div',{className:'page-content'},
   h('section',{className:'overview-hero'},h('div',null,h('span',{className:'eyebrow'},(single?cms[0].name:'YOUR PORTFOLIO').toUpperCase()+' / '+monthLong(M).toUpperCase()),h('p',null,ru.reviewed+' of '+ru.n+' contract managers reviewed'),h(Button,{kind:'dark',icon:'pack',onClick:()=>go('review')},'Open the CM pack',h(Icon,{name:'arrow',size:16}))),
    h('div',{className:'hero-score'},h(Ring,{value:ru.score||0,max:4,size:128,stroke:11,tone:'on-dark'},h('strong',null,h(Count,{value:ru.score||0,fmt:'score'})),h('small',null,'of 4')),h('div',{className:'hero-score-text'},h('b',null,'Contract score'),h('p',null,ru.score==null?'No completed reviews in view.':scoreLabel(ru.score)),h(Delta,{now:ru.score,prev:ruPrev?.score,fmt:'score'}),h('span',{className:'hero-flags'},h('b',null,String(hseRed.length)),' HSE KPI'+(hseRed.length===1?'':'s')+' red this review'),renew.filter(r=>r.state!=='green').length?h('span',{className:'hero-flags'},h('b',{className:'renew-flag'},String(renew.filter(r=>r.state!=='green').length)),' contract renewal'+(renew.filter(r=>r.state!=='green').length===1?'':'s')+' overdue or due within 3 months'):null,h(Button,{kind:'ghost compact',icon:'info',onClick:()=>setScoreOpen(true)},'How is this scored?')))),
@@ -304,6 +304,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
    v!=null&&v<1&&h('p',{className:'dv-impact'},impactLabel(impact(k.code,v))+(why.run>=3?' · Persistent':'')),
    h('div',{className:'source-box'},h('b',null,'THE RULE, FROM THE PACK'),h('p',{className:'tl-rule'},h(TrafficLight,{state:'green'}),h('span',null,'Met (1 point): '+k.g)),k.a&&h('p',{className:'tl-rule'},h(TrafficLight,{state:'amber'}),h('span',null,'Partly met (0.5): '+k.a)),h('p',{className:'tl-rule'},h(TrafficLight,{state:'red'}),h('span',null,'Not met (0): '+k.r)),h('small',null,'Source: '+k.source+' · '+k.tab+' tab · owner '+(k.owner||'–'))),
    e&&h(React.Fragment,null,h('div',{className:'section-head'},h('h3',null,'Why this is an action')),h('ul',{className:'why-facts'},e.facts.map((f,i)=>h('li',{key:i},f))),h('div',{className:'info-block'},h(Icon,{name:'spark'}),h('p',null,h('b',null,'What gets it back to green. '),e.next)),planBlock(why)),
+   k.dataOnly&&v!=null&&v<1&&h('p',{className:'caption'},'Data quality KPI: it counts in the score but is not tracked as a key action.'),
    ev?.summary&&!e&&h('p',{className:'caption'},ev.summary),
    ev?.rows?.length?h(React.Fragment,null,h('div',{className:'section-head'},h('h3',null,'Evidence from the pack')),table(ev.cols,ev.rows.map((r,i)=>h('tr',{key:i},r.map((c,j)=>h('td',{key:j},c)))))):null,
    e&&h('p',{className:'caption'},'Sources: '+e.source.join(', ')),
@@ -975,65 +976,65 @@ const SECTIONS=[
 // tab = the pack tab a CM would open; source/owner = who provides the data today.
 const KPIS=[
  {code:'HSE001',section:'HSE',title:'Contract compliance inspections',tab:'QHSE001 - CCI',source:'SafetyCulture (QHSE)',owner:'QHSE',
-  g:'Planned CCI audit schedule complete',a:null,r:'Planned CCI not completed for prior month',do:'Complete the planned CCI audits'},
+  g:'Planned CCI audit schedule complete',a:null,r:'Planned CCI not completed for prior month',do:'Complete the planned CCI audits',action:"Complete the planned CCI inspections"},
  {code:'HSE002',section:'HSE',title:'Open H&S actions',tab:'QHSE002 OAs',source:'SafetyCulture (QHSE)',owner:'QHSE',
-  g:'Evidence submitted and closed before due date',a:'Evidence submitted, awaiting QHSE close-out',r:'Open actions past due without evidence',do:'Submit evidence and close overdue H&S actions'},
+  g:'Evidence submitted and closed before due date',a:'Evidence submitted, awaiting QHSE close-out',r:'Open actions past due without evidence',do:'Submit evidence and close overdue H&S actions',action:"Close overdue H&S actions",skipAmber:true},
  {code:'HSE003',section:'HSE',title:'E-learning',tab:'QHSE003 Elearning',source:'TalentLMS',owner:'QHSE',
-  g:'100% of team training complete',a:'Explanation for modules since completed or opened in error',r:'Any modules outstanding',do:'Get outstanding e-learning modules completed'},
+  g:'100% of team training complete',a:'Explanation for modules since completed or opened in error',r:'Any modules outstanding',do:'Get outstanding e-learning modules completed',action:"Get the team's training completed",skipAmber:true},
  {code:'HSE004',section:'HSE',title:'Hazard reporting',tab:'QHSE004 - Hazards',source:'SafetyCulture iAuditor',owner:'QHSE',
-  g:'At least 2 hazards a month per static site, 1 per mobile site',a:null,r:'Fewer hazards than required',do:'Log 2 hazards a month per static site, 1 per mobile site'},
+  g:'At least 2 hazards a month per static site, 1 per mobile site',a:null,r:'Fewer hazards than required',do:'Log 2 hazards a month per static site, 1 per mobile site',dataOnly:true},
  {code:'HSE005',section:'HSE',title:'Risk Radar',tab:'QHSE005 - RR',source:'SafetyCulture (QHSE)',owner:'QHSE',
-  g:'All items have Elogs quote numbers and are reviewed with client',a:'No movement on Risk Radar',r:'Client-responsibility audit actions not on Risk Radar',do:'Add Elogs quote numbers and review Risk Radar with the client'},
+  g:'All items have Elogs quote numbers and are reviewed with client',a:'No movement on Risk Radar',r:'Client-responsibility audit actions not on Risk Radar',do:'Add Elogs quote numbers and review Risk Radar with the client',dataOnly:true},
  {code:'HR01',section:'HR',title:'Business structure',tab:'HR01 - Org',source:'Employee list (People team) + CM org chart',owner:'People',
-  g:'Structure up to date, progression and vacancies discussed',a:'Structure up to date',r:'Structure out of date or wrong format',do:'Update the org structure; discuss progression and vacancies'},
+  g:'Structure up to date, progression and vacancies discussed',a:'Structure up to date',r:'Structure out of date or wrong format',do:'Update the org structure; discuss progression and vacancies',dataOnly:true},
  {code:'HR02',section:'HR',title:'Starters, leavers & vacancies',tab:'HR02 - Starters',source:'Exelsys (People team)',owner:'People',
-  g:'No leavers in month',a:'Leavers under 10% of BU workforce with under 6 months service',r:'Leavers within 6 months or no exit interview',do:'Hold exit interviews and review early leavers'},
+  g:'No leavers in month',a:'Leavers under 10% of BU workforce with under 6 months service',r:'Leavers within 6 months or no exit interview',do:'Hold exit interviews and review early leavers',action:"Hold exit interviews; tackle early leavers"},
  {code:'HR03',section:'HR',title:'Probations & appraisals',tab:'HR03 - Probations',source:'Exelsys (People team)',owner:'People',
-  g:'All probations and appraisals done and logged',a:null,r:'Probation or appraisal dates expired',do:'Complete and log overdue probations and appraisals'},
+  g:'All probations and appraisals done and logged',a:null,r:'Probation or appraisal dates expired',do:'Complete and log overdue probations and appraisals',action:"Complete overdue probations and appraisals"},
  {code:'HR04',section:'HR',title:'Annual leave',tab:'HR04 - AL',source:'Exelsys (People team)',owner:'People',
-  g:'Leave taken at the expected rate',a:'Staff with no leave booked by June',r:'Staff with no leave taken or booked after June',do:'Get annual leave booked and taken'},
+  g:'Leave taken at the expected rate',a:'Staff with no leave booked by June',r:'Staff with no leave taken or booked after June',do:'Get annual leave booked and taken',action:"Get annual leave booked and taken"},
  {code:'HR05',section:'HR',title:'Agency spend',tab:'HR05 - Agency',source:'Temp breakdown report',owner:'Finance',
-  g:'No agency spend',a:'Unavoidable, alternatives reviewed',r:'Agency spend not managed',do:'Cut agency spend and record the alternatives reviewed'},
+  g:'No agency spend',a:'Unavoidable, alternatives reviewed',r:'Agency spend not managed',do:'Cut agency spend and record the alternatives reviewed',action:"Reduce agency spend"},
  {code:'HR06',section:'HR',title:'Absence',tab:'HR06 - Absence',source:'Exelsys (People team)',owner:'People',
-  g:'Everyone below the Bradford threshold',a:'Absence being managed (RTW, meetings)',r:'High Bradford score with no action',do:'Hold return-to-work meetings for high Bradford scores'},
+  g:'Everyone below the Bradford threshold',a:'Absence being managed (RTW, meetings)',r:'High Bradford score with no action',do:'Hold return-to-work meetings for high Bradford scores',action:"Hold absence and return-to-work meetings"},
  {code:'OP001',section:'OP',title:'Elogbooks attendance',tab:'OP001 - Elogs',source:'Elogbooks / Vantify',owner:'CM',
-  g:'PPM & reactive attendance above 95%',a:'Between 85% and 95%',r:'Below 85%',do:'Lift PPM and reactive attendance above 95%'},
+  g:'PPM & reactive attendance above 95%',a:'Between 85% and 95%',r:'Below 85%',do:'Lift PPM and reactive attendance above 95%',action:"Improve PPM and reactive attendance"},
  {code:'OP002',section:'OP',title:'Statutory compliance',tab:'OP002 - SC',source:'CM tracker',owner:'CM',
-  g:'Statutory compliance managed on all sites',a:'PPM done, awaiting report or remedials',r:'Statutory compliance failure',do:'Close statutory compliance gaps and remedials'},
+  g:'Statutory compliance managed on all sites',a:'PPM done, awaiting report or remedials',r:'Statutory compliance failure',do:'Close statutory compliance gaps and remedials',action:"Resolve statutory compliance failures"},
  {code:'OP003',section:'OP',title:'Client monthly report',tab:'OP003 - Monthly Report',source:'CM',owner:'CM',
-  g:'Bespoke reports with minutes and actions',a:'Standard-format reports on all sites',r:'Reports not complete',do:'Issue client monthly reports with minutes and actions'},
+  g:'Bespoke reports with minutes and actions',a:'Standard-format reports on all sites',r:'Reports not complete',do:'Issue client monthly reports with minutes and actions',action:"Deliver the client monthly report"},
  {code:'OP004',section:'OP',title:'CM & contract support meetings',tab:'OP004 - CMCS',source:'CM',owner:'CM',
-  g:'Meetings with minutes and actions',a:'Regular engagement',r:'No evidence of meetings',do:'Hold support meetings with minutes and actions'},
+  g:'Meetings with minutes and actions',a:'Regular engagement',r:'No evidence of meetings',do:'Hold support meetings with minutes and actions',dataOnly:true},
  {code:'OP005',section:'OP',title:'EOPs & SOPs',tab:'OP005 - EOPs',source:'Intranet tracker',owner:'CM',
-  g:'All sites approved and current',a:'All sites in draft awaiting review',r:'No EOP/SOP in place',do:'Get EOPs and SOPs approved for all sites'},
+  g:'All sites approved and current',a:'All sites in draft awaiting review',r:'No EOP/SOP in place',do:'Get EOPs and SOPs approved for all sites',action:"Get EOPs and SOPs in place and approved",skipAmber:true},
  {code:'F001',section:'F',title:'Debt',tab:'F001 - Debt',source:'Evision 365 weekly debt report',owner:'CM',
-  g:'All current, or remittance evidenced for overdue',a:'P1 debt under 37 days',r:'Any debt in Older, or aged debt over 20%',do:'Chase overdue debt and evidence remittances'},
+  g:'All current, or remittance evidenced for overdue',a:'P1 debt under 37 days',r:'Any debt in Older, or aged debt over 20%',do:'Chase overdue debt and evidence remittances',action:"Collect overdue debt"},
  {code:'F002',section:'F',title:'Expenses',tab:'F002 - Expenses',source:'Finance',owner:'Finance',
-  g:'All expenses explained, chargeables invoiced',a:'Client and staff entertainment evidenced',r:'Expenses not managed',do:'Explain expenses and invoice chargeables'},
+  g:'All expenses explained, chargeables invoiced',a:'Client and staff entertainment evidenced',r:'Expenses not managed',do:'Explain expenses and invoice chargeables',dataOnly:true},
  {code:'F003',section:'F',title:'WIP',tab:'F003 WIP',source:'Evision 365 weekly WIP report',owner:'CM',
-  g:'Nothing aged with costs incurred',a:'Items over 30 days with costs',r:'Items over 60 days with costs',do:'Clear aged WIP with costs'},
+  g:'Nothing aged with costs incurred',a:'Items over 30 days with costs',r:'Items over 60 days with costs',do:'Clear aged WIP with costs',action:"Invoice aged WIP"},
  {code:'F003.1',section:'F',title:'Cost analysis',tab:'F003.1 - Cost Analysis',source:'Finance (1st of month)',owner:'Finance',
-  g:'No cost analysis issues',a:'Issues since resolved with evidence',r:'Issues with no explanation',do:'Explain cost analysis issues with evidence'},
+  g:'No cost analysis issues',a:'Issues since resolved with evidence',r:'Issues with no explanation',do:'Explain cost analysis issues with evidence',dataOnly:true},
  {code:'F004',section:'F',title:'Consumables',tab:'F004 - Consumables',source:'Finance monthly reports',owner:'Finance',
-  g:'Under budget and tracker updated',a:'Forecast in line with budget',r:'Over budget',do:'Bring consumables back within budget; update the tracker'},
+  g:'Under budget and tracker updated',a:'Forecast in line with budget',r:'Over budget',do:'Bring consumables back within budget; update the tracker',action:"Bring consumables back within budget"},
  {code:'F005',section:'F',title:'Comprehensive spend',tab:'F005 - Comp',source:'Finance monthly reports',owner:'Finance',
-  g:'Under budget and tracker updated',a:'Forecast in line with budget',r:'Over budget',do:'Bring comprehensive spend within budget; update the tracker'},
+  g:'Under budget and tracker updated',a:'Forecast in line with budget',r:'Over budget',do:'Bring comprehensive spend within budget; update the tracker',action:"Bring comprehensive spend within budget"},
  {code:'F006',section:'F',title:'Maintenance billing',tab:'F006 Maintenance Tracker',source:'Maintenance tracker',owner:'Finance',
-  g:'Interim billing up to date and correct',a:null,r:'Contract dates, values or billing wrong',do:'Correct contract dates, values and billing'},
+  g:'Interim billing up to date and correct',a:null,r:'Contract dates, values or billing wrong',do:'Correct contract dates, values and billing',dataOnly:true},
  {code:'F007',section:'F',title:'Contract renewals',tab:'F007 Renewals',source:'Cost sheet renewals',owner:'Finance',
-  g:'Renewal complete and cost sheet matches E2',a:'Renewal under way before expiry',r:'Renewal not managed or expired',do:'Complete the renewal; match the cost sheet to E2'},
+  g:'Renewal complete and cost sheet matches E2',a:'Renewal under way before expiry',r:'Renewal not managed or expired',do:'Complete the renewal; match the cost sheet to E2',action:"Renew the contract"},
  {code:'F008',section:'F',title:'Purchase invoice queries',tab:'F008 - PI Queries',source:'PI query log',owner:'Finance',
-  g:'All PI queries closed or updated',a:null,r:'PIs awaiting approval over 15 days',do:'Close or update PI queries older than 15 days'},
+  g:'All PI queries closed or updated',a:null,r:'PIs awaiting approval over 15 days',do:'Close or update PI queries older than 15 days',action:"Approve and pay purchase invoices"},
  {code:'F009',section:'F',title:'Credit notes',tab:'F009 - Credits',source:'Metabase sales invoices',owner:'Finance',
-  g:'No credit notes',a:'Format re-issue at client request',r:'Any other credit notes',do:'Explain any credit notes and prevent repeats'},
+  g:'No credit notes',a:'Format re-issue at client request',r:'Any other credit notes',do:'Explain any credit notes and prevent repeats',dataOnly:true},
  {code:'F010',section:'F',title:'Labour against contract (overtime)',tab:'F010a - PPM OT',source:'Finance monthly reports',owner:'Finance',
-  g:'Overtime recovered or within budget',a:'Coding errors to fix',r:'Overtime at cost to SMART',do:'Recover overtime or keep it within budget; fix coding'},
+  g:'Overtime recovered or within budget',a:'Coding errors to fix',r:'Overtime at cost to SMART',do:'Recover overtime or keep it within budget; fix coding',action:"Recover or reduce overtime cost",skipAmber:true},
  {code:'F011',section:'F',title:'Open quotations',tab:'F011 - Quotes',source:'Evision 365 open quotes',owner:'CM',
-  g:'No legacy quotes, margin above mark-up',a:'Housekeeping since fixed',r:'Legacy or poorly managed quotes',do:'Close legacy quotes; keep margin above mark-up'},
+  g:'No legacy quotes, margin above mark-up',a:'Housekeeping since fixed',r:'Legacy or poorly managed quotes',do:'Close legacy quotes; keep margin above mark-up',dataOnly:true},
  {code:'F012',section:'F',title:'Extra works to MC ratio',tab:'F012 - EW to MC ratio',source:'Metabase sales invoices',owner:'Finance',
-  g:'EW ratio above 85%',a:'Above company ratio',r:'Below 50% or company ratio',do:'Raise the extra works to MC ratio above 85%'},
+  g:'EW ratio above 85%',a:'Above company ratio',r:'Below 50% or company ratio',do:'Raise the extra works to MC ratio above 85%',action:"Grow extra works sales"},
  {code:'F000',section:'F',title:'Actions from last review',tab:'Action from last review',source:'Previous review',owner:'CM',
-  g:'All actions closed',a:'Most actions closed',r:'Actions not closed',do:'Close the actions from the last review'}
+  g:'All actions closed',a:'Most actions closed',r:'Actions not closed',do:'Close the actions from the last review',dataOnly:true}
 ];
 // Column codes used in the pack's Scoring Matrix tab, mapped to the catalogue.
 const MATRIX_CODE={F0010:'F010',F0011:'F011',F0012:'F012',F0000:'F000'};
@@ -1058,6 +1059,11 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.24',date:'2026-12-03',title:'Key actions: business work only',items:[
+  'Key actions and "Needs your attention" list only business actions, named for the work to do, e.g. "Renew the contract", "Collect overdue debt", "Approve and pay purchase invoices".',
+  'Ten KPIs that measure data quality or record-keeping no longer create actions: HSE004 hazard reporting, HSE005 Risk Radar, HR01 business structure, OP004 support meetings, F002 expenses, F003.1 cost analysis, F006 maintenance billing, F009 credit notes, F011 open quotations and F000 actions from last review. They still count in the score and show in the CM pack.',
+  'Amber results that only reflect admin no longer create actions: HSE002 (evidence awaiting QHSE close-out), HSE003 (modules explained), OP005 (drafts awaiting review) and F010 (coding errors).',
+  'The HSE reds count on My overview still counts every red HSE KPI.']},
  {version:'2.23',date:'2026-12-03',title:'Key actions: traffic-light summary cards',items:[
   'The four cards at the top of Key actions use the traffic light instead of the words Red and Amber: Not met (KPIs to fix), Partly met (KPIs to close out), Persistent (not met three reviews running) and Done (of all actions).']},
  {version:'2.22',date:'2026-12-03',title:'Key actions: click any row',items:[
@@ -1286,11 +1292,11 @@ function projection(D,cm,m=latest(D),ahead=3){
 function derivedActions(D,cms,m=latest(D)){
  const out=[];
  for(const cm of cms){const lm=lastReviewed(D,cm,m);if(!lm)continue;
-  for(const k of KPIS){const v=cm.kpi?.[lm]?.[k.code];if(v==null||v>=1)continue;
+  for(const k of KPIS){const v=cm.kpi?.[lm]?.[k.code];if(v==null||v>=1||k.dataOnly||(v>=.5&&k.skipAmber))continue;
    const s4=kpiScore4(D,cm,k.code,lm),run=redRun(D,cm,k.code,lm);
    out.push({id:cm.id+':'+k.code,cmId:cm.id,cm:cm.name,code:k.code,kpi:k,month:lm,value:v,score:s4,run,
     priority:(v<.5?2:1)+(run>=3?2:run===2?1:0)+(k.section==='HSE'?1:0),
-    title:(v<.5?'Fix ':'Close out ')+k.title.toLowerCase(),status:'Open',impact:impact(k.code,v)});}
+    title:k.action||k.title,status:'Open',impact:impact(k.code,v)});}
  }
  return out.sort((a,b)=>b.priority-a.priority||a.cm.localeCompare(b.cm));
 }

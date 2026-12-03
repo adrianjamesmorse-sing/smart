@@ -107,11 +107,11 @@ export function projection(D,cm,m=latest(D),ahead=3){
 export function derivedActions(D,cms,m=latest(D)){
  const out=[];
  for(const cm of cms){const lm=lastReviewed(D,cm,m);if(!lm)continue;
-  for(const k of KPIS){const v=cm.kpi?.[lm]?.[k.code];if(v==null||v>=1)continue;
+  for(const k of KPIS){const v=cm.kpi?.[lm]?.[k.code];if(v==null||v>=1||k.dataOnly||(v>=.5&&k.skipAmber))continue;
    const s4=kpiScore4(D,cm,k.code,lm),run=redRun(D,cm,k.code,lm);
    out.push({id:cm.id+':'+k.code,cmId:cm.id,cm:cm.name,code:k.code,kpi:k,month:lm,value:v,score:s4,run,
     priority:(v<.5?2:1)+(run>=3?2:run===2?1:0)+(k.section==='HSE'?1:0),
-    title:(v<.5?'Fix ':'Close out ')+k.title.toLowerCase(),status:'Open',impact:impact(k.code,v)});}
+    title:k.action||k.title,status:'Open',impact:impact(k.code,v)});}
  }
  return out.sort((a,b)=>b.priority-a.priority||a.cm.localeCompare(b.cm));
 }

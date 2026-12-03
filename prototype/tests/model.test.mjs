@@ -37,9 +37,10 @@ test('assistant routes questions and respects scope',()=>{
  const bud=M.ask(D,users.bud,'Who needs attention first?');assert.ok(bud.table.rows.every(r=>['Alex Alpha','Bea Bravo'].includes(r[0])));
  assert.match(M.ask(D,{group:'cm',name:'Nobody'},'anything').text,/no contracts in scope/);
  for(const q of M.SUGGESTED){const r=M.ask(D,users.admin,q);assert.ok(r.text&&!r.text.includes('NaN')&&!r.text.includes('undefined'),q);}});
-test('groups and changelog are complete',()=>{assert.ok(GROUPS.length>=8);assert.ok(GROUPS.every(g=>g.id&&g.name&&g.scope));assert.equal(CHANGELOG[0].version,'2.23');assert.ok(CHANGELOG.every(c=>c.date&&c.items.length));});
+test('groups and changelog are complete',()=>{assert.ok(GROUPS.length>=8);assert.ok(GROUPS.every(g=>g.id&&g.name&&g.scope));assert.equal(CHANGELOG[0].version,'2.24');assert.ok(CHANGELOG.every(c=>c.date&&c.items.length));});
 test('vault: round trip, wrong password fails, ciphertext hides content',async()=>{const box=await seal({hello:'Alex Alpha'},'pass-1');assert.ok(!JSON.stringify(box).includes('Alex'));assert.deepEqual(await open(box,'pass-1'),{hello:'Alex Alpha'});await assert.rejects(open(box,'wrong'));});
 
 test('agency workers link to their CM',()=>{assert.deepEqual(M.agencyOf(D,cm('a')).map(x=>x.name),['Gil Agency']);assert.equal(M.agencyOf(D,cm('b')).length,0);});
 test('impact: section and overall cost of a warning',()=>{const i=M.impact('HSE003',0);assert.equal(+(i.sec*100).toFixed(1),20);assert.equal(+(i.cum*100).toFixed(1),3.3);assert.equal(M.impactLabel(i),'−20% HSE · −3.3% overall');assert.equal(M.impact('HSE003',1),null);assert.equal(M.nextMonth('2026-12'),'2027-01');});
 test('every KPI has a suggested next step',()=>{for(const k of KPIS)assert.ok(k.do&&k.do.length>5,k.code);});
+test('key actions: business work only',()=>{const keep=KPIS.filter(k=>!k.dataOnly);assert.equal(keep.length,20);assert.ok(keep.every(k=>k.action));const cm={id:'x',name:'X',kpi:{'2026-10':{HSE004:0,F010:.5,F010:0.5,F007:0,HSE001:1}},months:{}};const D2={...D,meta:{...D.meta,months:['2026-10'],latest:'2026-10'},cms:[cm]};const acts=M.derivedActions(D2,[cm],'2026-10');assert.deepEqual(acts.map(a=>a.code),['F007']);assert.equal(acts[0].title,'Renew the contract');});

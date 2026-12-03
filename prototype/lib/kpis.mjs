@@ -95,6 +95,12 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.7',date:'2026-12-03',title:'Shorter labels',items:[
+  'My overview: the summary line, contract score label and card captions are shorter. Repeated counts and tab codes are gone, and vacancies no longer appear on the e-learning card.',
+  'Section bars show only the trend score. The % sits next to each bar.',
+  'CM pack: section cards read "4 of 5 points · target 5". The cumulative line shows totals and the G/A/R key only. Tab names moved out of the KPI rows; they remain in the Rule panel.',
+  'Trends, Finance and People: shorter subtitles and card notes, without tab codes. The finance warning now reads "Totals may be understated (incomplete extract)".',
+  'Why? panel: sources kept, build note removed.']},
  {version:'2.6',date:'2026-12-03',title:'Less text, more data',items:[
   'Removed text that repeated what is already on screen: section and contract pulse subtitles, the CM pack section subtitles (the cards above show the same figures), the cumulative card caption, the Red, Amber and Done card notes, and the Teams and Renewals subtitles.',
   'Removed slogans, instructions and build notes: "Know where to focus.", the prototype banner, page subtitles on Key actions, Trends, Finance and People, and the notes in the org chart, assistant and profile menu.',

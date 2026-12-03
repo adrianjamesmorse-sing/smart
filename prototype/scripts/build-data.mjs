@@ -63,22 +63,36 @@ for(const p of el){const mgr=resolve(managerOf.get(norm(p.person)));const out=(p
 const sl=J('starters_leavers.json')||{};
 for(const s of sl.starters||[]){const c=resolve(s.manager)||resolve(managerOf.get(norm((s.firstName||'')+' '+(s.surname||''))));if(c)W(c.id).starters=(W(c.id).starters||0)+1;}
 for(const s of sl.leavers||[]){const c=resolve(s.manager)||resolve(managerOf.get(norm((s.firstName||'')+' '+(s.surname||''))));if(!c)continue;const w=W(c.id);w.leavers=(w.leavers||0)+1;if(/tupe/i.test(s.reasonForLeaving||''))w.tupeOut=(w.tupeOut||0)+1;if((s.losMonths??99)<6)w.leaversUnder6m=(w.leaversUnder6m||0)+1;}
-const ab=J('absence.json');const abRows=ab?.byEmployee||rows(ab);const thr=ab?.threshold||100; // pack header has no value; 100 is the prototype default, adjustable
-for(const r of abRows){const c=resolve(r.manager)||resolve(managerOf.get(norm(r.employee)));const bf=r.bradford??r.bradfordFactor??r.bf;if(c&&bf!=null&&thr!=null&&bf>thr)W(c.id).bradfordOver=(W(c.id).bradfordOver||0)+1;}
+// Bradford Factor = S² × D (S = spells of absence, D = days absent).
+// HR06 lists absences for October with a Bradford column per person. That column is not always S² × D of
+// October alone (it looks like a rolling figure from the HR system), so the pack's own value is used where
+// present and S² × D of the listed absences otherwise. People with no absence listed score 0.
+const ab=J('absence.json');const thr=ab?.threshold||100; // pack header has no value; 100 is the prototype default, adjustable in Admin
+const absence=new Map();
+for(const r of ab?.rows||[]){const k=norm(r.employee);if(!k)continue;const a=absence.get(k)||{spells:0,days:0,pack:null,manager:r.manager};a.spells++;a.days+=r.days||0;absence.set(k,a);}
+for(const r of ab?.byEmployee||[]){const k=norm(r.employee);if(!k)continue;const a=absence.get(k)||{spells:r.occasions||0,days:r.days||0,pack:null,manager:r.manager};if(r.bradford!=null)a.pack=r.bradford;absence.set(k,a);}
+const bradfordOf=a=>a?(a.pack??a.spells*a.spells*a.days):0;
+for(const [k,a] of absence){const c=resolve(a.manager)||resolve(managerOf.get(k));if(c&&bradfordOf(a)>thr)W(c.id).bradfordOver=(W(c.id).bradfordOver||0)+1;}
 const openActions=rows(J('open_actions.json'));
 for(const a of openActions){const hit=new Set((a.assignees||[]).map(resolve).filter(Boolean));for(const c of hit){const w=W(c.id);w.openHs=(w.openHs||0)+1;if(a.due&&a.due<AS_OF)w.openHsOverdue=(w.openHsOverdue||0)+1;}}
 const ag=J('agency.json');
+// Agency workers (F010 agency tab, October): linked to a CM through their site in the MASTER Site Sheet.
+const siteCm=new Map(rows(J('sites.json')).map(s=>[norm(s.siteName),s.contractManager]));
+const agencyMap=new Map();let agencyUnlinked=new Set();
+for(const r of rows(ag?.data)){const name=String(r.agencyWorkerName||'').trim();if(!name)continue;const c=resolve(siteCm.get(norm(r.site)));if(!c){agencyUnlinked.add(norm(name));continue;}
+ const k=c.id+'|'+norm(name);const a=agencyMap.get(k)||{name,cm:c.id,sites:[],cover:[],hours:0,shifts:0};if(r.site&&!a.sites.includes(r.site))a.sites.push(r.site);if(r.coverRequired&&!a.cover.includes(r.coverRequired))a.cover.push(r.coverRequired);a.hours+=r.hoursWorked||0;a.shifts++;agencyMap.set(k,a);}
+const agency=[...agencyMap.values()];for(const a of agency)agencyUnlinked.delete(norm(a.name));
 
 // ---------- assemble ----------
 const sites=rows(J('sites.json')).filter(s=>/active|mobilis/i.test(s.status||'')&&!/inactive/i.test(s.status||'')).map(s=>({site:s.siteName,code:s.siteCode,cm:resolve(s.contractManager)?.id||null,cmName:s.contractManager,bud:s.budAgmRollup,agm:s.agm&&s.agm!=='NA'?s.agm:null,opd:s.operationsDirector,agent:s.managingAgent,industry:s.industry,support:s.supportLevel,type:s.dmo}));
 for(const c of cms)c.sites=sites.filter(s=>s.cm===c.id).length;
 const D={meta:{built:new Date().toISOString().slice(0,10),asOf:AS_OF,months,latest,source:['Smart - October 2026 - MASTER (contract review pack)','Contract Review - Notes and Actions October 2026','MASTER Site Sheet V3'],counts:{cms:cms.length,org:org.length,sites:sites.length}},
- cms,org:org.map(e=>({employee:e.employee,manager:e.manager,position:e.position,vacancy:!!e.vacancy||/vacancy/i.test(e.employee||'')})),sites,finance,workforce,loggedActions,
+ cms,org:org.map(e=>{const vacancy=!!e.vacancy||/vacancy/i.test(e.employee||''),a=vacancy?null:absence.get(norm(e.employee));return {employee:e.employee,manager:e.manager,position:e.position,vacancy,bradford:vacancy?null:bradfordOf(a),spells:a?.spells||0,absDays:a?.days||0};}),agency,absence:{period:ab?.period||null,threshold:thr},sites,finance,workforce,loggedActions,
  evidence:{openActions:openActions.map(a=>({title:a.title,status:a.status,site:a.site,priority:a.priority,due:a.due,assignees:a.assignees})),cci:rows(J('cci.json')?.people||J('cci.json')),elearning},
  company:{ewmc:J('ew_mc.json')?.companyRatio??J('ew_mc.json')?.ratio??null,costIssues:costIssues.length}};
 const box=await seal(D,pass);
 const out=path.resolve(path.dirname(new URL(import.meta.url).pathname),'../assets/vault.js');
 fs.mkdirSync(path.dirname(out),{recursive:true});
 fs.writeFileSync(out,'/* Encrypted SMART pack data. AES-256-GCM, key from passphrase via PBKDF2-SHA256. */\nwindow.__SMART_VAULT__='+JSON.stringify(box)+';\n');
-console.log(`Vault: ${cms.length} CMs, months ${months.join(',')}, ${org.length} HR01 rows, ${sites.length} active sites, ${Object.keys(finance).length} CMs with finance, ${loggedActions.length} logged actions → ${out} (${fs.statSync(out).size.toLocaleString()} bytes)`);
+console.log(`Vault: ${cms.length} CMs, months ${months.join(',')}, ${org.length} HR01 rows, ${sites.length} active sites, ${Object.keys(finance).length} CMs with finance, ${loggedActions.length} logged actions, ${agency.length} agency workers linked (${agencyUnlinked.size} not linked) → ${out} (${fs.statSync(out).size.toLocaleString()} bytes)`);
 const unmatched=cms.filter(c=>!c.kpi).map(c=>c.name);if(unmatched.length)console.log('No Scoring Matrix rows for:',unmatched.join(', '));

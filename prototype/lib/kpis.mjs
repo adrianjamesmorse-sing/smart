@@ -95,6 +95,14 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.2',date:'2026-12-03',title:'Org chart as circles, with agency cover and Bradford Factor',items:[
+  'Org chart rebuilt as circles: Op\'D → BUD → contract manager → team. Select a circle to go down a level; breadcrumbs go back up.',
+  'Each manager circle has a ring showing the make-up of the teams below: employed, agency cover and vacancies.',
+  'Teams are grouped by role. Agency workers sit in the team with their own colour and an AGENCY tag; vacancies are dashed circles.',
+  'Bradford Factor (S² × D) on each employed person, red above the threshold. Uses the HR06 figure where the pack lists one, otherwise October absences.',
+  'A summary panel sums up whoever is in focus: score, cumulative %, red/amber KPIs, debt over 60 days, staffing mix, Bradford and e-learning.',
+  'Agency workers from the October agency tab, linked to a CM through the site. Some workers on overheads or unlisted sites are not linked.',
+  'Bradford threshold is adjustable in Admin › Scoring (default 100). People page shows an Agency column.']},
  {version:'2.1',date:'2026-12-03',title:'v0.3 design restored; five example sign-in profiles',items:[
   'Restored the v0.3 login page, layout and stylesheet. v2 pages (CM pack, key actions, trends, finance, people, org chart, admin) now use the v0.3 components.',
   'Sign-in offers five example profiles (contract manager, business unit director, operations director, central team, administrator) until the group breakdown is agreed. The named examples are picked from the pack data.',

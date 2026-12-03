@@ -67,6 +67,8 @@ export function tree(D,cms=D.cms){
  const by=(arr,k)=>arr.reduce((m,x)=>((m[x[k]||'Unassigned']=m[x[k]||'Unassigned']||[]).push(x),m),{});
  return Object.entries(by(cms,'opd')).sort().map(([opd,a])=>({name:opd,role:"Op'D",buds:Object.entries(by(a,'bud')).sort().map(([bud,b])=>({name:bud,role:'BUD',cms:b.slice().sort((x,y)=>x.name.localeCompare(y.name))}))}));
 }
+// Agency workers linked to the CM through their site (F010 agency tab).
+export function agencyOf(D,cm){return (D.agency||[]).filter(a=>a.cm===cm.id);}
 export function teamOf(D,cm){const keys=[norm(cm.name),...(cm.aliases||[]).map(norm)];return (D.org||[]).filter(e=>keys.includes(norm(e.manager))&&!keys.includes(norm(e.employee)));}
 
 // ---------- portfolio ----------

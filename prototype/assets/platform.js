@@ -2,7 +2,7 @@
 (function(){'use strict';const modules={0:function(module,exports,__require){
 const React = __require(1); const {useState,useEffect,useRef}=React;
 const {KPIS,SECTIONS,GROUPS,CHANGELOG,SCORE_LABELS}=__require(2);
-const {sum,avg,pct,money,shortMoney,monthLabel,monthLong,niceDate,norm,initials,DEFAULT_WEIGHTS,sectionKpis,monthsOf,latest,prevMonth,cmById,reviewed,reviewedMonths,kpiScore4,sectionScore4,overall4,scoreLabel,sectionPct,cumPct,lastReviewed,scopeCms,tree,teamOf,portfolio,rollup,series,redRun,derivedActions,explain,evidence,movers,ask,SUGGESTED}=__require(3);
+const {sum,avg,pct,money,shortMoney,monthLabel,monthLong,niceDate,norm,initials,DEFAULT_WEIGHTS,sectionKpis,monthsOf,latest,prevMonth,cmById,reviewed,reviewedMonths,kpiScore4,sectionScore4,overall4,scoreLabel,sectionPct,cumPct,lastReviewed,scopeCms,tree,teamOf,agencyOf,portfolio,rollup,series,redRun,derivedActions,explain,evidence,movers,ask,SUGGESTED}=__require(3);
 const {open}=__require(4);
 const h=React.createElement;
 const cx=(...s)=>s.filter(Boolean).join(' ');
@@ -81,7 +81,9 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  const [adminTab,setAdminTab]=useState('Profile groups');
  const [statuses,setStatuses]=useState({});
  const [orgQ,setOrgQ]=useState('');
- const [openOrg,setOpenOrg]=useState({});
+ const [orgPath,setOrgPath]=useState({});
+ const [orgSel,setOrgSel]=useState(null);
+ const [bradT,setBradT]=useState(100);
  const [menu,setMenu]=useState(false);
  const [trendKey,setTrendKey]=useState('cum');
  const [actionState,setActionState]=useState('All');
@@ -91,7 +93,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  useEffect(()=>{if(threadRef.current)threadRef.current.scrollTop=threadRef.current.scrollHeight;},[thread,aiOpen]);
  useEffect(()=>{if(typeof window==='undefined'||!document.querySelectorAll)return;const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('[data-count]').forEach(el=>{const key=el.dataset.count,target=Number(key),fmt=FMT[el.dataset.fmt]||FMT.int;if(el.dataset.shown===key)return;const from=Number(el.dataset.shown)||0;el.dataset.shown=key;const node=el.firstChild;if(reduce||!node||node.nodeType!==3||!Number.isFinite(target))return;const final=node.nodeValue,t0=performance.now(),dur=800;const tick=t=>{if(el.dataset.count!==key)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);node.nodeValue=k<1?fmt(from+(target-from)*e):final;if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);});});
 
- const enter=(data,key)=>{const ex=examples(data)[key];if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setAttention(false);setWhy(null);setThread([]);setMonth(null);};
+ const enter=(data,key)=>{const ex=examples(data)[key];if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setAttention(false);setWhy(null);setThread([]);setMonth(null);setOrgPath({});setOrgSel(null);setOrgQ('');};
  async function signIn(){setPassError('');if(D){enter(D,persona);setPass('');return;}setBusy(true);
   try{const box=typeof window!=='undefined'?window.__SMART_VAULT__:null;if(!box)throw new Error('missing');const data=await open(box,pass.trim());setD(data);setPass('');enter(data,persona);}
   catch(e){setPassError(e.message==='missing'?'The data file did not load. Refresh the page.':'That password is not right. Ask the Singulier team for access.');}setBusy(false);}
@@ -113,7 +115,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  const single=cms.length===1;
  const rows=portfolio(D,cms,M,weights),ru=rollup(rows),ruPrev=prev?rollup(portfolio(D,cms,prev,weights)):null;
  const acts=derivedActions(D,cms,M).map(a=>({...a,status:statuses[a.id]||a.status}));
- const fin=finTotals(D,cms),wf=wfTotals(D,cms);
+ const fin=finTotals(D,cms),wf=wfTotals(D,cms,bradT);
  const nav=[['overview','grid','My overview'],['review','pack','CM pack'],['actions','action','Key actions'],['trends','trend','Trends'],['finance','coin','Finance'],['people','people','People'],['org','org','Org chart']];
  const go=p=>{setPage(p);setMenu(false);setWhy(null);};
  const openCm=id=>{setCmF(id);go('review');};
@@ -180,18 +182,71 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
 
  function peoplePage(){const w=D.workforce||{},r=cms.map(c=>({c,x:w[c.id]||{},team:teamOf(D,c)}));
   return h('div',{className:'page-content'},sectionTitle('People','HR01 team lists, QHSE003 e-learning and HR02 movements. Individual absence, leaving reasons and probation outcomes are not in the prototype; counts only.'),
-   h('div',{className:'stats-grid'},h(Stat,{label:'HEADCOUNT',value:wf.headcount??0,detail:'in HR01 team lists'}),h(Stat,{label:'VACANCIES',value:wf.vacancies??0,detail:'open roles in HR01',tone:wf.vacancies?'adverse':''}),h(Stat,{label:'E-LEARNING',value:wf.elearn??0,detail:'modules outstanding (QHSE003)'}),h(Stat,{label:'ABOVE BRADFORD THRESHOLD',value:wf.bradfordOver??0,detail:'people, count only (HR06)'})),
-   h('section',{className:'panel'},sectionTitle('Teams','Select a name to see the team in the org chart.'),table(['Contract manager','Team','Vacancies','E-learning outstanding','Leavers','HR01','HR03','HR06'],r.map(({c,x,team})=>{const lm=lastReviewed(D,c,M);return h('tr',{key:c.id},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>{setOrgQ(c.name);go('org');}},c.name)),h('td',null,team.filter(e=>!e.vacancy).length),h('td',null,team.filter(e=>e.vacancy).length),h('td',null,x.elearn||0),h('td',null,x.leavers||0),h('td',null,h(GAR,{v:c.kpi?.[lm]?.HR01})),h('td',null,h(GAR,{v:c.kpi?.[lm]?.HR03})),h('td',null,h(GAR,{v:c.kpi?.[lm]?.HR06})));}))));}
+   h('div',{className:'stats-grid'},h(Stat,{label:'HEADCOUNT',value:wf.headcount??0,detail:'in HR01 team lists'}),h(Stat,{label:'VACANCIES',value:wf.vacancies??0,detail:'open roles in HR01',tone:wf.vacancies?'adverse':''}),h(Stat,{label:'E-LEARNING',value:wf.elearn??0,detail:'modules outstanding (QHSE003)'}),h(Stat,{label:'ABOVE BRADFORD THRESHOLD',value:wf.bradfordOver??0,detail:'people above '+bradT+' (HR06). Names in the org chart.'})),
+   h('section',{className:'panel'},sectionTitle('Teams','Select a name to see the team in the org chart. Bradford threshold: '+bradT+' (Admin › Scoring).'),table(['Contract manager','Team','Agency','Vacancies','E-learning outstanding','Leavers','HR01','HR03','HR06'],r.map(({c,x,team})=>{const lm=lastReviewed(D,c,M);return h('tr',{key:c.id},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>{setOrgQ('');setOrgSel(null);setOrgPath({opd:c.opd||'Unassigned',bud:c.bud||'Unassigned',cm:c.id});go('org');}},c.name)),h('td',null,team.filter(e=>!e.vacancy).length),h('td',null,agencyOf(D,c).length),h('td',null,team.filter(e=>e.vacancy).length),h('td',null,x.elearn||0),h('td',null,x.leavers||0),h('td',null,h(GAR,{v:c.kpi?.[lm]?.HR01})),h('td',null,h(GAR,{v:c.kpi?.[lm]?.HR03})),h('td',null,h(GAR,{v:c.kpi?.[lm]?.HR06})));}))));}
 
- function orgPage(){const t=tree(D,cms),qq=norm(orgQ);const match=c=>!qq||norm(c.name).includes(qq)||teamOf(D,c).some(e=>norm(e.employee).includes(qq))||norm(c.bud).includes(qq)||norm(c.opd).includes(qq);
-  const cmNode=c=>{const team=teamOf(D,c),lm=lastReviewed(D,c,M),isOpen=openOrg[c.id]||(qq&&team.some(e=>norm(e.employee).includes(qq)));const byRole=team.reduce((m,e)=>((m[e.position||'Other']=m[e.position||'Other']||[]).push(e),m),{});
-   return h('div',{key:c.id,className:'org-node'},h('button',{type:'button',className:'org-card','aria-expanded':!!isOpen,onClick:()=>setOpenOrg({...openOrg,[c.id]:!openOrg[c.id]})},h('span',{className:'avatar'},initials(c.name)),h('span',{className:'org-text'},h('b',null,c.name),h('small',null,(c.title||'Contract Manager')+' · '+(c.contracts||'–'))),h('span',{className:'org-meta'},lm?h(ScorePips,{score:overall4(D,c,lm,weights),label:false}):h(Badge,{tone:'neutral'},'No review'),h('small',null,team.filter(e=>!e.vacancy).length+' staff'+(team.some(e=>e.vacancy)?' · '+team.filter(e=>e.vacancy).length+' vacant':'')))),
-    isOpen&&h('div',{className:'org-team'},team.length?Object.entries(byRole).sort().map(([role,list])=>h('div',{key:role},h('span',{className:'eyebrow'},role.toUpperCase()+' · '+list.length),h('div',{className:'org-people'},list.map((e,i)=>h('span',{key:i,className:cx('org-person',e.vacancy&&'vacant',qq&&norm(e.employee).includes(qq)&&'hit')},e.vacancy?'Vacancy':e.employee))))):h('p',{className:'caption'},'No team listed against this name in HR01.')));};
-  return h('div',{className:'page-content'},sectionTitle('Org chart',"Op'D → BUD → contract manager → team, from the pack's Summary and HR01 tabs. HR01 is built by hand, so gaps here are data gaps."),
-   h('div',{className:'list-toolbar'},h('input',{className:'search-input',value:orgQ,placeholder:'Find a person, CM or BUD…','aria-label':'Find a person',onChange:e=>setOrgQ(e.target.value)}),h('span',{className:'scope-count'},t.reduce((n,o)=>n+o.buds.reduce((m,b)=>m+b.cms.length,0),0)+' contract managers · '+cms.reduce((n,c)=>n+teamOf(D,c).filter(e=>!e.vacancy).length,0)+' people in their HR01 teams')),
-   h('section',{className:'panel org'},t.map(o=>{const ob=o.buds.map(b=>({...b,cms:b.cms.filter(match)})).filter(b=>b.cms.length);if(!ob.length)return null;
-    return h('div',{key:o.name,className:'org-level'},h('div',{className:'org-card top'},h('span',{className:'avatar'},initials(o.name)),h('span',{className:'org-text'},h('b',null,o.name),h('small',null,'Operations Director · '+ob.reduce((n,b)=>n+b.cms.length,0)+' CMs'))),
-     h('div',{className:'org-children'},ob.map(b=>h('div',{key:b.name,className:'org-level'},h('div',{className:'org-card mid'},h('span',{className:'avatar'},initials(b.name)),h('span',{className:'org-text'},h('b',null,b.name),h('small',null,'Business Unit Director · '+b.cms.length+' CMs')),h('span',{className:'org-meta'},pct(avg(b.cms.map(c=>reviewed(c,M)?cumPct(c,M):null))))),h('div',{className:'org-children'},b.cms.map(cmNode))))));})));}
+ function orgPage(){const t=tree(D,cms),qq=norm(orgQ),T=bradT;
+  const cmsOf=o=>o.buds?o.buds.flatMap(b=>b.cms):o.cms||[o];
+  const mix=list=>{const team=list.flatMap(c=>teamOf(D,c)),ag=list.flatMap(c=>agencyOf(D,c));return {emp:team.filter(e=>!e.vacancy).length,vac:team.filter(e=>e.vacancy).length,ag:ag.length,brad:team.filter(e=>!e.vacancy&&(e.bradford||0)>T).length};};
+  const ring=m=>{const tot=m.emp+m.ag+m.vac;if(!tot)return null;const a=m.emp/tot*360,b=a+m.ag/tot*360;return {background:'conic-gradient(var(--green) 0 '+a+'deg,var(--agency) '+a+'deg '+b+'deg,var(--vacant) '+b+'deg 360deg)'};};
+  const staffLine=m=>m.emp+' staff'+(m.ag?' · '+m.ag+' agency':'')+(m.vac?' · '+m.vac+' vacant':'');
+  // Where we are. A level with one choice opens by itself.
+  const opd=t.find(o=>o.name===orgPath.opd)||(t.length===1?t[0]:null);
+  const bud=opd&&(opd.buds.find(b=>b.name===orgPath.bud)||(opd.buds.length===1?opd.buds[0]:null));
+  const cm=bud&&(bud.cms.find(c=>c.id===orgPath.cm)||(bud.cms.length===1?bud.cms[0]:null));
+  const goTo=p=>{setOrgPath(p);setOrgSel(null);};
+  const node=({k,name,role,sub,m,kind,bf,active,onClick,score})=>h('button',{key:k,type:'button',className:cx('oc-node',kind&&'k-'+kind,active&&'active'),onClick,'aria-label':(kind==='vacancy'?'Vacancy':name)+', '+role},
+   h('span',{className:'oc-ring',style:m?ring(m):null},h('span',{className:'oc-face'},kind==='vacancy'?'+':initials(name)),
+    bf!=null&&bf>0&&h('span',{className:cx('oc-bf',bf>T&&'over'),title:'Bradford Factor '+bf},Math.round(bf)),
+    kind==='agency'&&h('span',{className:'oc-tag'},'AGENCY')),
+   h('b',null,kind==='vacancy'?'Vacancy':name),h('small',null,role),sub&&h('small',{className:'oc-sub'},sub),score!==undefined&&(score==null?h('small',{className:'oc-sub'},'No review'):h(ScorePips,{score,label:false})));
+  const mgr=(x,level,onClick,active)=>{const list=cmsOf(x),m=mix(list);
+   return node({k:level+(x.id||x.name),name:x.name,role:level==='cm'?(x.title||'Contract Manager'):level==='bud'?'Business Unit Director':'Operations Director',sub:level==='cm'?staffLine(m):list.length+' CMs · '+staffLine(m),m,active,onClick,score:level==='cm'?(lastReviewed(D,x,M)?overall4(D,x,lastReviewed(D,x,M),weights):null):undefined});};
+  // The single-pane summary for whatever is in focus.
+  function pane(title,role,list,extra){const u=rollup(portfolio(D,list,M,weights)),up=prev?rollup(portfolio(D,list,prev,weights)):null,ac=derivedActions(D,list,M),f=finTotals(D,list),m=mix(list),el=sum(list.map(c=>D.workforce?.[c.id]?.elearn)),tot=m.emp+m.ag+m.vac;
+   return h('aside',{className:'panel oc-pane'},h('span',{className:'eyebrow'},role.toUpperCase()+' · '+monthLong(M).toUpperCase()),h('h3',null,title),
+    h('div',{className:'oc-pane-score'},h(Ring,{value:u.score||0,max:4,size:84,stroke:8},h('strong',null,u.score==null?'–':u.score.toFixed(1)),h('small',null,'of 4')),h('div',null,h('b',null,u.cum==null?'–':pct(u.cum,1)),h('small',null,'cumulative · '+u.reviewed+' of '+u.n+' reviewed'),h(Delta,{now:u.cum==null?null:u.cum*100,prev:up?.cum==null?null:up.cum*100,fmt:'pp'}))),
+    h('div',{className:'oc-bar',role:'img','aria-label':staffLine(m)},tot?[['emp',m.emp],['ag',m.ag],['vac',m.vac]].filter(([,v])=>v).map(([k,v])=>h('span',{key:k,className:'b-'+k,style:{flexGrow:v}})):null),
+    h('div',{className:'oc-legend'},h('span',null,h('i',{className:'b-emp'}),m.emp+' employed'),h('span',null,h('i',{className:'b-ag'}),m.ag+' agency'),h('span',null,h('i',{className:'b-vac'}),m.vac+' vacant')),
+    h('dl',{className:'oc-facts'},
+     h('dt',null,'Red / amber KPIs'),h('dd',{className:ac.some(a=>a.value<.5)?'negative':''},ac.filter(a=>a.value<.5).length+' / '+ac.filter(a=>a.value>=.5).length),
+     h('dt',null,'Persistent reds'),h('dd',null,ac.filter(a=>a.run>=3).length),
+     h('dt',null,'Debt over 60 days'),h('dd',{className:f.debtOver60Share>.2?'negative':''},f.debtTotal?pct(f.debtOver60Share)+' of '+shortMoney(f.debtTotal):'–'),
+     h('dt',null,'Above Bradford '+T),h('dd',{className:m.brad?'negative':''},m.brad),
+     h('dt',null,'E-learning outstanding'),h('dd',null,el||0)),
+    extra);}
+  function personPane(p){const c=cmById(D,p.cmId);
+   const facts=p.kind==='agency'?[['Status','Agency cover'],['Cover for',p.cover.join(', ')||'Not stated'],['Sites',p.sites.join(', ')],['Bookings in October',p.shifts],['Hours',p.hours?Math.round(p.hours):'Not stated']]
+    :p.kind==='vacancy'?[['Status','Vacancy'],['Role',p.role]]
+    :[['Status','Employed'],['Role',p.role],['Bradford Factor',(p.bradford||0)+(p.bradford>T?' · above '+T:'')],['Bradford source',!p.spells?'No absence listed':p.bradford===p.spells*p.spells*p.absDays?'S² × D, October absences':'HR06 figure (longer period)'],['Absence in October',p.spells?p.spells+' spell'+(p.spells>1?'s':'')+', '+p.absDays+' day'+(p.absDays===1?'':'s'):'None recorded']];
+   return h('aside',{className:'panel oc-pane'},h('span',{className:'eyebrow'},(p.kind==='agency'?'AGENCY COVER':p.kind==='vacancy'?'VACANCY':'TEAM MEMBER')+' · '+c.name.toUpperCase()),
+    h('div',{className:'oc-person'},h('span',{className:cx('oc-ring big','k-'+p.kind)},h('span',{className:'oc-face'},p.kind==='vacancy'?'+':initials(p.name))),h('div',null,h('h3',null,p.kind==='vacancy'?'Vacancy':p.name),h('small',{className:'muted'},p.role))),
+    h('dl',{className:'oc-facts'},facts.flatMap(([k,v])=>[h('dt',{key:k},k),h('dd',{key:k+'v',className:k==='Bradford Factor'&&p.bradford>T?'negative':''},v)])),
+    p.kind==='employed'&&h('p',{className:'caption'},'Bradford = S² × D. Uses the HR06 figure where the pack lists one, otherwise October absences. Above '+T+' prompts a conversation, not an automatic fail.'),
+    p.kind==='agency'&&h('p',{className:'caption'},'From the October agency tab, linked to this CM through the site.'),
+    h('div',{className:'modal-actions'},h(Button,{kind:'ghost',onClick:()=>setOrgSel(null)},'Back to team'),h(Button,{kind:'primary',onClick:()=>openCm(c.id)},'Open CM pack')));}
+  const peopleOf=c=>[...teamOf(D,c).map(e=>({cmId:c.id,name:e.employee,role:e.position||'Other',kind:e.vacancy?'vacancy':'employed',bradford:e.bradford,spells:e.spells,absDays:e.absDays})),...agencyOf(D,c).map(a=>({cmId:c.id,name:a.name,role:'Agency cover',kind:'agency',cover:a.cover,sites:a.sites,shifts:a.shifts,hours:a.hours}))];
+  const person=(p,click)=>node({k:p.kind+p.name+p.role,name:p.name,role:p.kind==='agency'?(p.cover[0]||'Agency cover'):p.role,kind:p.kind,bf:p.kind==='employed'?p.bradford:null,active:orgSel&&orgSel.name===p.name&&orgSel.cmId===p.cmId,onClick:click||(()=>setOrgSel(p))});
+  // Search across everyone in scope.
+  let body,focus;
+  if(qq){const hits=cms.flatMap(c=>[...(norm(c.name).includes(qq)?[{cm:c}]:[]),...peopleOf(c).filter(p=>p.kind!=='vacancy'&&norm(p.name).includes(qq)).map(p=>({p,c}))]).slice(0,60);
+   body=h('div',{className:'oc-level'},h('span',{className:'eyebrow'},hits.length+' MATCH'+(hits.length===1?'':'ES')),hits.length?h('div',{className:'oc-row'},hits.map(x=>x.cm?mgr(x.cm,'cm',()=>{setOrgQ('');goTo({opd:x.cm.opd||'Unassigned',bud:x.cm.bud||'Unassigned',cm:x.cm.id});}):(nav=>h('div',{key:x.p.kind+x.p.name+x.c.id,className:'oc-hit'},person(x.p,nav),h('button',{type:'button',className:'cell-link',onClick:nav},'in '+x.c.name+'’s team')))(()=>{setOrgQ('');setOrgPath({opd:x.c.opd||'Unassigned',bud:x.c.bud||'Unassigned',cm:x.c.id});setOrgSel(x.p);}))):h(Empty,{title:'No one found',text:'Try part of a first name or surname.'}));
+   focus=pane('Your view',ex[user.key]?.role||user.role||'Scope',cms);}
+  else if(cm){const ppl=peopleOf(cm),groups=ppl.reduce((g,p)=>{const k=p.kind==='agency'?'Agency cover':p.role;(g[k]=g[k]||[]).push(p);return g;},{});
+   const order=Object.keys(groups).sort((a,b)=>(a==='Agency cover')-(b==='Agency cover')||groups[b].length-groups[a].length||a.localeCompare(b));
+   body=h('div',{className:'oc-tree'},h('div',{className:'oc-parent'},mgr(cm,'cm',()=>setOrgSel(null),!orgSel)),
+    ppl.length?h('div',{className:'oc-groups'},order.map(k=>{const g=groups[k],v=g.filter(p=>p.kind==='vacancy').length;return h('section',{key:k,className:cx('oc-group',k==='Agency cover'&&'agency')},h('span',{className:'eyebrow'},k.toUpperCase()+' · '+g.length+(v?' · '+v+' VACANT':'')),h('div',{className:'oc-row'},g.sort((a,b)=>(a.kind==='vacancy')-(b.kind==='vacancy')||a.name.localeCompare(b.name)).map(p=>person(p))));}))
+    :h(Empty,{title:'No team listed',text:'No HR01 rows name this contract manager as manager, and no agency bookings link to their sites.'}));
+   focus=orgSel?personPane(orgSel):pane(cm.name,cm.title||'Contract Manager',[cm],h('div',{className:'modal-actions'},h(Button,{kind:'primary',onClick:()=>openCm(cm.id)},'Open CM pack')));}
+  else if(bud){body=h('div',{className:'oc-tree'},h('div',{className:'oc-parent'},mgr(bud,'bud',null,true)),h('div',{className:'oc-row oc-children'},bud.cms.map(c=>mgr(c,'cm',()=>goTo({opd:opd.name,bud:bud.name,cm:c.id})))));focus=pane(bud.name,'Business Unit Director',bud.cms);}
+  else if(opd){body=h('div',{className:'oc-tree'},h('div',{className:'oc-parent'},mgr(opd,'opd',null,true)),h('div',{className:'oc-row oc-children'},opd.buds.map(b=>mgr(b,'bud',()=>goTo({opd:opd.name,bud:b.name})))));focus=pane(opd.name,'Operations Director',cmsOf(opd));}
+  else{body=h('div',{className:'oc-tree'},h('div',{className:'oc-row'},t.map(o=>mgr(o,'opd',()=>goTo({opd:o.name})))));focus=pane('All contract managers','Business',cms);}
+  const crumbs=[['All',t.length>1?()=>goTo({}):null],opd&&[opd.name,opd.buds.length>1&&bud?()=>goTo({opd:opd.name}):null],bud&&[bud.name,bud.cms.length>1&&cm?()=>goTo({opd:opd.name,bud:bud.name}):null],cm&&[cm.name,orgSel?()=>setOrgSel(null):null]].filter(Boolean);
+  const m=mix(cms);
+  return h('div',{className:'page-content'},sectionTitle('Org chart',"Op'D → BUD → contract manager → team. Select a circle to go down a level; the panel sums up whoever is in focus. From the pack's Summary, HR01, HR06 and agency tabs."),
+   h('div',{className:'list-toolbar'},h('nav',{className:'oc-crumbs','aria-label':'Org chart level'},crumbs.map(([l,fn],i)=>h(React.Fragment,{key:i},i>0&&h(Icon,{name:'chevron',size:12}),fn?h('button',{type:'button',onClick:fn},l):h('span',null,l)))),h('input',{className:'search-input',value:orgQ,placeholder:'Find a person, CM or BUD…','aria-label':'Find a person',onChange:e=>setOrgQ(e.target.value)})),
+   h('div',{className:'oc-key'},h('span',null,h('i',{className:'k k-employed'}),'Employed'),h('span',null,h('i',{className:'k k-agency'}),'Agency cover'),h('span',null,h('i',{className:'k k-vacancy'}),'Vacancy'),h('span',null,h('i',{className:'k k-bf'}),'Bradford Factor (red above '+T+')'),h('span',{className:'scope-count'},cms.length+' contract managers · '+m.emp+' staff · '+m.ag+' agency · '+m.vac+' vacant')),
+   h('div',{className:'oc-layout'},h('section',{className:'panel oc-stage'},body,h('p',{className:'caption oc-note'},'Initials stand in for photos; a build would take photos from Microsoft 365 profiles. HR01 is kept by hand, so gaps here are data gaps.')),focus));}
 
  function admin(){if(!isAdmin)return h('div',{className:'page-content'},h(Empty,{title:'Administrator workspace',text:'Switch to the Administrator profile from the profile menu.'}));
   const people=directory(D,assign),tabs=['Profile groups','Scoring','Data sources','Changelog'];let content;
@@ -199,6 +254,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
    table(['Group','Sees','Example profile','People in the pack'],GROUPS.map(g=>{const members=people.filter(p=>p.group===g.id),e=Object.values(ex).find(x=>x&&x.group===g.id);return h('tr',{key:g.id},h('td',null,h('b',null,g.name),h('small',null,g.desc)),h('td',null,g.view),h('td',null,e?e.name:'–'),h('td',null,members.length?h('select',{'aria-label':'Assign to '+g.name,value:'',onChange:e=>{if(e.target.value)setAssign({...assign,[e.target.value]:g.id});}},h('option',{value:''},members.length+' people · move someone here…'),people.filter(p=>p.group!==g.id).map(p=>h('option',{key:p.name,value:p.name},p.name))):h('span',{className:'muted'},'None yet')));})));
   if(adminTab==='Scoring')content=h('section',{className:'panel'},sectionTitle('Section weights','Default is the pack\'s own weighting: one point per KPI (HSE 5, HR 6, Ops 5, Finance 14). Change a weight to see every score update.',h(Button,{onClick:()=>setWeights(DEFAULT_WEIGHTS)},'Reset to pack weighting')),
    SECTIONS.map(s=>h('label',{key:s.key,className:'weight-row'},h('span',null,s.long),h('input',{type:'range',min:0,max:20,value:weights[s.key],onChange:e=>setWeights({...weights,[s.key]:+e.target.value}),'aria-label':s.label+' weight'}),h('b',null,weights[s.key]))),
+   h('label',{className:'weight-row'},h('span',null,'Bradford threshold'),h('input',{type:'range',min:50,max:500,step:25,value:bradT,onChange:e=>setBradT(+e.target.value),'aria-label':'Bradford threshold'}),h('b',null,bradT)),h('p',{className:'caption',style:{padding:'0 24px 12px'}},'Bradford Factor = S² × D (spells of absence squared × days absent). Above the threshold prompts a conversation, not an automatic fail. HR06 gives no threshold; 100 is the default.'),
    sectionTitle('0–4 score','Built from the pack\'s G/A/R history. Proposed; to agree with SMART.'),h('div',{className:'scale-list'},SCORE_LABELS.map((l,i)=>h('div',{key:l,className:'scale-row'},h(ScorePips,{score:i}),h('p',null,['Red three reviews running','Red this review','Amber this review','Green this review','Green three reviews running'][i])))));
   if(adminTab==='Data sources')content=h('section',{className:'panel'},sectionTitle('Data sources','What feeds each tab today, and how the build would connect. From the 2 December architecture session.'),table(['System','Tabs','Today','Connection route','Status'],SOURCES.map(s=>h('tr',{key:s[0]},h('td',null,h('b',null,s[0])),h('td',null,s[1]),h('td',null,s[2]),h('td',null,s[3]),h('td',null,h(Badge,{tone:{good:'success',watch:'warning',bad:'danger',none:'neutral'}[s[5]]},s[4]))))),h('p',{className:'caption',style:{padding:'14px 24px'}},'Prototype data: '+(D.meta.source||[]).join('; ')+'. Built '+niceDate(D.meta.built)+'.'));
   if(adminTab==='Changelog')content=h('section',{className:'panel'},sectionTitle('Changelog','What changed from one version to the next.'),CHANGELOG.map(c=>h('article',{key:c.version,className:'drawer-note changelog-entry'},h('div',{className:'split'},h('b',null,'v'+c.version+' · '+c.title),h('small',null,niceDate(c.date))),h('ul',null,c.items.map((t,i)=>h('li',{key:i},t))))));
@@ -266,8 +322,8 @@ function finTotals(D,cms){const f=D.finance||{},xs=cms.map(c=>f[c.id]).filter(Bo
  const dt=sum(xs.map(x=>x.debt?.total)),d60=sum(xs.map(x=>x.debt?.over60)),wt=sum(xs.map(x=>x.wip?.total)),w60=sum(xs.map(x=>x.wip?.over60));
  const soon=xs.flatMap(x=>x.renewals||[]).filter(r=>r.date&&r.date>=D.meta.asOf&&r.date<=addMonths(D.meta.asOf,6));
  return {debtTotal:dt||null,debtOver60:d60||0,debtOver60Share:dt?d60/dt:null,wipTotal:wt||null,wipOver60Share:wt?w60/wt:null,quoteValue:sum(xs.map(x=>x.quotes?.value))||null,quoteCount:sum(xs.map(x=>x.quotes?.count))||null,renewals:xs.flatMap(x=>x.renewals||[]).length,renewalsSoon:soon.length};}
-function wfTotals(D,cms){const w=D.workforce||{},xs=cms.map(c=>w[c.id]).filter(Boolean),team=cms.flatMap(c=>teamOf(D,c));
- return {headcount:team.filter(e=>!e.vacancy).length,vacancies:team.filter(e=>e.vacancy).length,elearn:sum(xs.map(x=>x.elearn)),elearnPeople:sum(xs.map(x=>x.elearnPeople)),leavers:sum(xs.map(x=>x.leavers)),bradfordOver:sum(xs.map(x=>x.bradfordOver))};}
+function wfTotals(D,cms,T=100){const w=D.workforce||{},xs=cms.map(c=>w[c.id]).filter(Boolean),team=cms.flatMap(c=>teamOf(D,c)),scored=team.some(e=>e.bradford!=null);
+ return {headcount:team.filter(e=>!e.vacancy).length,vacancies:team.filter(e=>e.vacancy).length,agency:cms.flatMap(c=>agencyOf(D,c)).length,elearn:sum(xs.map(x=>x.elearn)),elearnPeople:sum(xs.map(x=>x.elearnPeople)),leavers:sum(xs.map(x=>x.leavers)),bradfordOver:scored?team.filter(e=>(e.bradford||0)>T).length:sum(xs.map(x=>x.bradfordOver))};}
 function addMonths(d,n){const x=new Date(d+'T00:00:00Z');x.setUTCMonth(x.getUTCMonth()+n);return x.toISOString().slice(0,10);}
 
 module.exports=SmartPlatform;
@@ -941,6 +997,14 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.2',date:'2026-12-03',title:'Org chart as circles, with agency cover and Bradford Factor',items:[
+  'Org chart rebuilt as circles: Op\'D → BUD → contract manager → team. Select a circle to go down a level; breadcrumbs go back up.',
+  'Each manager circle has a ring showing the make-up of the teams below: employed, agency cover and vacancies.',
+  'Teams are grouped by role. Agency workers sit in the team with their own colour and an AGENCY tag; vacancies are dashed circles.',
+  'Bradford Factor (S² × D) on each employed person, red above the threshold. Uses the HR06 figure where the pack lists one, otherwise October absences.',
+  'A summary panel sums up whoever is in focus: score, cumulative %, red/amber KPIs, debt over 60 days, staffing mix, Bradford and e-learning.',
+  'Agency workers from the October agency tab, linked to a CM through the site. Some workers on overheads or unlisted sites are not linked.',
+  'Bradford threshold is adjustable in Admin › Scoring (default 100). People page shows an Agency column.']},
  {version:'2.1',date:'2026-12-03',title:'v0.3 design restored; five example sign-in profiles',items:[
   'Restored the v0.3 login page, layout and stylesheet. v2 pages (CM pack, key actions, trends, finance, people, org chart, admin) now use the v0.3 components.',
   'Sign-in offers five example profiles (contract manager, business unit director, operations director, central team, administrator) until the group breakdown is agreed. The named examples are picked from the pack data.',
@@ -1044,6 +1108,8 @@ function tree(D,cms=D.cms){
  const by=(arr,k)=>arr.reduce((m,x)=>((m[x[k]||'Unassigned']=m[x[k]||'Unassigned']||[]).push(x),m),{});
  return Object.entries(by(cms,'opd')).sort().map(([opd,a])=>({name:opd,role:"Op'D",buds:Object.entries(by(a,'bud')).sort().map(([bud,b])=>({name:bud,role:'BUD',cms:b.slice().sort((x,y)=>x.name.localeCompare(y.name))}))}));
 }
+// Agency workers linked to the CM through their site (F010 agency tab).
+function agencyOf(D,cm){return (D.agency||[]).filter(a=>a.cm===cm.id);}
 function teamOf(D,cm){const keys=[norm(cm.name),...(cm.aliases||[]).map(norm)];return (D.org||[]).filter(e=>keys.includes(norm(e.manager))&&!keys.includes(norm(e.employee)));}
 
 // ---------- portfolio ----------
@@ -1205,6 +1271,7 @@ exports.cumPct=cumPct;
 exports.lastReviewed=lastReviewed;
 exports.scopeCms=scopeCms;
 exports.tree=tree;
+exports.agencyOf=agencyOf;
 exports.teamOf=teamOf;
 exports.portfolio=portfolio;
 exports.rollup=rollup;

@@ -159,7 +159,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
    h('div',{className:'info-block'},h(Icon,{name:'info'}),h('p',null,'Cumulative '+pct(cumPct(cm,lm),1)+' ('+(cumPct(cm,lm)==null?'–':pts(cumPct(cm,lm)*30))+' of 30 points) · contract score '+(overall4(D,cm,lm,weights)??0).toFixed(1)+' of 4'),h(TrafficKey)),
    SECTIONS.map(s=>h('section',{className:'panel',key:s.key},sectionTitle(s.long),
     table(['KPI and green target',...hist.map(monthLabel),'Trend score (0–4)',''],sectionKpis(s.key).map(k=>{const v=cm.kpi?.[lm]?.[k.code],a={id:cm.id+':'+k.code,cmId:cm.id,cm:cm.name,code:k.code,kpi:k,month:lm,value:v,score:kpiScore4(D,cm,k.code,lm),run:redRun(D,cm,k.code,lm)};
-     return h('tr',{key:k.code},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>setWhy(a)},k.code+' · '+k.title),h('small',null,'Target: '+k.g),k.flag&&h('small',null,k.flag)),...hist.map(m=>h('td',{key:m},h(GAR,{v:cm.kpi?.[m]?.[k.code]}))),h('td',null,h(ScorePips,{score:a.score})),h('td',null,v!=null&&v<1?whyBtn(a):h(Button,{kind:'ghost compact','aria-label':'Rule for '+k.code,onClick:()=>setWhy(a)},'Rule')));})))),
+     return h('tr',{key:k.code},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>setWhy(a)},k.code+' · '+k.title),h('small',null,'Target: '+k.g)),...hist.map(m=>h('td',{key:m},h(GAR,{v:cm.kpi?.[m]?.[k.code]}))),h('td',null,h(ScorePips,{score:a.score})),h('td',null,v!=null&&v<1?whyBtn(a):h(Button,{kind:'ghost compact','aria-label':'Rule for '+k.code,onClick:()=>setWhy(a)},'Rule')));})))),
    h('section',{className:'panel'},sectionTitle('Actions logged in the pack'),logged.length?table(['KPI','Action','Owner','Due','Status'],logged.map((a,i)=>h('tr',{key:i},h('td',null,a.kpi||'–'),h('td',null,a.text),h('td',null,a.owner||'–'),h('td',null,a.due?niceDate(a.due):'–'),h('td',null,a.status?h(Badge,null,a.status):'–')))):h(Empty,{title:'No logged actions',text:'Nothing logged for this contract manager in the October workbook.'}))));}
 
  function actionPage(){const shown=acts.filter(a=>(actionState==='All'||actionState==='Not done'&&a.status!=='Done'||actionState==='Persistent'&&a.run>=3||actionState==='HSE'&&a.kpi.section==='HSE'||actionState==='Done'&&a.status==='Done')&&(a.cm+' '+a.code+' '+a.kpi.title).toLowerCase().includes(actionQuery.toLowerCase()));
@@ -984,7 +984,7 @@ const KPIS=[
  {code:'OP003',section:'OP',title:'Client monthly report',tab:'OP003 - Monthly Report',source:'CM',owner:'CM',
   g:'Bespoke reports with minutes and actions',a:'Standard-format reports on all sites',r:'Reports not complete'},
  {code:'OP004',section:'OP',title:'CM & contract support meetings',tab:'OP004 - CMCS',source:'CM',owner:'CM',
-  g:'Meetings with minutes and actions',a:'Regular engagement',r:'No evidence of meetings',flag:'Marked "possibly remove" in the pack'},
+  g:'Meetings with minutes and actions',a:'Regular engagement',r:'No evidence of meetings'},
  {code:'OP005',section:'OP',title:'EOPs & SOPs',tab:'OP005 - EOPs',source:'Intranet tracker',owner:'CM',
   g:'All sites approved and current',a:'All sites in draft awaiting review',r:'No EOP/SOP in place'},
  {code:'F001',section:'F',title:'Debt',tab:'F001 - Debt',source:'Evision 365 weekly debt report',owner:'CM',
@@ -1039,6 +1039,8 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.11',date:'2026-12-03',title:'Internal pack note removed',items:[
+  'CM pack: removed the note "Marked \'possibly remove\' in the pack" under OP004 CM & contract support meetings. It was an internal pack comment, not information about performance.']},
  {version:'2.10',date:'2026-12-03',title:'Traffic lights replace G / A / R letters',items:[
   'CM pack: each month in the KPI grid shows a traffic light instead of the letters G, A and R.',
   'A key above the grid explains the colours: green = met the green target (1 point), amber = partly met (0.5), red = not met (0).',

@@ -40,7 +40,7 @@ export const KPIS=[
  {code:'OP003',section:'OP',title:'Client monthly report',tab:'OP003 - Monthly Report',source:'CM',owner:'CM',
   g:'Bespoke reports with minutes and actions',a:'Standard-format reports on all sites',r:'Reports not complete'},
  {code:'OP004',section:'OP',title:'CM & contract support meetings',tab:'OP004 - CMCS',source:'CM',owner:'CM',
-  g:'Meetings with minutes and actions',a:'Regular engagement',r:'No evidence of meetings',flag:'Marked "possibly remove" in the pack'},
+  g:'Meetings with minutes and actions',a:'Regular engagement',r:'No evidence of meetings'},
  {code:'OP005',section:'OP',title:'EOPs & SOPs',tab:'OP005 - EOPs',source:'Intranet tracker',owner:'CM',
   g:'All sites approved and current',a:'All sites in draft awaiting review',r:'No EOP/SOP in place'},
  {code:'F001',section:'F',title:'Debt',tab:'F001 - Debt',source:'Evision 365 weekly debt report',owner:'CM',
@@ -95,6 +95,8 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.11',date:'2026-12-03',title:'Internal pack note removed',items:[
+  'CM pack: removed the note "Marked \'possibly remove\' in the pack" under OP004 CM & contract support meetings. It was an internal pack comment, not information about performance.']},
  {version:'2.10',date:'2026-12-03',title:'Traffic lights replace G / A / R letters',items:[
   'CM pack: each month in the KPI grid shows a traffic light instead of the letters G, A and R.',
   'A key above the grid explains the colours: green = met the green target (1 point), amber = partly met (0.5), red = not met (0).',

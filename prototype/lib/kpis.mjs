@@ -95,6 +95,10 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.20',date:'2026-12-03',title:'Filters in the top bar',items:[
+  'The review month and contract manager filters sit in the top bar, next to "Ask the assistant", on every page except Admin.',
+  'The separate filter strip is gone, with its "contract managers in view" count and "Reset filters" link. To see everyone again, choose "All contract managers".',
+  'The pack date moved out of the top bar; it stays in the sidebar.']},
  {version:'2.19',date:'2026-12-03',title:'CM pack: trend score without the label word',items:[
   'In the CM pack KPI grid, the trend score shows the bars and the number only (e.g. "4"), without "Sustained", "Not met" and so on. The label still appears when you hover over the bars.']},
  {version:'2.18',date:'2026-12-03',title:'One "Contracts that need your attention" table',items:[

@@ -95,6 +95,10 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.12',date:'2026-12-03',title:'One date label, one word for repeat reds, correct plurals',items:[
+  'The top bar and sidebar both read "October 2026 pack" instead of "Pack as at 1 Nov 2026" and "Pack data · Oct 26". The CM pack still names the review month shown.',
+  'Repeat failures use one term, "Persistent" (red three reviews running). "Red twice" is gone from Needs your attention, Key actions and the assistant.',
+  'Singular and plural fixed: "1 action", "1 contract manager in view", "1 team member has…".']},
  {version:'2.11',date:'2026-12-03',title:'Internal pack note removed',items:[
   'CM pack: removed the note "Marked \'possibly remove\' in the pack" under OP004 CM & contract support meetings. It was an internal pack comment, not information about performance.']},
  {version:'2.10',date:'2026-12-03',title:'Traffic lights replace G / A / R letters',items:[

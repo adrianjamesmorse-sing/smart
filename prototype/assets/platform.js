@@ -2,7 +2,7 @@
 (function(){'use strict';const modules={0:function(module,exports,__require){
 const React = __require(1); const {useState,useEffect,useRef}=React;
 const {KPIS,SECTIONS,GROUPS,CHANGELOG,SCORE_LABELS}=__require(2);
-const {sum,avg,pct,money,shortMoney,monthLabel,monthLong,niceDate,norm,initials,DEFAULT_WEIGHTS,sectionKpis,monthsOf,latest,prevMonth,cmById,reviewed,reviewedMonths,kpiScore4,sectionScore4,overall4,scoreLabel,sectionPct,cumPct,lastReviewed,scopeCms,tree,teamOf,agencyOf,portfolio,rollup,series,redRun,derivedActions,explain,evidence,movers,ask,SUGGESTED}=__require(3);
+const {sum,avg,pct,money,shortMoney,monthLabel,monthLong,niceDate,norm,initials,DEFAULT_WEIGHTS,sectionKpis,monthsOf,latest,prevMonth,cmById,reviewed,reviewedMonths,kpiScore4,sectionScore4,overall4,scoreLabel,sectionPct,cumPct,lastReviewed,scopeCms,tree,teamOf,agencyOf,nextMonth,impact,impactLabel,portfolio,rollup,series,redRun,derivedActions,explain,evidence,movers,ask,SUGGESTED}=__require(3);
 const {open}=__require(4);
 const h=React.createElement;
 const cx=(...s)=>s.filter(Boolean).join(' ');
@@ -85,7 +85,8 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  const [weights,setWeights]=useState(DEFAULT_WEIGHTS);
  const [assign,setAssign]=useState({});
  const [adminTab,setAdminTab]=useState('Profile groups');
- const [statuses,setStatuses]=useState({});
+ const [plans,setPlansRaw]=useState(()=>{try{return JSON.parse(globalThis.localStorage?.getItem('smart.plans.v1')||'{}')||{};}catch{return {};}});
+ const setPlan=(id,patch)=>setPlansRaw(p=>{const n={...p,[id]:{...(p[id]||{}),...patch}};try{globalThis.localStorage?.setItem('smart.plans.v1',JSON.stringify(n));}catch{}return n;});
  const [orgQ,setOrgQ]=useState('');
  const [orgFocus,setOrgFocus]=useState(undefined);
  const [orgMode,setOrgMode]=useState('line');
@@ -122,12 +123,16 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  const cms=allScope.filter(c=>!cmF||c.id===cmF);
  const single=cms.length===1;
  const rows=portfolio(D,cms,M,weights),ru=rollup(rows),ruPrev=prev?rollup(portfolio(D,cms,prev,weights)):null;
- const acts=derivedActions(D,cms,M).map(a=>({...a,status:statuses[a.id]||a.status}));
+ const logged_=D?.loggedActions||[];
+ const planFor=a=>{const saved=plans[a.id]||{},re=new RegExp('(^|[^\\w.])'+a.code.replace('.','\\.')+'($|[^\\w.])','i'),l=logged_.find(x=>x.cmId===a.cmId&&x.kpi&&re.test(String(x.kpi)))||{};const due=l.due&&/^\d{4}-\d{2}/.test(l.due)?l.due.slice(0,7):null;
+  return {owner:saved.owner??l.owner??a.cm,due:saved.due??due??nextMonth(a.month),note:saved.note??l.text??'',status:saved.status??(l.status&&['Open','In progress','Done'].includes(l.status)?l.status:a.status)};};
+ const acts=derivedActions(D,cms,M).map(a=>{const p=planFor(a);return {...a,plan:p,status:p.status};});
+ const planMap=Object.fromEntries(acts.map(a=>[a.id,a.plan]));
  const fin=finTotals(D,cms),wf=wfTotals(D,cms,bradT);
  const nav=[['overview','grid','My overview'],['review','pack','CM pack'],['actions','action','Key actions'],['trends','trend','Trends'],['finance','coin','Finance'],['people','people','People'],['org','org','Org chart']];
  const go=p=>{setPage(p);setMenu(false);setWhy(null);};
  const openCm=id=>{setCmF(id);go('review');};
- const askAI=text=>{const t=(text||q).trim();if(!t)return;const a=ask(D,user,t,weights);setThread(th=>[...th,{q:t,a}]);setQ('');setAiOpen(true);setWhy(null);};
+ const askAI=text=>{const t=(text||q).trim();if(!t)return;const a=ask(D,user,t,weights,planMap);setThread(th=>[...th,{q:t,a}]);setQ('');setAiOpen(true);setWhy(null);};
  const ex=examples(D);
  function table(headers,body){return h('div',{className:'table-wrap'},h('table',null,h('thead',null,h('tr',null,headers.map((x,i)=>h('th',{key:i},x)))),h('tbody',null,body)));}
  function sectionTitle(title,subtitle,right){return h('div',{className:'section-head'},h('div',null,h('h2',null,title),subtitle&&h('p',{className:'muted'},subtitle)),right);}
@@ -144,7 +149,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
    h(Signal,{label:'Open actions',value:open_.length,segments:[[open_.length-red.filter(a=>a.status!=='Done').length,'warn'],[red.filter(a=>a.status!=='Done').length,'bad']],caption:persistent.length+' persistent · '+hseRed.length+' HSE red',tone:persistent.length?'adverse':'',onClick:()=>go('actions')}),
    h(Signal,{label:'E-learning modules outstanding',value:wf.elearn||0,segments:[[Math.max(0,(wf.headcount||0)-(wf.elearnPeople||0)),'ok'],[wf.elearnPeople||0,'warn']],caption:(wf.elearnPeople||0)+' of '+(wf.headcount||0)+' people',onClick:()=>go('people')})),
   h('div',{className:'overview-columns'},h('section',{className:'panel'},sectionTitle('Needs your attention',null,h(Badge,{tone:'neutral'},acts.length+(acts.length===1?' action':' actions'))),
-    acts.length?h('div',{className:'exceptions'},acts.slice(0,6).map((a,i)=>h('button',{key:a.id,type:'button',className:'exception-row',style:{animationDelay:i*60+'ms'},onClick:()=>setWhy(a),'aria-label':'Why '+a.cm+' '+a.code},h('span',{className:cx('exception-index',(a.run>=3||a.kpi.section==='HSE')&&'critical')},String(i+1).padStart(2,'0')),h('div',{className:'exception-main'},h('b',null,a.code+' '+a.kpi.title+(a.run>=3?' · Persistent':'')),h('span',null,a.cm+' · '+monthLabel(a.month))),h(TrafficLight,{state:a.value<.5?'red':'amber'}),h(Icon,{name:'chevron',size:16})))):h('div',{className:'exceptions'},h('div',{className:'exception-row all-green'},h('div',{className:'exception-main'},h('b',null,'No warnings'),h('span',null,'All KPIs green in '+monthLong(M))),h(TrafficLight,{state:'green'}))),
+    acts.length?h('div',{className:'exceptions'},acts.slice(0,6).map((a,i)=>h('button',{key:a.id,type:'button',className:'exception-row',style:{animationDelay:i*60+'ms'},onClick:()=>setWhy(a),'aria-label':'Why '+a.cm+' '+a.code},h('span',{className:cx('exception-index',(a.run>=3||a.kpi.section==='HSE')&&'critical')},String(i+1).padStart(2,'0')),h('div',{className:'exception-main'},h('b',null,a.code+' '+a.kpi.title+(a.run>=3?' · Persistent':'')),h('span',null,a.cm+' · '+monthLabel(a.month))),h('span',{className:'impact-chip'},impactLabel(a.impact)),h(TrafficLight,{state:a.value<.5?'red':'amber'}),h(Icon,{name:'chevron',size:16})))):h('div',{className:'exceptions'},h('div',{className:'exception-row all-green'},h('div',{className:'exception-main'},h('b',null,'No warnings'),h('span',null,'All KPIs green in '+monthLong(M))),h(TrafficLight,{state:'green'}))),
     h(Button,{kind:'text',icon:'action',onClick:()=>go('actions')},'All key actions')),
    h('section',{className:'panel'},sectionTitle('Section scores'),h('div',{className:'type-bars'},SECTIONS.map((s,i)=>{const v=ru.sections[s.key];return h('div',{className:'type-bar',key:s.key},h('div',{className:'split'},h('b',null,s.long),h('span',{className:v!=null&&v<.75?'negative':'positive'},pct(v))),h('div',{className:'tbar'},h('span',{className:v!=null&&v<.75?'below':'',style:{width:Math.round((v||0)*100)+'%',animationDelay:i*120+'ms'}})),h('small',{className:'muted'},'Trend score '+(avg(rows.filter(r=>r.reviewed).map(r=>sectionScore4(D,r.cm,s.key,M)))??0).toFixed(1)+' of 4'));})),h(Button,{kind:'text',icon:'pack',onClick:()=>go('review')},'Open the CM pack'))),
   h('section',{className:'panel'},sectionTitle('Contract pulse',null,h(Button,{kind:'text',onClick:()=>go('trends')},'Trends',h(Icon,{name:'arrow',size:14}))),
@@ -166,8 +171,9 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
   return h('div',{className:'page-content'},sectionTitle('Key actions'),
    h('div',{className:'stats-grid small-stats'},h(Stat,{label:'Red',value:acts.filter(a=>a.value<.5).length,tone:'adverse'}),h(Stat,{label:'Amber',value:acts.filter(a=>a.value>=.5).length}),h(Stat,{label:'Persistent',value:acts.filter(a=>a.run>=3).length,detail:'Red three reviews running'}),h(Stat,{label:'Done',value:acts.filter(a=>a.status==='Done').length})),
    h('div',{className:'list-toolbar'},h('div',{className:'segmented'},['All','Not done','Persistent','HSE','Done'].map(s=>h('button',{key:s,type:'button',className:cx(actionState===s&&'active'),onClick:()=>setActionState(s)},s))),h('input',{className:'search-input',placeholder:'Search actions or CM…','aria-label':'Search actions',value:actionQuery,onChange:e=>setActionQuery(e.target.value)})),
-   h('section',{className:'panel'},shown.length?table(['Action','Contract manager','Review','Severity','Status',''],shown.slice(0,150).map(a=>h('tr',{key:a.id},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>setWhy(a)},a.code+' · '+a.title),h('small',null,a.kpi.tab+' tab')),h('td',null,a.cm),h('td',null,monthLabel(a.month)),h('td',null,h(TrafficLight,{state:a.value<.5?'red':'amber'}),a.run>=3?h('small',null,'Persistent'):null),
-    h('td',null,h('select',{value:a.status,'aria-label':'Status for '+a.cm+' '+a.code,onChange:e=>setStatuses({...statuses,[a.id]:e.target.value})},['Open','In progress','Done'].map(s=>h('option',{key:s},s)))),h('td',null,whyBtn(a))))):h(Empty,{title:'No matching actions'})));}
+   h('section',{className:'panel'},shown.length?h(React.Fragment,null,table(['Action','Contract manager','Severity','Owner','Due','Note','Status',''],shown.slice(0,150).map(a=>{const late=a.status!=='Done'&&a.plan.due&&a.plan.due<M;return h('tr',{key:a.id},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>setWhy(a)},a.code+' · '+a.title),h('small',null,monthLabel(a.month)+' review')),h('td',null,a.cm),h('td',null,h(TrafficLight,{state:a.value<.5?'red':'amber'}),h('small',null,impactLabel(a.impact)),a.run>=3?h('small',null,'Persistent'):null),
+    h('td',null,a.plan.owner||'–'),h('td',{className:late?'negative':''},a.plan.due?monthLabel(a.plan.due)+(late?' · overdue':''):'–'),h('td',null,a.plan.note?h('span',{className:'plan-note'},a.plan.note):h('span',{className:'muted'},'–')),
+    h('td',null,h('select',{value:a.status,'aria-label':'Status for '+a.cm+' '+a.code,onChange:e=>setPlan(a.id,{status:e.target.value})},['Open','In progress','Done'].map(s=>h('option',{key:s},s)))),h('td',null,whyBtn(a,'Plan')));})),h('p',{className:'caption plan-saved'},'Plans are saved on this device only.')):h(Empty,{title:'No matching actions'})));}
 
  function trends(){const defs={cum:'Cumulative',...Object.fromEntries(SECTIONS.map(s=>[s.key,s.long]))},key=defs[trendKey]?trendKey:'cum';
   const ser=series(D,cms,months).filter(s=>s.m<=M).map(s=>({period:s.m,value:(key==='cum'?s.cum:s.sections[key])})).filter(s=>s.value!=null).map(s=>({...s,value:s.value*100}));
@@ -282,13 +288,23 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
   if(adminTab==='Changelog')content=h('section',{className:'panel'},sectionTitle('Changelog','What changed from one version to the next.'),CHANGELOG.map(c=>h('article',{key:c.version,className:'drawer-note changelog-entry'},h('div',{className:'split'},h('b',null,'v'+c.version+' · '+c.title),h('small',null,niceDate(c.date))),h('ul',null,c.items.map((t,i)=>h('li',{key:i},t))))));
   return h('div',{className:'page-content'},sectionTitle('Administration','Profile groups, scoring rules, data sources and version history.'),h('div',{className:'tab-strip',role:'tablist'},tabs.map(t=>h('button',{key:t,type:'button',role:'tab','aria-selected':adminTab===t,className:cx(adminTab===t&&'active'),onClick:()=>setAdminTab(t)},t.toUpperCase()))),content);}
 
+ function planBlock(w){const a=acts.find(x=>x.id===w.id);if(!a)return null;const p=a.plan,team=(()=>{const c=cmById(D,a.cmId);return c?[c.name,...teamOf(D,c).map(e=>e.name).filter(Boolean)]:[];})();
+  return h('div',{className:'plan-block'},h('div',{className:'section-head'},h('h3',null,'Plan')),
+   h('div',{className:'plan-grid'},
+    h('label',{className:'plan-field'},h('span',null,'Owner'),h('input',{list:'plan-owners-'+a.cmId,value:p.owner||'','aria-label':'Owner for '+a.code,onChange:e=>setPlan(a.id,{owner:e.target.value})}),h('datalist',{id:'plan-owners-'+a.cmId},team.map((n,i)=>h('option',{key:i,value:n})))),
+    h('label',{className:'plan-field'},h('span',null,'Due'),h('input',{type:'month',value:p.due||'','aria-label':'Due month for '+a.code,onChange:e=>setPlan(a.id,{due:e.target.value})})),
+    h('label',{className:'plan-field'},h('span',null,'Status'),h('select',{value:p.status,'aria-label':'Plan status for '+a.code,onChange:e=>setPlan(a.id,{status:e.target.value})},['Open','In progress','Done'].map(s=>h('option',{key:s},s)))),
+    h('label',{className:'plan-field wide'},h('span',null,'Note'),h('input',{value:p.note||'',placeholder:'What will be done',maxLength:160,'aria-label':'Note for '+a.code,onChange:e=>setPlan(a.id,{note:e.target.value})}))),
+   h('p',{className:'caption'},'Saved on this device only. Due defaults to the next review month.'));}
+
  function whyDrawer(){if(!why)return null;const k=why.kpi,v=why.value,e=v!=null&&v<1?explain(D,why):null,cm=cmById(D,why.cmId),ev=e?e.evidence:evidence(D,cm,k.code);
   return h('div',{className:'drawer-overlay',onMouseDown:x=>{if(x.target===x.currentTarget)setWhy(null);}},h('aside',{className:'drawer',role:'dialog','aria-modal':true,'aria-label':'Why this action',onKeyDown:x=>{if(x.key==='Escape')setWhy(null);}},
    h('div',{className:'drawer-top'},h('span',{className:'eyebrow'},(e?'AI INSIGHT / ':'')+k.code+' / '+(SECTIONS.find(s=>s.key===k.section)?.long||'').toUpperCase()),h(Button,{kind:'ghost',icon:'close','aria-label':'Close detail',onClick:()=>setWhy(null)})),
    h('h2',null,k.title),h('p',{className:'muted'},why.cm+' · '+monthLong(why.month)),
-   h('div',{className:'drawer-value'},h('strong',null,v==null?'Not scored':v>=1?'Green':v>=.5?'Amber':'Red'),h(ScorePips,{score:why.score})),
+   h('div',{className:'drawer-value'},h('div',{className:'dv-main'},v!=null&&h(TrafficLight,{state:v>=1?'green':v>=.5?'amber':'red'}),h('strong',null,v==null?'Not scored':v>=1?'Met':v>=.5?'Partly met':'Not met')),h(ScorePips,{score:why.score})),
+   v!=null&&v<1&&h('p',{className:'dv-impact'},impactLabel(impact(k.code,v))+(why.run>=3?' · Persistent':'')),
    h('div',{className:'source-box'},h('b',null,'THE RULE, FROM THE PACK'),h('p',{className:'tl-rule'},h(TrafficLight,{state:'green'}),h('span',null,'Met (1 point): '+k.g)),k.a&&h('p',{className:'tl-rule'},h(TrafficLight,{state:'amber'}),h('span',null,'Partly met (0.5): '+k.a)),h('p',{className:'tl-rule'},h(TrafficLight,{state:'red'}),h('span',null,'Not met (0): '+k.r)),h('small',null,'Source: '+k.source+' · '+k.tab+' tab · owner '+(k.owner||'–'))),
-   e&&h(React.Fragment,null,h('div',{className:'section-head'},h('h3',null,'Why this is an action')),h('ul',{className:'why-facts'},e.facts.map((f,i)=>h('li',{key:i},f))),h('div',{className:'info-block'},h(Icon,{name:'spark'}),h('p',null,h('b',null,'What gets it back to green. '),e.next))),
+   e&&h(React.Fragment,null,h('div',{className:'section-head'},h('h3',null,'Why this is an action')),h('ul',{className:'why-facts'},e.facts.map((f,i)=>h('li',{key:i},f))),h('div',{className:'info-block'},h(Icon,{name:'spark'}),h('p',null,h('b',null,'What gets it back to green. '),e.next)),planBlock(why)),
    ev?.summary&&!e&&h('p',{className:'caption'},ev.summary),
    ev?.rows?.length?h(React.Fragment,null,h('div',{className:'section-head'},h('h3',null,'Evidence from the pack')),table(ev.cols,ev.rows.map((r,i)=>h('tr',{key:i},r.map((c,j)=>h('td',{key:j},c)))))):null,
    e&&h('p',{className:'caption'},'Sources: '+e.source.join(', ')),
@@ -1039,6 +1055,12 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.13',date:'2026-12-03',title:'Plans on actions, cost of each warning, clearer Why? header',items:[
+  'Each action has a plan: owner (defaults to the contract manager), due month (defaults to the next review month), status and a one-line note. Edit it in the Why? panel; Key actions shows Owner, Due and Note columns and flags overdue items. Actions logged in the pack pre-fill the plan.',
+  'Plans are saved on this device only (no shared backend in the prototype).',
+  'Needs your attention, Key actions and the Why? panel show what each warning costs, using the pack\'s own maths, e.g. "−20% HSE · −3.3% overall". The ranking is unchanged.',
+  'Why? panel: the large "Red" is replaced by the traffic light and "Not met", "Partly met" or "Met".',
+  'The assistant\'s CM summary lists the plan for each warning, so it can be used in the review meeting.']},
  {version:'2.12',date:'2026-12-03',title:'One date label, one word for repeat reds, correct plurals',items:[
   'The top bar and sidebar both read "October 2026 pack" instead of "Pack as at 1 Nov 2026" and "Pack data · Oct 26". The CM pack still names the review month shown.',
   'Repeat failures use one term, "Persistent" (red three reviews running). "Red twice" is gone from Needs your attention, Key actions and the assistant.',
@@ -1146,6 +1168,11 @@ const sectionKpis=sec=>KPIS.filter(k=>k.section===sec);
 const monthsOf=D=>D.meta.months;
 const latest=D=>D.meta.latest;
 const prevMonth=(D,m)=>{const ms=monthsOf(D),i=ms.indexOf(m);return i>0?ms[i-1]:null;};
+const nextMonth=m=>{if(!m)return null;let y=+m.slice(0,4),n=+m.slice(5,7)+1;if(n>12){n=1;y++;}return y+'-'+String(n).padStart(2,'0');};
+const SEC_SHORT={HSE:'HSE',HR:'People',OP:'Ops',F:'Finance'};
+// What a non-green KPI costs: points lost over the section's KPI count, and over all 30 KPIs.
+function impact(code,value){const k=KPIS.find(x=>x.code===code);if(!k||value==null||value>=1)return null;const lost=1-value;return {sec:lost/sectionKpis(k.section).length,cum:lost/KPIS.length,section:SEC_SHORT[k.section]};}
+const impactLabel=i=>i?'−'+(i.sec*100).toFixed(i.sec*100%1?1:0)+'% '+i.section+' · −'+(i.cum*100).toFixed(1)+'% overall':'';
 const cmById=(D,id)=>D.cms.find(c=>c.id===id);
 const reviewed=(cm,m)=>{const k=cm.kpi?.[m];if(k&&Object.values(k).some(v=>v>0))return true;const s=cm.months?.[m];return !!(s&&s.cum>0);};
 const reviewedMonths=(D,cm,upTo)=>monthsOf(D).filter(m=>(!upTo||m<=upTo)&&reviewed(cm,m));
@@ -1231,7 +1258,7 @@ function derivedActions(D,cms,m=latest(D)){
    const s4=kpiScore4(D,cm,k.code,lm),run=redRun(D,cm,k.code,lm);
    out.push({id:cm.id+':'+k.code,cmId:cm.id,cm:cm.name,code:k.code,kpi:k,month:lm,value:v,score:s4,run,
     priority:(v<.5?2:1)+(run>=3?2:run===2?1:0)+(k.section==='HSE'?1:0),
-    title:(v<.5?'Fix ':'Close out ')+k.title.toLowerCase(),status:'Open'});}
+    title:(v<.5?'Fix ':'Close out ')+k.title.toLowerCase(),status:'Open',impact:impact(k.code,v)});}
  }
  return out.sort((a,b)=>b.priority-a.priority||a.cm.localeCompare(b.cm));
 }
@@ -1288,7 +1315,7 @@ function findNames(D,q){
  return hit;
 }
 const SUGGESTED=['Who needs attention first this month?','Which CMs have been red on the same KPI three reviews running?','Why is HSE003 failing across the business?','Who improved most since May?','Where will my portfolio be in three months?','Which KPIs fail most often?'];
-function ask(D,user,q,w=DEFAULT_WEIGHTS){
+function ask(D,user,q,w=DEFAULT_WEIGHTS,plans={}){
  const cms=scopeCms(D,user),m=latest(D),t=norm(q).replace(/'/g,''),names=findNames(D,q);
  const rows=portfolio(D,cms,m,w).filter(r=>r.reviewed);
  const sec=Object.keys(SEC_WORDS).find(k=>SEC_WORDS[k].test(t));
@@ -1303,7 +1330,7 @@ function ask(D,user,q,w=DEFAULT_WEIGHTS){
  if(cmHit&&(/\bwhy\b|explain|summar|how is|how are|tell me/.test(t)||names.length===1)){const c=cmHit.item;const lm=lastReviewed(D,c,m);if(!lm)return {text:`${c.name} has no completed review in the pack.`,cite:['Summary tab']};
   const acts=derivedActions(D,[c],m);const pr=projection(D,c,lm);
   return {text:`${c.name} (${c.contracts||'contracts not listed'}; BUD ${c.bud}, Op'D ${c.opd}) scored ${pct(cumPct(c,lm),1)} cumulative in ${monthLong(lm)}: HSE ${pct(sectionPct(c,'HSE',lm))}, HR ${pct(sectionPct(c,'HR',lm))}, Ops ${pct(sectionPct(c,'OP',lm))}, Finance ${pct(sectionPct(c,'F',lm))}. 0–4 score ${(overall4(D,c,lm,w)??0).toFixed(1)} (${scoreLabel(overall4(D,c,lm,w))}). ${acts.length} KPIs not green${acts.length?', led by '+acts.slice(0,3).map(a=>a.code).join(', '):''}.${pr?` Trend ${pr.direction}; about ${pct(pr.proj)} in three months if nothing changes.`:''}`,
-   table:{cols:['KPI','Score','Why it matters'],rows:acts.slice(0,8).map(a=>[a.code+' '+a.kpi.title,a.value>=.5?'Amber':'Red',a.run>=3?'Persistent':'This month'])},cite:cite('Summary tab','Scoring Matrix tab')};}
+   table:{cols:['KPI','Score','Plan'],rows:acts.slice(0,8).map(a=>{const p=plans[a.id];return [a.code+' '+a.kpi.title,(a.value>=.5?'Amber':'Red')+(a.run>=3?' · Persistent':''),p?[p.owner&&'Owner '+p.owner,p.due&&'due '+monthLabel(p.due),p.note,p.status&&p.status!=='Open'&&p.status].filter(Boolean).join(' · '):'No plan yet'];})},cite:cite('Summary tab','Scoring Matrix tab')};}
  if(/forecast|trajector|predict|three months|next quarter|where will|carry on/.test(t)){const ps=cms.map(c=>({c,p:projection(D,c,m)})).filter(x=>x.p&&reviewed(x.c,m));const falling=ps.filter(x=>x.p.direction==='down').sort((a,b)=>a.p.slope-b.p.slope);const now=avg(ps.map(x=>x.p.last)),later=avg(ps.map(x=>x.p.proj));
   return {text:`If current trends continue, the average cumulative score ${scopeTxt} moves from ${pct(now)} to about ${pct(later)} in three months. ${falling.length} CMs are on a falling trend${falling.length?'; steepest: '+falling.slice(0,3).map(x=>x.c.name).join(', '):''}. This is a straight-line projection over the last four reviews, not a forecast model.`,
    table:{cols:['CM','Now','In 3 months','Trend'],rows:falling.slice(0,8).map(x=>[x.c.name,pct(x.p.last),pct(x.p.proj),(x.p.slope*100).toFixed(1)+' pts/review'])},cite:cite('Summary tab')};}
@@ -1340,6 +1367,9 @@ exports.sectionKpis=sectionKpis;
 exports.monthsOf=monthsOf;
 exports.latest=latest;
 exports.prevMonth=prevMonth;
+exports.nextMonth=nextMonth;
+exports.impact=impact;
+exports.impactLabel=impactLabel;
 exports.cmById=cmById;
 exports.reviewed=reviewed;
 exports.reviewedMonths=reviewedMonths;

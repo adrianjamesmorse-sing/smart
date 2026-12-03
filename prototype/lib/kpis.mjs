@@ -95,6 +95,12 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.13',date:'2026-12-03',title:'Plans on actions, cost of each warning, clearer Why? header',items:[
+  'Each action has a plan: owner (defaults to the contract manager), due month (defaults to the next review month), status and a one-line note. Edit it in the Why? panel; Key actions shows Owner, Due and Note columns and flags overdue items. Actions logged in the pack pre-fill the plan.',
+  'Plans are saved on this device only (no shared backend in the prototype).',
+  'Needs your attention, Key actions and the Why? panel show what each warning costs, using the pack\'s own maths, e.g. "−20% HSE · −3.3% overall". The ranking is unchanged.',
+  'Why? panel: the large "Red" is replaced by the traffic light and "Not met", "Partly met" or "Met".',
+  'The assistant\'s CM summary lists the plan for each warning, so it can be used in the review meeting.']},
  {version:'2.12',date:'2026-12-03',title:'One date label, one word for repeat reds, correct plurals',items:[
   'The top bar and sidebar both read "October 2026 pack" instead of "Pack as at 1 Nov 2026" and "Pack data · Oct 26". The CM pack still names the review month shown.',
   'Repeat failures use one term, "Persistent" (red three reviews running). "Red twice" is gone from Needs your attention, Key actions and the assistant.',

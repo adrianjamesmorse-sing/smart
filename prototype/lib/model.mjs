@@ -21,6 +21,11 @@ export const sectionKpis=sec=>KPIS.filter(k=>k.section===sec);
 export const monthsOf=D=>D.meta.months;
 export const latest=D=>D.meta.latest;
 export const prevMonth=(D,m)=>{const ms=monthsOf(D),i=ms.indexOf(m);return i>0?ms[i-1]:null;};
+export const nextMonth=m=>{if(!m)return null;let y=+m.slice(0,4),n=+m.slice(5,7)+1;if(n>12){n=1;y++;}return y+'-'+String(n).padStart(2,'0');};
+const SEC_SHORT={HSE:'HSE',HR:'People',OP:'Ops',F:'Finance'};
+// What a non-green KPI costs: points lost over the section's KPI count, and over all 30 KPIs.
+export function impact(code,value){const k=KPIS.find(x=>x.code===code);if(!k||value==null||value>=1)return null;const lost=1-value;return {sec:lost/sectionKpis(k.section).length,cum:lost/KPIS.length,section:SEC_SHORT[k.section]};}
+export const impactLabel=i=>i?'−'+(i.sec*100).toFixed(i.sec*100%1?1:0)+'% '+i.section+' · −'+(i.cum*100).toFixed(1)+'% overall':'';
 export const cmById=(D,id)=>D.cms.find(c=>c.id===id);
 export const reviewed=(cm,m)=>{const k=cm.kpi?.[m];if(k&&Object.values(k).some(v=>v>0))return true;const s=cm.months?.[m];return !!(s&&s.cum>0);};
 export const reviewedMonths=(D,cm,upTo)=>monthsOf(D).filter(m=>(!upTo||m<=upTo)&&reviewed(cm,m));
@@ -106,7 +111,7 @@ export function derivedActions(D,cms,m=latest(D)){
    const s4=kpiScore4(D,cm,k.code,lm),run=redRun(D,cm,k.code,lm);
    out.push({id:cm.id+':'+k.code,cmId:cm.id,cm:cm.name,code:k.code,kpi:k,month:lm,value:v,score:s4,run,
     priority:(v<.5?2:1)+(run>=3?2:run===2?1:0)+(k.section==='HSE'?1:0),
-    title:(v<.5?'Fix ':'Close out ')+k.title.toLowerCase(),status:'Open'});}
+    title:(v<.5?'Fix ':'Close out ')+k.title.toLowerCase(),status:'Open',impact:impact(k.code,v)});}
  }
  return out.sort((a,b)=>b.priority-a.priority||a.cm.localeCompare(b.cm));
 }
@@ -163,7 +168,7 @@ export function findNames(D,q){
  return hit;
 }
 export const SUGGESTED=['Who needs attention first this month?','Which CMs have been red on the same KPI three reviews running?','Why is HSE003 failing across the business?','Who improved most since May?','Where will my portfolio be in three months?','Which KPIs fail most often?'];
-export function ask(D,user,q,w=DEFAULT_WEIGHTS){
+export function ask(D,user,q,w=DEFAULT_WEIGHTS,plans={}){
  const cms=scopeCms(D,user),m=latest(D),t=norm(q).replace(/'/g,''),names=findNames(D,q);
  const rows=portfolio(D,cms,m,w).filter(r=>r.reviewed);
  const sec=Object.keys(SEC_WORDS).find(k=>SEC_WORDS[k].test(t));
@@ -178,7 +183,7 @@ export function ask(D,user,q,w=DEFAULT_WEIGHTS){
  if(cmHit&&(/\bwhy\b|explain|summar|how is|how are|tell me/.test(t)||names.length===1)){const c=cmHit.item;const lm=lastReviewed(D,c,m);if(!lm)return {text:`${c.name} has no completed review in the pack.`,cite:['Summary tab']};
   const acts=derivedActions(D,[c],m);const pr=projection(D,c,lm);
   return {text:`${c.name} (${c.contracts||'contracts not listed'}; BUD ${c.bud}, Op'D ${c.opd}) scored ${pct(cumPct(c,lm),1)} cumulative in ${monthLong(lm)}: HSE ${pct(sectionPct(c,'HSE',lm))}, HR ${pct(sectionPct(c,'HR',lm))}, Ops ${pct(sectionPct(c,'OP',lm))}, Finance ${pct(sectionPct(c,'F',lm))}. 0–4 score ${(overall4(D,c,lm,w)??0).toFixed(1)} (${scoreLabel(overall4(D,c,lm,w))}). ${acts.length} KPIs not green${acts.length?', led by '+acts.slice(0,3).map(a=>a.code).join(', '):''}.${pr?` Trend ${pr.direction}; about ${pct(pr.proj)} in three months if nothing changes.`:''}`,
-   table:{cols:['KPI','Score','Why it matters'],rows:acts.slice(0,8).map(a=>[a.code+' '+a.kpi.title,a.value>=.5?'Amber':'Red',a.run>=3?'Persistent':'This month'])},cite:cite('Summary tab','Scoring Matrix tab')};}
+   table:{cols:['KPI','Score','Plan'],rows:acts.slice(0,8).map(a=>{const p=plans[a.id];return [a.code+' '+a.kpi.title,(a.value>=.5?'Amber':'Red')+(a.run>=3?' · Persistent':''),p?[p.owner&&'Owner '+p.owner,p.due&&'due '+monthLabel(p.due),p.note,p.status&&p.status!=='Open'&&p.status].filter(Boolean).join(' · '):'No plan yet'];})},cite:cite('Summary tab','Scoring Matrix tab')};}
  if(/forecast|trajector|predict|three months|next quarter|where will|carry on/.test(t)){const ps=cms.map(c=>({c,p:projection(D,c,m)})).filter(x=>x.p&&reviewed(x.c,m));const falling=ps.filter(x=>x.p.direction==='down').sort((a,b)=>a.p.slope-b.p.slope);const now=avg(ps.map(x=>x.p.last)),later=avg(ps.map(x=>x.p.proj));
   return {text:`If current trends continue, the average cumulative score ${scopeTxt} moves from ${pct(now)} to about ${pct(later)} in three months. ${falling.length} CMs are on a falling trend${falling.length?'; steepest: '+falling.slice(0,3).map(x=>x.c.name).join(', '):''}. This is a straight-line projection over the last four reviews, not a forecast model.`,
    table:{cols:['CM','Now','In 3 months','Trend'],rows:falling.slice(0,8).map(x=>[x.c.name,pct(x.p.last),pct(x.p.proj),(x.p.slope*100).toFixed(1)+' pts/review'])},cite:cite('Summary tab')};}

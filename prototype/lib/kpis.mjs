@@ -95,6 +95,14 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.3',date:'2026-12-03',title:'Org chart: reporting line by default, whole organisation on demand',items:[
+  'Opens on your reporting line, like the Teams org chart: your managers up to the top, your peers alongside (you highlighted), your direct reports below.',
+  'Select anyone to move to them. Their managers stay visible above, so no one disappears into a breadcrumb.',
+  '"Whole organisation" shows everyone at once: Op\'Ds and BUDs across, CMs and teams down. Expand or collapse any box, expand all, zoom in and out.',
+  'Every profile box is the same size. Titles wrap onto two lines. Manager boxes show the employed / agency / vacant mix and the CM\'s 0–4 score.',
+  'Direct reports can be filtered: all, employed, agency, vacant. Search finds anyone by name or role and jumps to them.',
+  'The chart shows the full hierarchy for every profile, as a company directory would. Score, action and finance figures stay limited to the profile\'s own scope.',
+  'People HR01 lists directly under a BUD or Op\'D now appear under them.']},
  {version:'2.2',date:'2026-12-03',title:'Org chart as circles, with agency cover and Bradford Factor',items:[
   'Org chart rebuilt as circles: Op\'D → BUD → contract manager → team. Select a circle to go down a level; breadcrumbs go back up.',
   'Each manager circle has a ring showing the make-up of the teams below: employed, agency cover and vacancies.',

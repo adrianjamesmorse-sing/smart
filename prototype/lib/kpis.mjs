@@ -95,6 +95,10 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.8',date:'2026-12-03',title:'Traffic lights in "Needs your attention"',items:[
+  'Each item shows a traffic light (red or amber lit) instead of the words Red and Amber.',
+  'With no red or amber KPIs, the panel shows "No warnings" with the green light lit.',
+  'E-learning card: the bar now shows people with modules outstanding against the team, matching its caption ("N of M people").']},
  {version:'2.7',date:'2026-12-03',title:'Shorter labels',items:[
   'My overview: the summary line, contract score label and card captions are shorter. Repeated counts and tab codes are gone, and vacancies no longer appear on the e-learning card.',
   'Section bars show only the trend score. The % sits next to each bar.',

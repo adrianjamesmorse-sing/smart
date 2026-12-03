@@ -328,3 +328,6 @@ button.org-card:hover{border-color:#c9d3ad;background:#fafbf7}.org-card.top{back
 .ot-kids.v .ot-kids.v{margin-left:0}
 @media (max-width:560px){.ot-card,.ot-more{--w:100%;width:100%;flex-basis:100%}.ot-chain,.ot-step{width:100%}.ot-search{margin-left:0;width:100%}.ot-canvas .ot-card{--w:236px;width:236px}}
 .ot-node>.ot-card{flex:none}
+
+/* v2.8 traffic light */
+.tlight{display:inline-flex;gap:4px;align-items:center;padding:4px 6px;border-radius:999px;background:#f1f2ec;flex-shrink:0}.tlight i{width:10px;height:10px;border-radius:50%;background:#dcdfd5}.tlight i.red.on{background:#c0503d;box-shadow:0 0 0 3px rgba(192,80,61,.18)}.tlight i.amber.on{background:#dfa526;box-shadow:0 0 0 3px rgba(223,165,38,.2)}.tlight i.green.on{background:#8fb339;box-shadow:0 0 0 3px rgba(143,179,57,.22)}.exception-row.all-green{cursor:default}

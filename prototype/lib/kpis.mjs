@@ -95,6 +95,8 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.23',date:'2026-12-03',title:'Key actions: traffic-light summary cards',items:[
+  'The four cards at the top of Key actions use the traffic light instead of the words Red and Amber: Not met (KPIs to fix), Partly met (KPIs to close out), Persistent (not met three reviews running) and Done (of all actions).']},
  {version:'2.22',date:'2026-12-03',title:'Key actions: click any row',items:[
   'Each row in Key actions opens the side panel with the rule, the facts and the plan. Rows highlight on hover and end with an arrow.',
   'The "Plan" column is removed; clicking the row does the same. The status drop-down still works in place.']},

@@ -168,7 +168,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
 
  function actionPage(){const shown=acts.filter(a=>(actionState==='All'||actionState==='Not done'&&a.status!=='Done'||actionState==='Persistent'&&a.run>=3||actionState==='HSE'&&a.kpi.section==='HSE'||actionState==='Done'&&a.status==='Done')&&(a.cm+' '+a.code+' '+a.kpi.title).toLowerCase().includes(actionQuery.toLowerCase()));
   return h('div',{className:'page-content'},sectionTitle('Key actions'),
-   h('div',{className:'stats-grid small-stats'},h(Stat,{label:'Red',value:acts.filter(a=>a.value<.5).length,tone:'adverse'}),h(Stat,{label:'Amber',value:acts.filter(a=>a.value>=.5).length}),h(Stat,{label:'Persistent',value:acts.filter(a=>a.run>=3).length,detail:'Red three reviews running'}),h(Stat,{label:'Done',value:acts.filter(a=>a.status==='Done').length})),
+   h('div',{className:'stats-grid small-stats'},...((L=>[h(Stat,{key:'r',label:L('red','Not met'),value:acts.filter(a=>a.value<.5).length,detail:'KPIs to fix',tone:'adverse'}),h(Stat,{key:'a',label:L('amber','Partly met'),value:acts.filter(a=>a.value>=.5).length,detail:'KPIs to close out'}),h(Stat,{key:'p',label:L('red','Persistent'),value:acts.filter(a=>a.run>=3).length,detail:'Not met three reviews running'}),h(Stat,{key:'d',label:L('green','Done'),value:acts.filter(a=>a.status==='Done').length,detail:'of '+acts.length+(acts.length===1?' action':' actions')})])((st,t)=>h('span',{className:'stat-light'},h(TrafficLight,{state:st}),t)))),
    h('div',{className:'list-toolbar'},h('div',{className:'segmented'},['All','Not done','Persistent','HSE','Done'].map(s=>h('button',{key:s,type:'button',className:cx(actionState===s&&'active'),onClick:()=>setActionState(s)},s))),h('input',{className:'search-input',placeholder:'Search actions or CM…','aria-label':'Search actions',value:actionQuery,onChange:e=>setActionQuery(e.target.value)})),
    h('section',{className:'panel'},shown.length?h(React.Fragment,null,table(['Action','Contract manager','Severity','Owner','Due','Note','Status'],shown.slice(0,150).map(a=>{const late=a.status!=='Done'&&a.plan.due&&a.plan.due<M;return h('tr',{key:a.id,className:'row-link',onClick:()=>setWhy(a),title:'Open the plan for '+a.code},h('td',null,h('button',{type:'button',className:'cell-link','aria-label':'Why '+a.cm+' '+a.code,onClick:e=>{e.stopPropagation?.();setWhy(a);}},a.code+' · '+a.title),h('small',null,monthLabel(a.month)+' review')),h('td',null,a.cm),h('td',null,h(TrafficLight,{state:a.value<.5?'red':'amber'}),h('small',null,impactLabel(a.impact)),a.run>=3?h('small',null,'Persistent'):null),
     h('td',null,a.plan.owner||'–'),h('td',{className:late?'negative':''},a.plan.due?monthLabel(a.plan.due)+(late?' · overdue':''):'–'),h('td',null,a.plan.note?h('span',{className:'plan-note'},a.plan.note):h('span',{className:'muted'},'–')),
@@ -1058,6 +1058,8 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.23',date:'2026-12-03',title:'Key actions: traffic-light summary cards',items:[
+  'The four cards at the top of Key actions use the traffic light instead of the words Red and Amber: Not met (KPIs to fix), Partly met (KPIs to close out), Persistent (not met three reviews running) and Done (of all actions).']},
  {version:'2.22',date:'2026-12-03',title:'Key actions: click any row',items:[
   'Each row in Key actions opens the side panel with the rule, the facts and the plan. Rows highlight on hover and end with an arrow.',
   'The "Plan" column is removed; clicking the row does the same. The status drop-down still works in place.']},

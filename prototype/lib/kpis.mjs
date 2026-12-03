@@ -95,6 +95,11 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.16',date:'2026-12-03',title:'Renewals on My overview; "Contract pulse" renamed',items:[
+  'New "Upcoming contract renewals" panel on My overview, from the F007 renewals list: overdue (red), due within 3 months (amber) or within 6 months (green), soonest first, with days to go.',
+  'The score summary flags how many renewals are overdue or due within 3 months.',
+  '"Contract pulse" is renamed "Scores by contract manager" and gains a "Next renewal" column.',
+  'Renewals marked complete, renewed, signed or closed are not flagged. Renewal dates come from the pack and may be incomplete.']},
  {version:'2.15',date:'2026-12-03',title:'Larger text',items:[
   'Body text, tables, captions, labels and buttons are 1–2 px larger on every page (e.g. table text 11 → 13 px, column headings 9 → 11 px). Headings and headline figures are unchanged.']},
  {version:'2.14',date:'2026-12-03',title:'Colour key: "Met"',items:[

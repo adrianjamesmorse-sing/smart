@@ -2,7 +2,6 @@
 <html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
   <meta name="glean-artifact-type" content="dashboards">
   <title>SMART Monthly Pack Flow</title>
   <style>
@@ -343,7 +342,7 @@
       button, [role="button"] { display:none !important; }
     }
   </style>
-<meta name="glean-provenance" content="{&quot;generation_id&quot;:&quot;fe47b996e00e49a5928c81b60fc4861f.35&quot;,&quot;generated_at&quot;:&quot;2026-12-02T10:38:26Z&quot;,&quot;model&quot;:&quot;Glean Assistant 572.141&quot;}"></head>
+<meta name="glean-provenance" content="{&quot;generation_id&quot;:&quot;fe47b996e00e49a5928c81b60fc4861f.36&quot;,&quot;generated_at&quot;:&quot;2026-12-02T16:01:10Z&quot;,&quot;model&quot;:&quot;Glean Assistant 572.141&quot;}"></head>
 <body>
   <main class="dashboard" data-glean-id="dashboard-main">
     <header class="topline" data-glean-id="dashboard-header">
@@ -967,7 +966,7 @@
 
       <div class="exec-bottomline" data-glean-id="exec-bottom-line">
         <p>Preparing the monthly pack takes an estimated 175–230 contract-manager hours a month, plus about 2 days of central build. Across 58 monthly reviews, around 48 hours are spent in 45-minute meetings that can become a tab-by-tab tick-box exercise, leaving too little time for priority concerns. Senior managers also lack a useful cross-business view of trends and outliers. The current Excel model will not scale with growth.</p>
-        <p>Effort, error risk and file load all rise with every new site, contract and CM. Source systems are already slowing extraction.</p>
+        <p>Source-entry errors and data that changes before the review can pull Finance and managers into verification, leaving less time for decisions. Effort, error risk and file load also rise with every new site, contract and CM; source systems are already slowing extraction.</p>
       </div>
 
       <div class="exec-kpis" data-glean-id="exec-kpis">
@@ -984,8 +983,8 @@
           <tr data-glean-id="exec-p1-data-trust">
             <td class="rank">P1</td>
             <td class="issue"><strong>Data cannot be trusted</strong><span class="sev sev-critical">Critical</span></td>
-            <td><ul><li>Finance manually reviews WIP and finds about 40–50 jobs a month with negative margins or costs above expectations/quotes; a similar number of coding errors are also found, with no direct financial impact.</li><li>E-Vision has no data-quality check before extraction; errors are caught during CM reviews. Site-to-manager changes not corrected in the source system can recur in the next month’s pack.</li></ul></td>
-            <td>Most meeting actions are corrections, not commercial decisions. Budgets set up wrongly in the ERP cannot be managed. Scores range from ~100% to ~7% and are not comparable.</td>
+            <td><ul><li>Finance manually reviews WIP and finds about 40–50 jobs a month with negative margins or costs above expectations/quotes; a similar number of coding errors are also found, with no direct financial impact.</li><li>E-Vision has no data-quality check before extraction; contract teams may enter or update information incorrectly, and errors are caught during CM reviews. Correcting them may require the source owner; fixes made only in the pack can recur next month.</li></ul></td>
+            <td>Errors may need correction by the source owner, while Finance may need to verify reported fixes against the source system or cost sheet. This diverts meeting actions from commercial decisions; budgets set up wrongly in the ERP cannot be managed, and scores are not comparable.</td>
           </tr>
           <tr data-glean-id="exec-p2-manual-effort">
             <td class="rank">P2</td>
@@ -1008,14 +1007,14 @@
           <tr data-glean-id="exec-p5-timing">
             <td class="rank">P5</td>
             <td class="issue"><strong>No timely, cross-business view of performance</strong><span class="sev sev-high">High</span></td>
-            <td><ul><li>CMs cannot see their data or act until the monthly pack is compiled and distributed; the pack has no trend analysis.</li><li>Tabs are reviewed in isolation, for example, a high Bradford Factor is not linked to its impact on the sickness budget.</li><li>When a review is a couple of weeks after month-end, CMs may use a newer weekly debt report, so pack figures can differ.</li></ul></td>
+            <td><ul><li>CMs cannot see their data or act until the monthly pack is compiled and distributed; the pack has no trend analysis.</li><li>Tabs are reviewed in isolation, for example, a high Bradford Factor is not linked to its impact on the sickness budget.</li><li>WIP, debt and budget data can change by review time. When someone reports a fix, Finance may need to verify it against the source system or cost sheet; there is not always time to check everything before or during the meeting.</li></ul></td>
             <td>Margin leakage, overdue debt and compliance gaps can be spotted late. Without consolidated management views, leaders have limited visibility into emerging performance issues and opportunities.</td>
           </tr>
           <tr data-glean-id="exec-p6-review-focus">
             <td class="rank">P6</td>
             <td class="issue"><strong>Reviews are a tick-box exercise</strong><span class="sev sev-high">High</span></td>
             <td><ul><li>There are 58 CM review meetings, each 45 minutes long.</li><li>Reviews proceed through the tabs without prioritising major risks.</li></ul></td>
-            <td>Review time is spent completing the pack rather than discussing priority concerns, decisions and actions; risks and opportunities receive too little attention.</td>
+            <td>Review time can be spent working through tabs and resolving data-quality issues instead of discussing contract performance, decisions and actions; priority risks and opportunities receive too little attention.</td>
           </tr>
           <tr data-glean-id="exec-p6-control">
             <td class="rank">P7</td>
@@ -1035,11 +1034,11 @@
       </div>
       <div class="exec-conclusion" data-glean-id="exec-conclusion">
         <h3 class="exec-subhead">Conclusion: change the way of working, not just fix the pain points</h3>
-        <p class="exec-conclusion-lead">The goal is not to fix today’s pain points one by one, but to change ways of working and create a new monthly review process.</p>
+        <p class="exec-conclusion-lead">The desired outcome is a change in ways of working: simpler pack preparation, clear manager and contract-manager accountability during the month, and meetings focused on performance, decisions and actions rather than data quality. If data becomes available more frequently, the review cadence could also change.</p>
         <div class="conc-grid">
           <div class="conc-item" data-glean-id="exec-conclusion-speed"><span class="conc-n">01</span><h4>Faster, simpler pack preparation</h4><p>Cut manual extraction, copy-paste and rebuilds so the pack is ready sooner, with less effort and fewer errors.</p></div>
-          <div class="conc-item" data-glean-id="exec-conclusion-accountability"><span class="conc-n">02</span><h4>Clear manager accountability</h4><p>Give each manager visibility of their own performance and actions, so ownership is explicit and progress is tracked.</p></div>
-          <div class="conc-item" data-glean-id="exec-conclusion-manage"><span class="conc-n">03</span><h4>Review meetings focus on business decisions</h4><p>Managers trust the data from the outset, so review meetings focus on business decisions and actions—not reporting or data quality.</p></div>
+          <div class="conc-item" data-glean-id="exec-conclusion-accountability"><span class="conc-n">02</span><h4>Clear manager accountability</h4><p>Make manager and contract-manager accountability clear throughout the month, with ownership for actions and source-data corrections clearly assigned.</p></div>
+          <div class="conc-item" data-glean-id="exec-conclusion-manage"><span class="conc-n">03</span><h4>Review meetings focus on business decisions</h4><p>With trusted data from the outset, review meetings focus on contract performance, business decisions and actions—not reporting or data-quality checks.</p></div>
         </div>
       </div>
 
@@ -1093,4 +1092,8 @@
     });
   </script>
 
-<footer data-glean-ai-provenance="visible" role="contentinfo">Co-authored with AI from Glean · gen:fe47b996e00e49a5928c81b60fc4861f.35 · 2026-12-02T10:38:26Z</footer></body></html>
+<<<<<<< Updated upstream
+</body></html>
+=======
+<footer data-glean-ai-provenance="visible" role="contentinfo">Co-authored with AI from Glean · gen:fe47b996e00e49a5928c81b60fc4861f.36 · 2026-12-02T16:01:10Z</footer></body></html>
+>>>>>>> Stashed changes

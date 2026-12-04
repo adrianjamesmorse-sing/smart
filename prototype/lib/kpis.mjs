@@ -95,6 +95,11 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.41',date:'2026-12-04',title:'Contract manager action panel: clear and concise',items:[
+  'In My actions, the contract manager\'s action panel now leads with the action itself, then why it is flagged (result, reviews running, target) and what to do.',
+  'Removed the AI additions: peer comparison, score cost, trajectory, pack note, rule box, sources and the "Is this business-wide?" button. The green "What gets it back to green" box stays.',
+  'Records behind the score show as "Items to clear" where the pack has them. Data-quality KPIs are not shown as actions.',
+  'Plan fields no longer overflow the panel. Other profiles keep their current panel.']},
  {version:'2.40',date:'2026-12-04',title:'Key actions: filters in each agenda section',items:[
   'Each agenda section (Health & safety, Operations, Finance, People, Carried over) has its own filters, independent of the others.',
   'Business unit directors filter a section by contract manager; operations directors by business unit, then contract manager (the list narrows to that unit).',

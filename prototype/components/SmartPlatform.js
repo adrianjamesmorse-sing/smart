@@ -6,7 +6,7 @@ import {open} from '../lib/vault.mjs';
 import {viewFor,PROFILE_VIEWS,contractsOf,contractMatch} from '../lib/profiles.mjs';
 import {samePerson} from '../lib/ops.mjs';
 import {opsModules,opsManagers} from './OpsDashboard.js';
-import {opdFinancePage} from './OpdFinance.js';
+import {opdFinancePage,financeCoverage} from './OpdFinance.js';
 import {trendsPage} from './Trends.js';
 const h=React.createElement;
 const cx=(...s)=>s.filter(Boolean).join(' ');
@@ -63,9 +63,10 @@ const pctCell=v=>v==null?h('span',{className:'muted'},'–'):h('span',{className
 
 /* Five example profiles until the real group breakdown is known. Names come from the decrypted data. */
 const ROLES=[['cm','Contract manager'],['bud','Business unit director'],['opd','Operations director'],['central','Central team (Finance, QHSE, People)'],['admin','Administrator']];
-export function examples(D){
+export function examples(D,opdPick=''){
  const t=tree(D),M=latest(D),rev=c=>reviewed(c,M)?1:0;
- const opd=t.find(o=>D.ops&&samePerson(o.name,D.ops.opd))||t.slice().sort((a,b)=>b.buds.reduce((n,x)=>n+x.cms.length,0)-a.buds.reduce((n,x)=>n+x.cms.length,0))[0];
+ // Default Op'D: the one the weekly pack covers (so My operations has data). Admin can pick another for the demo.
+ const opd=(opdPick&&t.find(o=>o.name===opdPick))||t.find(o=>D.ops&&samePerson(o.name,D.ops.opd))||t.slice().sort((a,b)=>b.buds.reduce((n,x)=>n+x.cms.length,0)-a.buds.reduce((n,x)=>n+x.cms.length,0))[0];
  const bud=opd?.buds.slice().sort((a,b)=>sum(b.cms.map(rev))-sum(a.cms.map(rev))||b.cms.length-a.cms.length)[0];
  const cm=bud?.cms.filter(c=>rev(c)&&!/account/i.test(c.title||'')).sort((a,b)=>teamOf(D,b).length-teamOf(D,a).length)[0]||bud?.cms[0];
  return {cm:cm&&{key:'cm',group:'cm',name:cm.name,role:cm.title||'Contract Manager'},bud:bud&&{key:'bud',group:'bud',name:bud.name,role:'Business Unit Director'},opd:opd&&{key:'opd',group:'opd',name:opd.name,role:'Operations Director'},
@@ -107,6 +108,10 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
  const [opsPages,setOpsPages]=useState({});
  const [opsItem,setOpsItem]=useState(null);
  const [opsOpen,setOpsOpen]=useState('');
+ const [finTbl,setFinTbl]=useState({});
+ const [finOpen,setFinOpen]=useState('');
+ const [finItem,setFinItem]=useState(null);
+ const [opdPick,setOpdPick]=useState('');
  const [menu,setMenu]=useState(false);
  const [tr,setTrRaw]=useState({});
  const setTr=p=>setTrRaw(s=>({...s,...p}));
@@ -117,7 +122,7 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
  useEffect(()=>{if(threadRef.current)threadRef.current.scrollTop=threadRef.current.scrollHeight;},[thread,aiOpen]);
  useEffect(()=>{if(typeof window==='undefined'||!document.querySelectorAll)return;const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('[data-count]').forEach(el=>{const key=el.dataset.count,target=Number(key),fmt=FMT[el.dataset.fmt]||FMT.int;if(el.dataset.shown===key)return;const from=Number(el.dataset.shown)||0;el.dataset.shown=key;const node=el.firstChild;if(reduce||!node||node.nodeType!==3||!Number.isFinite(target))return;const final=node.nodeValue,t0=performance.now(),dur=800;const tick=t=>{if(el.dataset.count!==key)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);node.nodeValue=k<1?fmt(from+(target-from)*e):final;if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);});});
 
- const enter=(data,key)=>{const ex=examples(data)[key];if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setBudF('');setCtF('');setPackCm('');setWhy(null);setThread([]);setMonth(null);setOrgFocus(undefined);setOrgMode('line');setOrgOpen({});setOrgQ('');setOpsMgr('');setOpsPages({});setOpsOpen('');setOpsItem(null);setTrRaw({});};
+ const enter=(data,key)=>{const ex=examples(data,opdPick)[key];setFinTbl({});setFinOpen('');setFinItem(null);if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setBudF('');setCtF('');setPackCm('');setWhy(null);setThread([]);setMonth(null);setOrgFocus(undefined);setOrgMode('line');setOrgOpen({});setOrgQ('');setOpsMgr('');setOpsPages({});setOpsOpen('');setOpsItem(null);setTrRaw({});};
  async function signIn(){setPassError('');if(D){enter(D,persona);setPass('');return;}setBusy(true);
   try{const box=typeof window!=='undefined'?window.__SMART_VAULT__:null;if(!box)throw new Error('missing');const data=await open(box,pass.trim());setD(data);setPass('');enter(data,persona);}
   catch(e){setPassError(e.message==='missing'?'The data file did not load. Refresh the page.':'That password is not right. Ask the Singulier team for access.');}setBusy(false);}
@@ -153,7 +158,7 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
  const go=p=>{setPage(p);setMenu(false);setWhy(null);};
  const openCm=id=>{setPackCm(id);go('review');};
  const askAI=text=>{const t=(text||q).trim();if(!t)return;const a=ask(D,user,t,weights,planMap);setThread(th=>[...th,{q:t,a}]);setQ('');setAiOpen(true);setWhy(null);};
- const ex=examples(D);
+ const ex=examples(D,opdPick);
  function table(headers,body){return h('div',{className:'table-wrap'},h('table',null,h('thead',null,h('tr',null,headers.map((x,i)=>h('th',{key:i},x)))),h('tbody',null,body)));}
  function sectionTitle(title,subtitle,right){return h('div',{className:'section-head'},h('div',null,h('h2',null,title),subtitle&&h('p',{className:'muted'},subtitle)),right);}
 
@@ -326,6 +331,8 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
    table(['Group','Sees','Example profile','People in the pack'],GROUPS.map(g=>{const members=people.filter(p=>p.group===g.id),e=Object.values(ex).find(x=>x&&x.group===g.id);return h('tr',{key:g.id},h('td',null,h('b',null,g.name),h('small',null,g.desc)),h('td',null,g.view),h('td',null,e?e.name:'–'),h('td',null,members.length?h('select',{'aria-label':'Assign to '+g.name,value:'',onChange:e=>{if(e.target.value)setAssign({...assign,[e.target.value]:g.id});}},h('option',{value:''},members.length+' people · move someone here…'),people.filter(p=>p.group!==g.id).map(p=>h('option',{key:p.name,value:p.name},p.name))):h('span',{className:'muted'},'None yet')));})));
   if(adminTab==='Profile groups')content=h(React.Fragment,null,content,h('section',{className:'panel'},sectionTitle('Views by profile','Each profile has its own tabs, overview and nav-bar filters, set in lib/profiles.mjs. Changing one profile leaves the others as they are.'),
    table(['Profile','Overview','Tabs','Nav-bar filters'],['cm','bud','opd','central'].map(k=>{const v=PROFILE_VIEWS[k];return h('tr',{key:k},h('td',null,h('b',null,v.label)),h('td',null,v.nav[0].label),h('td',null,v.nav.map(t=>t.label).join(' · ')),h('td',null,v.filters.map(f=>({month:'Review month',cm:'Contract manager',bud:'Business unit director',contract:'Contract'})[f]).join(' · ')));}))));
+  if(adminTab==='Profile groups')content=h(React.Fragment,null,content,h('section',{className:'panel'},sectionTitle('Finance data by operations director','Counts only. The Operations director demo profile uses the one covered by the weekly pack; pick another here to demo its Finance view.'),
+   table(['Operations director','Business units','Contract managers','With finance data','Weekly pack','Demo profile'],financeCoverage(D,tree(D),samePerson).map(o=>{const on=(examples(D,opdPick).opd||{}).name===o.name;return h('tr',{key:o.name},h('td',null,h('b',null,o.name)),h('td',null,o.buds),h('td',null,o.cms),h('td',null,h('span',{className:'renew-cell'},h(TrafficLight,{state:!o.cms?'red':o.withFinance/o.cms>=.8?'green':o.withFinance/o.cms>=.3?'amber':'red'}),o.withFinance+' of '+o.cms)),h('td',null,o.weekly?'Yes':'No'),h('td',null,on?h(Badge,{tone:'success'},'In use'):h(Button,{kind:'text','aria-label':'Use '+o.name+' for the demo',onClick:()=>setOpdPick(o.name)},'Use for demo')));}))));
   if(adminTab==='Scoring')content=h('section',{className:'panel'},sectionTitle('Section weights','Default is the pack\'s own weighting: one point per KPI (HSE 5, HR 6, Ops 5, Finance 14). Change a weight to see every score update.',h(Button,{onClick:()=>setWeights(DEFAULT_WEIGHTS)},'Reset to pack weighting')),
    SECTIONS.map(s=>h('label',{key:s.key,className:'weight-row'},h('span',null,s.long),h('input',{type:'range',min:0,max:20,value:weights[s.key],onChange:e=>setWeights({...weights,[s.key]:+e.target.value}),'aria-label':s.label+' weight'}),h('b',null,weights[s.key]))),
    h('label',{className:'weight-row'},h('span',null,'Bradford threshold'),h('input',{type:'range',min:50,max:500,step:25,value:bradT,onChange:e=>setBradT(+e.target.value),'aria-label':'Bradford threshold'}),h('b',null,bradT)),
@@ -394,7 +401,8 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
   tbl:opsPages,setTbl:(k,patch)=>setOpsPages(m=>({...m,[k]:{...(m[k]||{}),...patch}})),open:opsOpen,setOpen:setOpsOpen,item:opsItem,setItem:setOpsItem,
   openCm,openAction:a=>setWhy(a),actsFor:id=>acts.filter(a=>a.cmId===id),cmName:id=>D.cms.find(c=>c.id===id)?.name||id,niceDate,monthLabel,
   cmIdByName:n=>D.cms.find(c=>norm(c.name)===norm(n)||(c.aliases||[]).some(a=>norm(a)===norm(n)))?.id});
- const opdFinance=()=>opdFinancePage({h,cx,Stat,TrafficLight,Badge,Icon,Button,Empty,table,sectionTitle,money,shortMoney,pct,pctCell,MarginBars,GAR},{D,user,cms,allScope,budF,setBudF:v=>{setBudF(v);setPackCm('');},M,months,openCm,marginT,renewalsDue});
+ const opdFinance=()=>opdFinancePage({h,cx,Fragment:React.Fragment,Stat,TrafficLight,Badge,Icon,Button,Select,Empty,sectionTitle,money,shortMoney,pct,MarginBars,GAR},{D,cms:opsMgr?cms.filter(c=>samePerson(c.name,opsMgr)):cms,budF,setBudF:v=>{setBudF(v);setPackCm('');setFinTbl({});},mgr:opsMgr,M,months,setMonth,openCm,openAction:a=>setWhy(a),actsFor:id=>acts.filter(a=>a.cmId===id),marginT,kpis:KPIS,
+  tbl:finTbl,setTbl:(k,patch)=>setFinTbl(m=>({...m,[k]:{...(m[k]||{}),...patch}})),open:finOpen,setOpen:setFinOpen,item:finItem,setItem:setFinItem});
  const renderers={overview,review,actions:actionPage,trends,finance:view.finance==='opd'?opdFinance:financePage,people:peoplePage,org:orgPage,admin};
  const cmOptions=[{value:'',label:allScope.length===1?allScope[0].name:'All contract managers ('+allScope.length+')'},...(allScope.length>1?allScope.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({value:c.id,label:c.name})):[])];
  const opsMgrs=view.filters.includes('mgr')?opsManagers(D,user,budF):[];

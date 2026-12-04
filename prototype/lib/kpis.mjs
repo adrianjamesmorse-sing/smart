@@ -95,13 +95,22 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
- {version:'2.33',date:'2026-12-04',title:'Trends: compare people, plain change figures',items:[
+ {version:'2.34',date:'2026-12-04',title:'Trends: compare people, plain change figures',items:[
   'Trends chart: show or hide the average, and compare up to three contract managers or business units side by side, each with its own colour and marker.',
   'Trends chart: shaded range across reviewed contract managers, reviewed count under each month, tooltip with every value and its monthly change, keyboard navigation, and a monthly change view.',
   'Changes in percentage scores now read as points (for example ▼ 1.1 points) instead of pp, across the site.',
   'Month detail shows each contract manager\'s score in both months and the change, without status text.',
   'Trends tables share the same panel, header and column alignment as the Ops tables.',
   'Contract manager detail on Trends can add or remove them from the chart.']},
+ {version:'2.33',date:'2026-12-04',title:'Operations director Finance tab in the My operations style',items:[
+  'Finance tab for the Op\'D only: same look and density as My operations. My operations is unchanged (checked by a test).',
+  'Six clickable tiles: gross margin (example), debt over 60 days, WIP over 60 days, money at risk, open quotes, renewals due. Each opens its full list.',
+  'Panels: money issues, renewals, business units (contract managers once a unit is filtered), debt ageing, unbilled WIP, gross margin (example), quotes and quoted margin, jobs losing money, cost control, Finance score trend.',
+  'Every list: count badge, search, filter, sortable headers, 6 rows per page (8 for business units) and "View all" with every filter.',
+  'Every row opens a drawer: business unit (totals, its contract managers, filter the page), contract manager (money, Finance KPIs, finance actions and notes, CM pack), renewal, job or money issue.',
+  'Finance thresholds kept: debt and WIP red over 20% past 60 days, amber over 10%; margin amber under 20%, red under 10%. Finance score red under 75%, amber under 85%.',
+  'Manager filter applies where the manager is a contract manager, else says there is no finance data. Click a month in the trend to change the review month.',
+  'Admin → Profile groups: finance data coverage by operations director (counts only) and "Use for demo" to pick which Op\'D the demo profile opens.']},
  {version:'2.32',date:'2026-12-04',title:'Trends rebuilt for every profile',items:[
   'One Trends page with a view per level: contract manager (own KPIs against the team average), BUD (their CMs) and Op\'D or central (business units and CMs).',
   'Interactive chart: hover for the month\'s value and how many CMs were reviewed; click a line to highlight it; click a month to see why the number moved.',

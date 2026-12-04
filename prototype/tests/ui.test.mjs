@@ -9,8 +9,10 @@ import * as model from '../lib/model.mjs';
 import * as vault from '../lib/vault.mjs';
 import * as profiles from '../lib/profiles.mjs';
 import * as ops from '../lib/ops.mjs';
+import * as T from '../lib/trends.mjs';
 import * as opsDash from '../components/OpsDashboard.js';
 import * as opdFin from '../components/OpdFinance.js';
+import * as trendsMod from '../components/Trends.js';
 import {D,users} from './fixture.mjs';
 const PAGES=['overview','review','actions','trends','finance','people','org','admin'];
 test('SSR: locked screen asks for the password and shows no data',()=>{const html=renderToStaticMarkup(React.createElement(SmartPlatform));assert.ok(html.includes('Password'));assert.ok(!html.includes('Alex Alpha'));});
@@ -27,8 +29,8 @@ function harness(initialData,initialUser,initialPage='home'){
  let states=[],index=0,tree;
  const fakeReact={createElement(type,props,...children){return {type,props:{...props,children}};},Fragment:'fragment',useState(init){const slot=index++;if(!(slot in states))states[slot]=typeof init==='function'?init():init;return [states[slot],v=>{states[slot]=typeof v==='function'?v(states[slot]):v;}];},useEffect(){},useRef(){return {current:null};}};
  const src=fs.readFileSync(new URL('../components/SmartPlatform.js',import.meta.url),'utf8').replace(/^'use client';\n/,'').replace(/^import .*;\n/gm,'').replace('export default function SmartPlatform','function SmartPlatform').replace(/export function /g,'function ');
- const mods={kpis,model,vault,profiles,ops,opsDash,opdFin},seen=new Set();const names=m=>Object.keys(mods[m]).filter(k=>k!=='default'&&!seen.has(k)&&seen.add(k)).join(',');
- const Component=new Function('React','kpis','model','vault','profiles','ops','opsDash','opdFin',`const {useState,useEffect,useRef}=React;const {${names('kpis')}}=kpis;const {${names('model')}}=model;const {${names('vault')}}=vault;const {${names('profiles')}}=profiles;const {${names('ops')}}=ops;const {${names('opsDash')}}=opsDash;const {${names('opdFin')}}=opdFin;${src};return SmartPlatform;`)(fakeReact,kpis,model,vault,profiles,ops,opsDash,opdFin);
+ const mods={kpis,model,vault,profiles,ops,opsDash,opdFin,trendsMod},seen=new Set();const names=m=>Object.keys(mods[m]).filter(k=>k!=='default'&&!seen.has(k)&&seen.add(k)).join(',');
+ const Component=new Function('React','kpis','model','vault','profiles','ops','opsDash','opdFin','trendsMod',`const {useState,useEffect,useRef}=React;const {${names('kpis')}}=kpis;const {${names('model')}}=model;const {${names('vault')}}=vault;const {${names('profiles')}}=profiles;const {${names('ops')}}=ops;const {${names('opsDash')}}=opsDash;const {${names('opdFin')}}=opdFin;const {${names('trendsMod')}}=trendsMod;${src};return SmartPlatform;`)(fakeReact,kpis,model,vault,profiles,ops,opsDash,opdFin,trendsMod);
  const expand=n=>{if(n==null||n===false)return null;if(Array.isArray(n))return n.map(expand);if(typeof n!=='object')return n;if(typeof n.type==='function')return expand(n.type(n.props));return {...n,props:{...n.props,children:expand(n.props.children)}};};
  const flatten=n=>Array.isArray(n)?n.flatMap(flatten):n&&typeof n==='object'?[n,...flatten(n.props.children)]:[];
  const text=n=>Array.isArray(n)?n.map(text).join(''):n&&typeof n==='object'?text(n.props.children):n===false||n==null?'':String(n);
@@ -91,3 +93,16 @@ test('Op\'D finance: own view with business units, money issues and anonymised e
  const b=harness(D,users.bud,'finance');assert.ok(b.text().includes('Margin watch'),'BUD keeps the shared Finance tab');});
 test('Op\'D finance: quoted margin is weighted by quote value',()=>{const r=opdFin.rollMoney([{qm:.1,qv:100000,debt:0,debt60:0,wip:0,wip60:0,jobLoss:0,under:0,risk:0,fin:1},{qm:.3,qv:0,debt:0,debt60:0,wip:0,wip60:0,jobLoss:0,under:0,risk:0,fin:1},{qm:.5,qv:100000,debt:0,debt60:0,wip:0,wip60:0,jobLoss:0,under:0,risk:0,fin:1}]);assert.equal(r.qm.toFixed(2),'0.30');
  const i=opdFin.moneyIssues(D,D.cms.map(c=>opdFin.cmMoney(D,c,'2026-10')),D.meta.asOf);assert.ok(i.length);assert.ok(i.every((x,k)=>!k||i[k-1].value>=x.value));});
+
+test('trends: month change splits into same-CM change and CMs joining or leaving',()=>{const ms=T.monthsTo(D,'2026-10'),prev=ms.at(-2);const c=T.monthChange(D.cms,'2026-10',prev,'cum');
+ assert.ok(c.total==null||Math.abs(c.total-((c.like??0)+(c.mix??0)))<1e-9);assert.equal(c.rows.length,c.both+c.joined+c.left);});
+test('trends: movement rows, KPI grid worst first, coverage counts',()=>{const r=T.movement(D,D.cms,'2026-10','cum');assert.equal(r.length,D.cms.length);for(const x of r)assert.ok(['Rising','Falling','Flat','One review','Not reviewed'].includes(x.dir));
+ const g=T.kpiGrid(D,D.cms,'2026-10','HSE');assert.ok(g.every(x=>x.kpi.section==='HSE'));assert.ok(g.every((x,i)=>!i||g[i-1].redNow>=x.redNow));
+ const cov=T.coverage(D.cms,T.monthsTo(D,'2026-10'));assert.ok(cov.every(c=>c.reviewed.length+c.missing.length===D.cms.length));});
+test('UI: Op\'D trends show the chart, month detail, CM table and drill into a CM',()=>{const a=harness(D,users.opd,'trends');let t=a.text();
+ for(const x of ['Cumulative by month','Same CMs','CMs joining or leaving','Contract managers','Failing KPIs by month','Reviews by month','Red three reviews or more'])assert.ok(t.includes(x),x);
+ for(const x of ['Most improved','Who moved','See the direction'])assert.ok(!t.includes(x),x);
+ a.click('Contract managers');a.click('Business units');a.click('Health, safety & environment');assert.ok(a.text().includes('Health, safety & environment by month'));
+ const row=a.nodes().find(n=>n.type==='tr'&&n.props.className==='row-link');row.props.onClick();a.render();t=a.text();assert.ok(t.includes('Open CM pack'));assert.ok(t.includes('See their actions'));});
+test('UI: CM trends compare with the team and list my KPIs',()=>{const a=harness(D,users.cm,'trends');const t=a.text();for(const x of ['Team average','My KPIs','KPIs by month'])assert.ok(t.includes(x),x);assert.ok(!t.includes('Reviews by month'));});
+test('UI: BUD trends list their CMs only',()=>{const a=harness(D,users.bud,'trends');const t=a.text();assert.ok(t.includes('Contract managers'));assert.ok(!t.includes('Cal Charlie'));});

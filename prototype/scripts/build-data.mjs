@@ -23,7 +23,11 @@ for(const s of summary.slice().sort((a,b)=>b.month.localeCompare(a.month)))for(c
 // Name variants (e.g. 'Tony' vs 'Anthony') live with the extracts, not in the repository.
 const ALIASES=fs.existsSync(path.join(dir,'aliases.json'))?JSON.parse(fs.readFileSync(path.join(dir,'aliases.json'),'utf8')):{};
 const recent=new Set(summary.filter(s=>s.month>=months[months.length-2]).flatMap(s=>s.rows.map(r=>norm(r.manager))));
-const cms=[...byName.values()].filter(c=>recent.has(norm(c.name))).map((c,i)=>({id:'cm'+String(i+1).padStart(2,'0'),...c,aliases:ALIASES[norm(c.name)]||[]}));
+let cms=[...byName.values()].filter(c=>recent.has(norm(c.name))).map((c,i)=>({id:'cm'+String(i+1).padStart(2,'0'),...c,aliases:ALIASES[norm(c.name)]||[]}));
+// One person listed under two names (e.g. 'Tom Clifton' and 'Thomas Clifton'): fold the alias row into the CM that lists it. Other ids stay as they are.
+{const fold=new Map();for(const c of cms)for(const a of c.aliases)for(const d of cms)if(d!==c&&norm(d.name)===norm(a)&&!fold.has(c))fold.set(d,c);
+ for(const [d,c] of fold){if(!c.contracts&&d.contracts)c.contracts=d.contracts;c.aliases=[...new Set([...c.aliases,d.name])];}
+ cms=cms.filter(c=>!fold.has(c));}
 const keyOf=new Map();for(const c of cms){keyOf.set(norm(c.name),c);for(const a of c.aliases)keyOf.set(norm(a),c);}
 const resolve=n=>{if(!n)return null;const k=norm(String(n).split(/ - | \/ /)[0]);if(keyOf.has(k))return keyOf.get(k);
  const parts=k.split(' ');if(parts.length>=2){const sur=parts[parts.length-1];const hits=cms.filter(c=>norm(c.name).endsWith(' '+sur)&&norm(c.name)[0]===k[0]);if(hits.length===1)return hits[0];}return null;};

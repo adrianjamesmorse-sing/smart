@@ -10,6 +10,7 @@ import * as vault from '../lib/vault.mjs';
 import * as profiles from '../lib/profiles.mjs';
 import * as ops from '../lib/ops.mjs';
 import * as T from '../lib/trends.mjs';
+import * as S from '../lib/sources.mjs';
 import * as opsDash from '../components/OpsDashboard.js';
 import * as opdFin from '../components/OpdFinance.js';
 import * as cmFin from '../components/CmFinance.js';
@@ -123,18 +124,23 @@ test('trends: movement rows, KPI grid worst first, coverage counts',()=>{const r
  const g=T.kpiGrid(D,D.cms,'2026-10','HSE');assert.ok(g.every(x=>x.kpi.section==='HSE'));assert.ok(g.every((x,i)=>!i||g[i-1].redNow>=x.redNow));
  const cov=T.coverage(D.cms,T.monthsTo(D,'2026-10'));assert.ok(cov.every(c=>c.reviewed.length+c.missing.length===D.cms.length));});
 test('UI: Op\'D trends compare CMs on the chart, toggle the average and drill into a CM',()=>{const a=harness(D,users.opd,'trends');let t=a.text();
- for(const x of ['Average','Change (points)','Range','Contract managers','Failing KPIs by month','Reviews by month','Red three reviews or more'])assert.ok(t.includes(x),x);
+ for(const x of ['Average','Change (points)','Range','Contract managers','Reviews by month','Red three reviews or more'])assert.ok(t.includes(x),x);
  for(const x of ['Reviewed both months','Joined this month','Not reviewed this month','Same CMs',' pp'])assert.ok(!t.includes(x),x);
  a.change('select','Compare','a');a.change('select','Compare','b');t=a.text();assert.ok(a.find('button','Remove Alex Alpha'));assert.ok(a.find('button','Remove Bea Bravo'));
  a.click('Hide Average');assert.ok(a.find('button','+ Average'));a.click('+ Average');a.click('Remove Alex Alpha');assert.ok(!a.find('button','Remove Alex Alpha'));
  a.click('Monthly change');a.click('Score');a.click('Health, safety & environment');assert.ok(a.text().includes('Health, safety & environment'));
  const row=a.nodes().find(n=>n.type==='tr'&&n.props.className==='row-link');row.props.onClick();a.render();t=a.text();assert.ok(t.includes('Open CM pack'));assert.ok(t.includes('See their actions'));assert.ok(/Compare on chart|Remove from chart/.test(t));});
-test('trends: every KPI has one source, and a source score is rule points over its KPIs',()=>{const n=T.SOURCES.reduce((a,x)=>a+x.kpis.length,0);assert.equal(n,kpis.KPIS.length);
- const ex=T.SOURCES.find(x=>x.id==='exelsys');assert.deepEqual(ex.kpis.map(k=>k.code).sort(),['HR02','HR03','HR04','HR06']);
- const c=D.cms.find(c=>T.monthsTo(D,'2026-10').some(m=>T.valueOf(c,m,'cum')!=null)),m=T.monthsTo(D,'2026-10').find(m=>T.valueOf(c,m,'cum')!=null);const v=ex.kpis.map(k=>c.kpi?.[m]?.[k.code]).filter(x=>x!=null);
- assert.equal(T.valueOf(c,m,ex.key),v.length?v.reduce((a,b)=>a+b,0)/v.length:null);});
-test('UI: Op\'D trends read by source with the KPIs and their rules',()=>{const a=harness(D,users.opd,'trends');a.click('Exelsys');const t=a.text();for(const x of ['Exelsys KPIs','Green','Amber','Red','HR06'])assert.ok(t.includes(x),x);});
-test('UI: CM trends compare with the team and list my KPIs',()=>{const a=harness(D,users.cm,'trends');const t=a.text();assert.ok(!t.includes(' pp'));for(const x of ['Team average','My KPIs','KPIs by month'])assert.ok(t.includes(x),x);assert.ok(!t.includes('Reviews by month'));});
+test('sources: inspections, H&S actions, absence, e-learning and billing come from their systems',()=>{
+ const i=S.inspections(D,D.cms,'2026-10');for(const r of i.rows)assert.equal(r.planned,r.done+r.missed);
+ for(const t of i.total)assert.equal(t.planned,i.rows.reduce((a,r)=>a+(r.ms.find(x=>x.m===t.m)?.planned||0),0));
+ const a=S.hsActions(D,D.cms);assert.equal(a.byMonth.reduce((n,x)=>n+x.n,0)+a.noDue,a.list.length);
+ const ab=S.absence(D,D.cms);assert.equal(ab.bands.reduce((n,b)=>n+b.n,0),ab.staff);
+ const b=S.billing(D,D.cms);assert.ok(b.under<=0);});
+test('UI: Op\'D trends switch to each source view',()=>{const a=harness(D,users.opd,'trends');
+ for(const [tab,title] of [['Inspections','Compliance inspections'],['H&S actions','Open H&S actions by due date'],['Absence','Absence and Bradford scores'],['E-learning','E-learning outstanding'],['Maintenance billing','Maintenance billing against contract value']]){a.click(tab);assert.ok(a.text().includes(title),title);}
+ a.click('Review score');assert.ok(a.text().includes('Contract managers'));
+});
+test('UI: CM trends compare with the team and list my KPIs',()=>{const a=harness(D,users.cm,'trends');const t=a.text();assert.ok(!t.includes(' pp'));for(const x of ['Team average','Review score','Red three reviews or more'])assert.ok(t.includes(x),x);assert.ok(!t.includes('Reviews by month'));});
 test('UI: BUD trends list their CMs only',()=>{const a=harness(D,users.bud,'trends');const t=a.text();assert.ok(t.includes('Contract managers'));assert.ok(!t.includes('Cal Charlie'));});
 test('CM finance: own view with tiles, weekly lines, estimated margin and example trend',()=>{const a=harness(D,users.cm,'finance');const t=a.text();
  for(const x of ['FINANCE SCORE','of 14 points','DEBT OVER 60 DAYS','WIP OVER 60 DAYS','OPEN QUOTES','RENEWALS DUE','MONEY AT RISK','My finance actions','Renewals','Estimated margin · open projects','Gross margin trend','EXAMPLE DATA','Example for one contract manager','Overdue invoices','WIP projects','Quotes waiting','Jobs losing money','Cost control','Billing vs pro-rata','Finance KPIs','Demo Site 1','Lock repair','-10.0%','New pump','Weekly pack'])assert.ok(t.includes(x),x);

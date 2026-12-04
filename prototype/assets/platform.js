@@ -9,8 +9,8 @@ const {samePerson}=__require(6);
 const {opsModules,opsManagers}=__require(7);
 const {opdFinancePage,financeCoverage}=__require(8);
 const {trendsPage}=__require(9);
-const {cmFinancePage}=__require(11);
-const {budFinancePage}=__require(12);
+const {cmFinancePage}=__require(12);
+const {budFinancePage}=__require(13);
 const h=React.createElement;
 const cx=(...s)=>s.filter(Boolean).join(' ');
 /* ---------- v0.3 building blocks (design unchanged) ---------- */
@@ -225,7 +225,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
     h('td',null,a.plan.owner||'–'),h('td',{className:late?'negative':''},a.plan.due?monthLabel(a.plan.due)+(late?' · overdue':''):'–'),h('td',null,a.plan.note?h('span',{className:'plan-note'},a.plan.note):h('span',{className:'muted'},'–')),
     h('td',{className:'row-end'},h('span',{className:'row-end-in'},h('select',{value:a.status,'aria-label':'Status for '+a.cm+' '+a.code,onClick:e=>e.stopPropagation?.(),onChange:e=>setPlan(a.id,{status:e.target.value})},['Open','In progress','Done'].map(s=>h('option',{key:s},s))),h(Icon,{name:'chevron',size:16}))));})),h('p',{className:'caption plan-saved'},'Plans are saved on this device only.')):h(Empty,{title:'No matching actions'})));}
 
- function trends(){return trendsPage({h,cx,Fragment:React.Fragment,Badge,Button,Icon,Select,Empty,TrafficLight,sectionTitle,pct,monthLabel,monthLong},
+ function trends(){return trendsPage({h,cx,Fragment:React.Fragment,Badge,Button,Icon,Select,Empty,TrafficLight,sectionTitle,pct,money,shortMoney,monthLabel,monthLong},
   {D,cms,M,level:view.trends||'bud',tr,setTr,acts,peers:view.trends==='cm'&&cms[0]?D.cms.filter(c=>c.bud===cms[0].bud):[],openCm,
    openKpi:(cm,code,m)=>{const a=acts.find(x=>x.cmId===cm.id&&x.code===code&&x.month===m);setWhy(a||{id:cm.id+':'+code,cmId:cm.id,cm:cm.name,code,kpi:KPIS.find(k=>k.code===code),month:m,value:cm.kpi?.[m]?.[code],score:kpiScore4(D,cm,code,m),run:redRun(D,cm,code,m)});},
    seeActions:name=>{setActionState('All');setActionQuery(name);go('actions');}});}
@@ -367,12 +367,13 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
    h('div',{className:'drawer-top'},h('span',{className:'eyebrow'},(e?'AI INSIGHT / ':'')+k.code+' / '+(SECTIONS.find(s=>s.key===k.section)?.long||'').toUpperCase()),h(Button,{kind:'ghost',icon:'close','aria-label':'Close detail',onClick:()=>setWhy(null)})),
    h('h2',null,k.title),h('p',{className:'muted'},why.cm+' · '+monthLong(why.month)),
    h('div',{className:'drawer-value'},h('div',{className:'dv-main'},v!=null&&h(TrafficLight,{state:v>=1?'green':v>=.5?'amber':'red'}),h('strong',null,v==null?'Not scored':v>=1?'Met':v>=.5?'Partly met':'Not met')),h(ScorePips,{score:why.score})),
+   h('div',{className:'kpi-hist','aria-label':'Recent reviews'},monthsOf(D).filter(m=>m<=why.month).slice(-6).map(m=>{const x=cm?.kpi?.[m]?.[k.code];return h('span',{key:m,className:cx(m===why.month&&'on')},h('small',null,monthLabel(m).split(' ')[0]),x==null||!reviewed(cm,m)?h('em',null,'–'):h(TrafficLight,{state:x>=1?'green':x>=.5?'amber':'red'}));})),
    v!=null&&v<1&&h('p',{className:'dv-impact'},impactLabel(impact(k.code,v))+(why.run>=3?' · Persistent':'')),
    h('div',{className:'source-box'},h('b',null,'THE RULE, FROM THE PACK'),h('p',{className:'tl-rule'},h(TrafficLight,{state:'green'}),h('span',null,'Met (1 point): '+k.g)),k.a&&h('p',{className:'tl-rule'},h(TrafficLight,{state:'amber'}),h('span',null,'Partly met (0.5): '+k.a)),h('p',{className:'tl-rule'},h(TrafficLight,{state:'red'}),h('span',null,'Not met (0): '+k.r)),h('small',null,'Source: '+k.source+' · '+k.tab+' tab · owner '+(k.owner||'–'))),
    e&&h(React.Fragment,null,h('div',{className:'section-head'},h('h3',null,'Why this is an action')),h('ul',{className:'why-facts'},e.facts.map((f,i)=>h('li',{key:i},f))),h('div',{className:'info-block'},h(Icon,{name:'spark'}),h('p',null,h('b',null,'What gets it back to green. '),e.next)),planBlock(why)),
    k.dataOnly&&v!=null&&v<1&&h('p',{className:'caption'},'Data quality KPI: it counts in the score but is not tracked as a key action.'),
-   ev?.summary&&!e&&h('p',{className:'caption'},ev.summary),
-   ev?.rows?.length?h(React.Fragment,null,h('div',{className:'section-head'},h('h3',null,'Evidence from the pack')),table(ev.cols,ev.rows.map((r,i)=>h('tr',{key:i},r.map((c,j)=>h('td',{key:j},c)))))):null,
+   ev?.summary&&!e&&h('div',{className:'source-box'},h('b',null,'FROM '+k.source.toUpperCase()),h('p',null,ev.summary)),
+   ev?.rows?.length?h(React.Fragment,null,h('div',{className:'section-head'},h('h3',null,'Records behind the score')),table(ev.cols,ev.rows.map((r,i)=>h('tr',{key:i},r.map((c,j)=>h('td',{key:j},c)))))):null,
    e&&h('p',{className:'caption'},'Sources: '+e.source.join(', ')),
    h('div',{className:'modal-actions'},h(Button,{icon:'spark',onClick:()=>askAI('Why is '+k.code+' failing across the business?')},'Is this business-wide?'),h(Button,{kind:'primary',onClick:()=>{setWhy(null);openCm(why.cmId);}},'Open CM pack'))));}
 
@@ -1154,6 +1155,14 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.38',date:'2026-12-04',title:'Trends show what each source measures',items:[
+  'Trends opens on six views, each named with its source: Review score (contract review pack), Inspections and H&S actions (SafetyCulture), Absence (Exelsys), E-learning (TalentLMS) and Maintenance billing (maintenance tracker).',
+  'Inspections: planned, completed and missed compliance inspections by month, January to October 2026, with each contract manager\'s record month by month.',
+  'H&S actions: open actions by the month they fall due, split by priority, with overdue and due-in-30-days counts and the full list.',
+  'Absence: staff by Bradford score band against the pack threshold, and absence by contract manager\'s team (counts only, no names).',
+  'E-learning: modules not started or not finished by team. Maintenance billing: each contract\'s billing to date against its pro-rata value.',
+  'Removed from Trends: the source filters, the KPI rules panel, Failing KPIs by month and My KPIs. Review score keeps the comparison chart, the contract managers table, red three reviews or more and reviews by month.',
+  'KPI detail now shows the KPI\'s last six reviews and the source figures behind the score, including maintenance billing (F006) and absence (HR06).']},
  {version:'2.37',date:'2026-12-04',title:'Trends by data source',items:[
   'Trends can be read by source as well as by review section: SafetyCulture, TalentLMS, Exelsys, Employee list, Agency temp report, Elogbooks, Evision 365, Metabase, Finance reports, and Trackers and CM reports.',
   'A source score is the pack\'s rule points over that source\'s KPIs, so it works the same way as the section scores.',
@@ -1511,6 +1520,8 @@ function evidence(D,cm,code){
  if(code==='F001'&&f?.debt)return {rows:[],cols:[],summary:`Debt: ${money(f.debt.total)} total, ${pct(f.debt.over60Share)} over 60 days (F001).`};
  if(code==='F003'&&f?.wip)return {rows:[],cols:[],summary:`WIP: ${money(f.wip.total)}, ${pct(f.wip.over60Share)} over 60 days (F003).`};
  if(code==='F007'&&f?.renewals?.length)return {rows:f.renewals.slice(0,6).map(r=>[r.contract,niceDate(r.date),r.status||'–']),cols:['Contract','Renewal','Status'],summary:`${f.renewals.length} renewals on the F007 list.`};
+ if(code==='F006'&&f?.maint?.rows?.length){const r=f.maint.rows.filter(x=>x.variance!=null).sort((a,b)=>a.variance-b.variance);return {rows:r.slice(0,8).map(x=>[x.site,x.month!=null&&x.months?x.month+' of '+x.months:'–',money(x.proRata),money(x.billed),money(x.variance)]),cols:['Contract','Month','Should have billed','Billed','Difference'],summary:`${f.maint.rows.length} contracts on the maintenance tracker: ${money(sum(r.map(x=>x.proRata)))} should have been billed to date, ${money(sum(r.map(x=>x.billed)))} billed, ${r.filter(x=>x.variance<0).length} contracts under-billed${f.maint.rows.length-r.length?', '+(f.maint.rows.length-r.length)+' with no contract value':''} (F006).`};}
+ if(code==='HR06'){const thr=D.absence?.threshold||100,st=teamOf(D,cm).filter(e=>!e.vacancy),ab=st.filter(e=>(e.spells||0)>0||(e.bradford||0)>0);return {rows:[],cols:[],summary:`${ab.length} of ${st.length} staff absent in ${D.absence?.period?monthLong(D.absence.period.from.slice(0,7)):'the period'}, ${sum(st.map(e=>e.absDays))} days lost, ${st.filter(e=>(e.bradford||0)>thr).length} over a Bradford score of ${thr} (HR06, Exelsys).`};}
  if(code==='F011'&&f?.quotes)return {rows:[],cols:[],summary:`${f.quotes.count} open quotes worth ${money(f.quotes.value)}, ${f.quotes.over6m} older than 6 months (F011).`};
  return null;
 }
@@ -2197,7 +2208,8 @@ exports.opdFinancePage=opdFinancePage;
 //  bud - my contract managers: compare any of them, who moved, which KPIs fail, who was not reviewed.
 //  opd - business units and contract managers across my operations (central teams use this too).
 // Rendered by SmartPlatform with shared blocks (ui) and root state (ctx); no hooks here.
-const {MEASURES,SOURCES,sourceLabel,valueOf,monthsTo,line,monthChange,movement,kpiGrid,persistent,coverage,kpisFor}=__require(10);
+const {MEASURES,sourceLabel,valueOf,monthsTo,line,monthChange,movement,persistent,coverage,kpisFor}=__require(10);
+const {inspections,hsActions,absence,training,billing,PRIORITIES}=__require(11);
 
 // Compared series: three hues that stay distinct for every pair, including colour-blind viewers
 // (checked with the dataviz palette validator). Each also has its own marker shape and an end label.
@@ -2329,30 +2341,6 @@ function trendsPage(ui,ctx){
  const actsOf=id=>acts.filter(a=>a.cmId===id);
  const range_=months[0]&&short(months[0])+' – '+short(months.at(-1));
 
- // ---------- the KPIs behind the measure: source, pack rule, where they stand now ----------
- function rules(){const isSrc=mk.startsWith('src:'),last=months.at(-1),grid=kpiGrid(D,me?[me]:cms,M,mk),at=Object.fromEntries(grid.map(g=>[g.kpi.code,g.cells.at(-1)]));
-  const rows=kpisFor(mk).map(k=>({k,c:at[k.code]||{red:0,amber:0,green:0,n:0},mine:me?me.kpi?.[last]?.[k.code]??null:null}));
-  const rule=t=>t?h('span',{className:'tr-rule'},t):h('span',{className:'muted'},'–');
-  return table('rules',{title:(mk==='cum'?'All':mLabel)+' KPIs',rows,size:8,sort:[me?'mine':'red',me?1:-1],onRow:r=>me?openKpi(me,r.k.code,last):setTr({key:mk,cell:{code:r.k.code,m:last}}),
-   filters:[isSrc?F('section','Section',r=>MEASURES.find(x=>x.key===r.k.section)?.label):F('source','Source',r=>sourceLabel(r.k))],
-   cols:[C('kpi','KPI',r=>r.k.code+' '+r.k.title,r=>h(Fragment,null,h('b',null,r.k.code),' '+r.k.title)),
-    isSrc?C('section','Section',r=>MEASURES.find(x=>x.key===r.k.section)?.label):C('source','Source',r=>sourceLabel(r.k),r=>h(Fragment,null,sourceLabel(r.k),sourceLabel(r.k)!==r.k.source&&h('small',null,r.k.source))),
-    C('g','Green',r=>r.k.g||'',r=>rule(r.k.g)),C('a','Amber',r=>r.k.a||'',r=>rule(r.k.a)),C('r','Red',r=>r.k.r||'',r=>rule(r.k.r)),
-    ...(me?[C('mine',short(last),r=>r.mine==null?9:r.mine,r=>gar(r.mine),MID)]:
-     [C('red','CMs red',r=>r.c.red,r=>count(r.c.red),N),C('amber','CMs amber',r=>r.c.amber,r=>r.c.amber?String(r.c.amber):h('span',{className:'muted'},'0'),N),C('green','CMs green',r=>r.c.green,r=>String(r.c.green),N)])]});}
-
- // ---------- CM level: my KPIs ----------
- function myKpis(){const rows=kpisFor(mk).map(k=>{const hist=months.map(m=>me.kpi?.[m]?.[k.code]??null),done=hist.map((v,i)=>[months[i],v]).filter(x=>x[1]!=null),last=done.at(-1),a=acts.find(x=>x.cmId===me.id&&x.code===k.code);
-   let run=0;for(const x of [...done].reverse()){if(x[1]<.5)run++;else break;}
-   return {k,hist,last:last?.[1]??null,lastM:last?.[0],run,a};});
-  return table('mykpi',{title:'My KPIs',rows,size:12,sort:['state',1],onRow:r=>r.lastM&&openKpi(me,r.k.code,r.lastM),
-   filters:[F('source','Source',r=>sourceLabel(r.k)),F('status','Status',r=>r.last==null?'Not scored':r.last>=1?'Met':r.last>=.5?'Partly met':'Not met')],
-   cols:[C('kpi','KPI',r=>r.k.code+' '+r.k.title,r=>h(Fragment,null,h('b',null,r.k.code),' '+r.k.title,h('small',null,sourceLabel(r.k)))),
-    C('hist',range_,r=>r.hist.filter(v=>v!=null).length,r=>h('span',{className:'tr-strip'},r.hist.map((v,i)=>h('span',{key:i,title:monthLabel(months[i])},gar(v))))),
-    C('state','Latest',r=>r.last==null?9:r.last,r=>gar(r.last),MID),
-    C('run','Reviews red in a row',r=>r.run,r=>r.run?h('span',{className:r.run>=3?'negative':''},String(r.run)):h('span',{className:'muted'},'0'),N),
-    C('note','Action · note',r=>r.a?.plan?.note||r.a?.status||'',r=>r.a?h(Fragment,null,r.a.status||'Open',h('small',null,r.a.plan?.note||'No note')):h('span',{className:'muted'},'–'))]});}
-
  // ---------- team levels ----------
  function moversTable(){const rows=movement(D,cms,M,mk).map(r=>({...r,acts:actsOf(r.cm.id)}));
   return table('move',{title:'Contract managers',rows,size:10,sort:['change',1],onRow:r=>setTr({cm:r.cm.id}),
@@ -2368,26 +2356,9 @@ function trendsPage(ui,ctx){
     C('acts','Actions',r=>r.acts.length,r=>String(r.acts.length),N),
     C('notes','Notes',r=>r.acts.filter(a=>a.plan?.note).length,r=>String(r.acts.filter(a=>a.plan?.note).length),N)]});}
 
- function heat(){const rows=kpiGrid(D,me?[me]:cms,M,mk),showAll=!!tr.allKpis,vis=showAll?rows:rows.filter(r=>r.cells.some(c=>c.red||c.amber));
-  const cell=tr.cell&&rows.find(r=>r.kpi.code===tr.cell.code),cc=cell?.cells.find(c=>c.m===tr.cell.m),HS=10,hn=Math.max(1,Math.ceil(vis.length/HS)),hp=Math.min(tr.heatPage||0,hn-1),page=vis.slice(hp*HS,hp*HS+HS);
-  return h('section',{className:'panel ops-panel tr-panel'},sectionTitle(me?'KPIs by month':'Failing KPIs by month',null,h(Badge,{tone:'neutral'},String(vis.length))),
-   h('div',{className:'ops-toolbar'},h('label',{className:'tr-check'},h('input',{type:'checkbox',checked:showAll,onChange:()=>setTr({allKpis:!showAll,heatPage:0})}),'Show all-green KPIs'),
-    !me&&h('span',{className:'tr-key'},h('i',{className:'tr-cell l3'},'2'),'CMs red',h('i',{className:'tr-cell la'},'·'),'Amber only',h('i',{className:'tr-cell lg'},'✓'),'All green')),
-   vis.length?h('div',{className:'table-wrap'},h('table',{className:'ops-table tr-heat'},
-    h('thead',null,h('tr',null,h('th',null,'KPI'),months.map(m=>h('th',{key:m,className:'mid'},short(m))))),
-    h('tbody',null,page.map(r=>h('tr',{key:r.kpi.code},h('td',null,h('b',null,r.kpi.code),h('small',null,r.kpi.title+' · '+sourceLabel(r.kpi))),
-     r.cells.map(c=>{const share=c.n?c.red/c.n:0,lvl=!c.n?'n':c.red?Math.min(4,1+Math.floor(share*4)):c.amber?'a':'g',on=tr.cell&&tr.cell.code===r.kpi.code&&tr.cell.m===c.m;
-      return h('td',{key:c.m,className:'mid'},h('button',{type:'button',className:cx('tr-cell','l'+lvl,on&&'on'),disabled:!c.n,title:r.kpi.code+' · '+monthLabel(c.m)+(c.n?' · '+c.red+' red, '+c.amber+' amber, '+c.green+' green of '+c.n:' · not reviewed'),
-       'aria-label':r.kpi.code+' '+monthLabel(c.m),onClick:()=>me?openKpi(me,r.kpi.code,c.m):setTr({cell:on?null:{code:r.kpi.code,m:c.m}})},!c.n?'–':me?gar(c.list[0].v):c.red?String(c.red):c.amber?'·':'✓'));})))))):h(Empty,{title:'Every KPI green'}),
-   hn>1&&h('div',{className:'ops-pager'},h('span',null,(hp*HS+1)+'–'+Math.min(vis.length,(hp+1)*HS)+' of '+vis.length),
-    h('button',{type:'button',className:'ops-page-btn','aria-label':'KPIs previous page',disabled:hp===0,onClick:()=>setTr({heatPage:hp-1})},'‹'),
-    h('button',{type:'button',className:'ops-page-btn','aria-label':'KPIs next page',disabled:hp>=hn-1,onClick:()=>setTr({heatPage:hp+1})},'›')),
-   cc&&h('div',{className:'tr-cellinfo'},h('div',{className:'section-head'},h('h3',null,cell.kpi.code+' '+cell.kpi.title+' · '+monthLong(cc.m))),
-    h('div',{className:'table-wrap'},h('table',{className:'ops-table'},h('tbody',null,cc.list.slice().sort((a,b)=>a.v-b.v).map(x=>h('tr',{key:x.cm.id,className:'row-link',onClick:()=>openKpi(x.cm,cell.kpi.code,cc.m)},h('td',null,h('b',null,x.cm.name)),h('td',{className:'mid'},gar(x.v)))))))));}
-
  function stuck(){const rows=persistent(D,me?[me]:cms,M,mk).map(p=>({...p,a:acts.find(a=>a.cmId===p.cm.id&&a.code===p.kpi.code)}));
   return table('stuck',{title:'Red three reviews or more',rows,size:8,sort:['run',-1],onRow:r=>openKpi(r.cm,r.kpi.code,r.last),
-   filters:me?[F('source','Source',r=>sourceLabel(r.kpi))]:[F('cm','Contract manager',r=>r.cm.name),F('source','Source',r=>sourceLabel(r.kpi))],
+   filters:me?[F('section','Section',r=>MEASURES.find(x=>x.key===r.kpi.section)?.label)]:[F('cm','Contract manager',r=>r.cm.name),F('section','Section',r=>MEASURES.find(x=>x.key===r.kpi.section)?.label)],
    cols:[...(me?[]:[C('cm','Contract manager',r=>r.cm.name,r=>h('b',null,r.cm.name))]),C('kpi','KPI',r=>r.kpi.code+' '+r.kpi.title,r=>h(Fragment,null,h('b',null,r.kpi.code),' '+r.kpi.title,h('small',null,sourceLabel(r.kpi)))),
     C('run','Reviews red',r=>r.run,r=>h('span',{className:'negative'},String(r.run)),N),
     C('owner','Owner · due',r=>r.a?.plan?.owner||'',r=>r.a?h(Fragment,null,r.a.plan?.owner||'–',h('small',null,r.a.plan?.due?monthLabel(r.a.plan.due):'')):'–'),
@@ -2411,21 +2382,112 @@ function trendsPage(ui,ctx){
    h('div',{className:'ops-drawer-block'},h('h3',null,'Open actions ('+a.length+')'),a.length?h('ul',{className:'ops-acts'},a.map(x=>h('li',{key:x.id},h('button',{type:'button',className:'ops-act','aria-label':'Open action '+x.code,onClick:()=>{close();openKpi(c,x.code,x.month);}},
     h(TrafficLight,{state:x.value<.5?'red':'amber'}),h('span',null,h('b',null,x.code+' · '+x.kpi.title),h('small',null,[x.status||'Open',x.run>=3&&'red '+x.run+' reviews',x.plan?.due&&'due '+monthLabel(x.plan.due)].filter(Boolean).join(' · ')),x.plan?.note?h('span',{className:'plan-note'},x.plan.note):h('span',{className:'muted ops-nonote'},'No note')))))):h('p',{className:'muted'},'No open actions.'))));}
 
+ // ---------- source views: each system's own figures ----------
+ const money_=v=>v==null?'–':(ui.money||(x=>'£'+Math.round(x).toLocaleString('en-GB')))(v),short$=v=>v==null?'–':(ui.shortMoney||money_)(v);
+ const facts=xs=>h('dl',{className:'tr-facts src-facts'},xs.map(([l,v,cls])=>h('div',{key:l},h('dt',null,l),h('dd',{className:cls||''},v))));
+ const legend=parts=>h('div',{className:'tr-picker'},parts.map(p=>h('span',{key:p.k,className:'tr-chip static'},h('i',{style:{background:p.color}}),p.label)));
+ const niceStep=x=>{const e=Math.pow(10,Math.floor(Math.log10(x||1))),f=x/e;return (f<=1?1:f<=2?2:f<=5?5:10)*e;};
+ // Stacked vertical bars with a value on top and a hover tooltip listing every part.
+ function bars(id,{cats,parts,top,yFmt=String,H=250,onPick,sel}){H=Math.round(H*1.1);const W=1100,PL=48,PR=12,PT=22,PB=cats.some(c=>c.sub)?42:28,n=cats.length;
+  const tot=c=>parts.reduce((a,p)=>a+(c.vals[p.k]||0),0),max=Math.max(1,...cats.map(tot)),step=niceStep(max/4),hi=Math.ceil(max/step)*step,ticks=[];for(let t=0;t<=hi+1e-9;t+=step)ticks.push(t);
+  const Y=v=>PT+(1-v/hi)*(H-PT-PB),cw=(W-PL-PR)/Math.max(1,n),X=i=>PL+(i+.5)*cw,bw=Math.min(44,cw*.62),hv=tr['hv_'+id];
+  const tipAt=cats.findIndex(c=>c.key===hv),tc=cats[tipAt];
+  return h('div',{className:'tr-chart'},
+   h('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':parts.map(p=>p.label).join(', '),onMouseLeave:()=>setTr({['hv_'+id]:null})},
+    ticks.map(t=>h('g',{key:t},h('line',{x1:PL,x2:W-PR,y1:Y(t),y2:Y(t),className:cx('tr-grid',t===0&&'zero')}),h('text',{x:PL-8,y:Y(t)+4,className:'tr-ylab'},yFmt(t)))),
+    cats.map((c,i)=>{let acc=0;const on=sel&&sel===c.key;return h('g',{key:c.key},
+     on&&h('rect',{x:X(i)-cw/2,y:PT-14,width:cw,height:H-PT-PB+14,className:'tr-selband'}),
+     parts.map(p=>{const v=c.vals[p.k]||0;if(!v)return null;const y0=Y(acc),y1=Y(acc+v);acc+=v;return h('rect',{key:p.k,x:X(i)-bw/2,y:y1,width:bw,height:Math.max(1,y0-y1),fill:p.color,className:'tr-bar'});}),
+     h('text',{x:X(i),y:Y(tot(c))-6,className:'tr-endlabel mid'},top?top(c):yFmt(tot(c))),
+     h('text',{x:X(i),y:H-PB+16,className:cx('tr-xlab',on&&'on')},c.label),c.sub&&h('text',{x:X(i),y:H-PB+30,className:'tr-xsub'},c.sub),
+     h('rect',{x:X(i)-cw/2,y:0,width:cw,height:H,className:'tr-hit',onMouseEnter:()=>setTr({['hv_'+id]:c.key}),onClick:onPick?()=>onPick(c):undefined}));})),
+   tc&&h('div',{className:cx('tr-tip',tipAt>n/2&&'left'),style:{left:(X(tipAt)/W*100)+'%'}},h('b',null,c_title(tc)),
+    parts.map(p=>h('span',{key:p.k},h('i',{style:{background:p.color}}),h('em',null,p.label),h('strong',null,yFmt(tc.vals[p.k]||0)),h('small',null,''))),tc.note&&h('span',{className:'tr-tip-meta'},tc.note)));}
+ const c_title=c=>c.title||c.label;
+ const scopeCms=me?[me]:cms,cmSel=(k,list)=>!me&&h('span',{className:'ops-filter'},h(Select,{label:'Contract manager',value:tr[k]||'',onChange:v=>setTr({[k]:v}),options:[{value:'',label:'All ('+list.length+')'},...list.map(r=>({value:r.cm.id,label:r.cm.name}))]}));
+ const RED='#b5523f',GREEN='#627b1f',AMBER='#d49a2a',GREY='#c9cebf';
+ const srcHead=(title,src,badge,right)=>sectionTitle(title,null,h('div',{className:'src-head-right'},h('span',{className:'src-tag'},src),badge&&h(Badge,{tone:'neutral'},badge),right));
+
+ function inspView(){const I=inspections(D,scopeCms,M),pick=I.rows.find(r=>r.cm.id===tr.inspCm),last=I.total.at(-1);
+  const series=pick?pick.ms:I.total,ok=series.filter(x=>x.planned!=null),P=ok.reduce((a,x)=>a+x.planned,0),Dn=ok.reduce((a,x)=>a+x.done,0);
+  const rows=I.rows.filter(r=>r.found);
+  return h(Fragment,null,
+   h('section',{className:'panel ops-panel tr-panel'},srcHead('Compliance inspections','SafetyCulture',monthLabel(I.months[0]||M)+' – '+monthLabel(I.months.at(-1)||M),cmSel('inspCm',rows)),
+    facts([['Planned',String(P)],['Completed',String(Dn)],['Missed',String(P-Dn),P-Dn?'negative':''],['Completed on schedule',P?pct(Dn/P,0):'–'],[short(I.months.at(-1)||M)+' completed',last&&!pick?last.done+' of '+last.planned:pick?(()=>{const x=pick.ms.at(-1);return x?.planned!=null?x.done+' of '+x.planned:'–';})():'–']]),
+    legend([{k:'d',label:'Completed in month',color:GREEN},{k:'m',label:'Missed (planned, not completed)',color:RED}]),
+    bars('insp',{cats:series.map(x=>({key:x.m,label:short(x.m),title:monthLong(x.m),sub:x.planned==null?'–':x.planned+' planned',vals:{d:x.done||0,m:x.missed||0},note:x.planned?pct(x.done/x.planned,0)+' completed'+(x.people?' · '+x.people+' contract managers with inspections':''):'No inspections planned'})),
+     parts:[{k:'d',label:'Completed',color:GREEN},{k:'m',label:'Missed',color:RED}],top:c=>{const t=c.vals.d+c.vals.m;return t?pct(c.vals.d/t,0):'';}})),
+   table('insp',{title:'Inspections by contract manager',rows,size:10,sort:['missed',-1],onRow:r=>setTr({inspCm:r.cm.id===tr.inspCm?'':r.cm.id}),
+    filters:level==='opd'?[F('bud','Business unit',r=>r.cm.bud)]:[],
+    cols:[C('name','Contract manager',r=>r.cm.name,r=>h('b',null,r.cm.name)),
+     C('months',I.months.length?short(I.months[0])+' – '+short(I.months.at(-1)):'',r=>r.missMonths,r=>h('span',{className:'src-strip'},r.ms.map(x=>h('i',{key:x.m,title:monthLabel(x.m)+(x.planned==null?': no schedule':': '+x.done+' of '+x.planned),className:x.planned==null?'n':!x.planned?'z':x.missed?'r':'g'})))),
+     C('planned','Planned',r=>r.planned,null,N),C('done','Completed',r=>r.done,null,N),C('missed','Missed',r=>r.missed,r=>count(r.missed),N),
+     C('rate','On schedule',r=>r.rate,r=>r.rate==null?'–':pct(r.rate,0),N),C('missMonths','Months with a miss',r=>r.missMonths,null,N),C('lastMiss','Last miss',r=>r.lastMiss||'',r=>r.lastMiss?monthLabel(r.lastMiss):'–')]}));}
+
+ function actionsView(){const A=hsActions(D,scopeCms),PC={High:RED,Medium:AMBER,Low:'#9fb36a',None:GREY};
+  const items=A.list.map(a=>({...a,cmNames:a.cms.map(c=>c.name).join(', ')}));
+  return h(Fragment,null,
+   h('section',{className:'panel ops-panel tr-panel'},srcHead('Open H&S actions by due date','SafetyCulture','As at '+niceD(A.asOf)),
+    facts([['Open',String(A.list.length)],['Overdue',String(A.list.filter(a=>a.due&&a.due<A.asOf).length),A.list.some(a=>a.due&&a.due<A.asOf)?'negative':''],['Due in 30 days',String(A.rows.reduce((a,r)=>a+r.due30,0))],['High priority',String(A.list.filter(a=>a.priority==='High').length)]]),
+    legend(PRIORITIES.map(p=>({k:p,label:p==='None'?'No priority':p,color:PC[p]}))),
+    A.byMonth.length?bars('act',{cats:A.byMonth.map(x=>({key:x.m,label:short(x.m)+' '+x.m.slice(2,4),title:'Due '+monthLong(x.m),vals:x.by,sub:x.overdue?x.overdue+' overdue':''})),parts:PRIORITIES.map(p=>({k:p,label:p==='None'?'No priority':p,color:PC[p]}))}):h(Empty,{title:'No open actions'})),
+   h('div',{className:me?'':'src-split'},
+    !me&&table('actcm',{title:'By contract manager',rows:A.rows.filter(r=>r.open),size:8,sort:['open',-1],onRow:r=>setT('actlist',{f:{cm:r.cm.name},page:0}),
+     cols:[C('name','Contract manager',r=>r.cm.name,r=>h('b',null,r.cm.name)),C('open','Open',r=>r.open,null,N),C('overdue','Overdue',r=>r.overdue,r=>count(r.overdue),N),C('due30','Due in 30 days',r=>r.due30,null,N),C('high','High',r=>r.high,null,N),C('next','Next due',r=>r.next||'',r=>niceD(r.next))]}),
+    table('actlist',{title:'Open actions',rows:items,size:8,sort:['due',1],onRow:()=>{},
+     filters:[...(me?[]:[F('cm','Contract manager',r=>r.cms[0]?.name)]),F('priority','Priority',r=>r.priority||'None'),F('status','Status',r=>r.status)],
+     cols:[C('title','Action',r=>r.title,r=>h(Fragment,null,h('b',null,r.title),h('small',null,r.site))),C('priority','Priority',r=>r.priority||'None'),C('status','Status',r=>r.status),C('due','Due',r=>r.due||'',r=>h('span',{className:r.due&&r.due<A.asOf?'negative':''},niceD(r.due))),...(me?[]:[C('cmn','Contract manager',r=>r.cmNames)])]})));}
+
+ function absenceView(){const A=absence(D,scopeCms),pick=A.rows.find(r=>r.cm.id===tr.absCm),bandsOf=pick?A.bands.map((b,i)=>({...b,n:pick.bands[i]})):A.bands,col=['#d7dccd','#f0d9a8','#e3b35b','#c8735f','#9c3d2e'];
+  const rows=A.rows.filter(r=>r.staff);
+  return h(Fragment,null,
+   h('section',{className:'panel ops-panel tr-panel'},srcHead('Absence and Bradford scores','Exelsys',A.period?monthLong(A.period.from.slice(0,7)):null,cmSel('absCm',rows)),
+    facts((p=>[['Staff',String(p.staff)],['Absent in period',String(p.absent)],['Days lost',String(p.days)],['Bradford over '+A.thr,String(p.over),p.over?'negative':'']])(pick||A)),
+    bars('abs',{cats:bandsOf.map((b,i)=>({key:b.k,label:b.label,title:'Bradford '+b.label,vals:{['b'+i]:b.n}})),parts:bandsOf.map((b,i)=>({k:'b'+i,label:'Staff',color:col[i]})),H:220})),
+   table('abs',{title:'Absence by contract manager\'s team',rows,size:10,sort:['over',-1],onRow:r=>setTr({absCm:r.cm.id===tr.absCm?'':r.cm.id}),
+    filters:level==='opd'?[F('bud','Business unit',r=>r.cm.bud)]:[],
+    cols:[C('name','Contract manager',r=>r.cm.name,r=>h('b',null,r.cm.name)),C('staff','Staff',r=>r.staff,null,N),C('absent','Absent',r=>r.absent,null,N),C('spells','Spells',r=>r.spells,null,N),C('days','Days lost',r=>r.days,null,N),
+     C('over','Over '+A.thr,r=>r.over,r=>count(r.over),N),C('max','Highest Bradford',r=>r.max,r=>r.max?String(r.max):h('span',{className:'muted'},'0'),N)]}));}
+
+ function trainingView(){const T=training(D,scopeCms),rows=T.rows.filter(r=>r.staff),withGaps=rows.filter(r=>r.total).sort((a,b)=>b.total-a.total).slice(0,14);
+  return h(Fragment,null,
+   h('section',{className:'panel ops-panel tr-panel'},srcHead('E-learning outstanding','TalentLMS',null),
+    facts([['Modules not started',String(T.notStarted),T.notStarted?'negative':''],['Modules not finished',String(T.partial)],['People with modules outstanding',String(T.people)]]),
+    legend([{k:'n',label:'Not started',color:RED},{k:'p',label:'Started, not finished',color:AMBER}]),
+    withGaps.length?bars('trn',{cats:withGaps.map(r=>({key:r.cm.id,label:r.cm.name.split(' ')[0]+' '+(r.cm.name.split(' ').at(-1)[0]||'')+'.',title:r.cm.name,vals:{n:r.notStarted,p:r.partial},note:r.people+' of '+r.staff+' staff'})),parts:[{k:'n',label:'Not started',color:RED},{k:'p',label:'Not finished',color:AMBER}],H:230}):h(Empty,{title:'Nothing outstanding'})),
+   table('trn',{title:'E-learning by contract manager\'s team',rows,size:10,sort:['total',-1],onRow:()=>{},filters:level==='opd'?[F('bud','Business unit',r=>r.cm.bud)]:[],
+    cols:[C('name','Contract manager',r=>r.cm.name,r=>h('b',null,r.cm.name)),C('staff','Staff',r=>r.staff,null,N),C('people','People outstanding',r=>r.people,null,N),C('notStarted','Not started',r=>r.notStarted,r=>count(r.notStarted),N),C('partial','Not finished',r=>r.partial,null,N),C('total','Modules outstanding',r=>r.total,null,N)]}));}
+
+ function billingView(){const B=billing(D,scopeCms),byCm=scopeCms.map(cm=>{const xs=B.rows.filter(r=>r.cm===cm&&r.variance!=null);return {cm,under:-xs.filter(r=>r.variance<0).reduce((a,r)=>a+r.variance,0),over:xs.filter(r=>r.variance>0).reduce((a,r)=>a+r.variance,0)};}).filter(x=>x.under).sort((a,b)=>b.under-a.under).slice(0,14);
+  return h(Fragment,null,
+   h('section',{className:'panel ops-panel tr-panel'},srcHead('Maintenance billing against contract value','Maintenance tracker',null),
+    facts([['Contracts',String(B.rows.length)],['Should have billed to date',short$(B.proRata)],['Billed to date',short$(B.billed)],['Under-billed',short$(-B.under),B.under?'negative':''],['Contracts under-billed',String(B.nUnder)],['No contract value',String(B.noValue)]]),
+    byCm.length?bars('bill',{cats:byCm.map(x=>({key:x.cm.id,label:x.cm.name.split(' ')[0]+' '+(x.cm.name.split(' ').at(-1)[0]||'')+'.',title:x.cm.name,vals:{u:x.under}})),parts:[{k:'u',label:'Under-billed',color:RED}],yFmt:short$,H:230}):h(Empty,{title:'Nothing under-billed'})),
+   table('bill',{title:'Contracts',rows:B.rows,size:10,sort:['variance',1],onRow:()=>{},filters:[...(me?[]:[F('cm','Contract manager',r=>r.cm.name)]),F('state','Billing',r=>r.variance==null?'No contract value':r.variance<0?'Under-billed':'On or ahead')],
+    cols:[C('site','Contract',r=>r.site,r=>h(Fragment,null,h('b',null,r.site),h('small',null,r.contract))),...(me?[]:[C('cm','Contract manager',r=>r.cm.name)]),
+     C('month','Month',r=>r.month,r=>r.month!=null&&r.months?r.month+' of '+r.months:'–',N),C('annual','Contract value',r=>r.annual,r=>short$(r.annual),N),C('proRata','Should have billed',r=>r.proRata,r=>short$(r.proRata),N),
+     C('billed','Billed',r=>r.billed,r=>short$(r.billed),N),C('variance','Difference',r=>r.variance,r=>h('span',{className:r.variance<0?'negative':r.variance>0?'positive':''},r.variance==null?'–':(r.variance>0?'+':'')+short$(r.variance)),N),
+     C('comment','Comment',r=>r.comment||'',r=>r.comment?h('small',null,r.comment):'–')]}));}
+ const niceD=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'–';
+
+ const VIEWS=[['score','Review score','Contract review pack'],['insp','Inspections','SafetyCulture'],['actions','H&S actions','SafetyCulture'],['absence','Absence','Exelsys'],['training','E-learning','TalentLMS'],['billing','Maintenance billing','Maintenance tracker']];
+ const view=VIEWS.some(v=>v[0]===tr.view)?tr.view:'score';
+
  const scope=me?me.name:cms.length+' contract managers'+(level==='opd'?' · '+nBu+' business unit'+(nBu===1?'':'s'):'');
  return h('div',{className:'page-content ops-page tr-page'},
   sectionTitle('Trends',scope+' · '+monthLabel(months[0])+' to '+monthLabel(months.at(-1))),
-  h('div',{className:'tr-controls'},
-   [['section','Review section'],['source','Source']].map(([kind,lab])=>h('div',{key:kind,className:'tr-measure'},h('span',{className:'tr-measure-label'},lab),
-    h('div',{className:'segmented',role:'tablist','aria-label':lab},MEASURES.filter(x=>x.kind===kind).map(x=>h('button',{key:x.key,type:'button',role:'tab','aria-selected':x.key===mk,className:cx(x.key===mk&&'active'),onClick:()=>setTr({key:x.key,cell:null,heatPage:0,tbl:{...(tr.tbl||{}),rules:{}}})},x.label)))))),
-  h('div',{className:'tr-top'},
-   h('section',{className:'panel ops-panel tr-panel'},sectionTitle(mLabel,null,h('div',{className:'segmented small',role:'group','aria-label':'Chart view'},[['level','Score'],['change','Monthly change']].map(([k,l])=>h('button',{key:k,type:'button','aria-pressed':mode===k,className:cx(mode===k&&'active'),onClick:()=>setTr({mode:k})},l)))),
-    picker(),chart()),
-   monthDetail()),
-  rules(),
-  me?myKpis():moversTable(),
-  stuck(),
-  h('div',{className:me?'':'ops-grid'},heat(),!me&&cover()),
-  !me&&cmDrawer());
+  h('div',{className:'src-tabs',role:'tablist','aria-label':'Trend'},VIEWS.map(([k,l,src])=>h('button',{key:k,type:'button',role:'tab','aria-label':l,'aria-selected':view===k,className:cx('src-tab',view===k&&'active'),onClick:()=>setTr({view:k})},h('b',null,l),h('small',null,src)))),
+  view==='score'?h(Fragment,null,
+   h('div',{className:'tr-top'},
+    h('section',{className:'panel ops-panel tr-panel'},sectionTitle('Review score',null,h('div',{className:'segmented small',role:'group','aria-label':'Chart view'},[['level','Score'],['change','Monthly change']].map(([k,l])=>h('button',{key:k,type:'button','aria-pressed':mode===k,className:cx(mode===k&&'active'),onClick:()=>setTr({mode:k})},l)))),
+     h('div',{className:'tr-measure'},h('div',{className:'segmented small',role:'tablist','aria-label':'Review section'},MEASURES.map(x=>h('button',{key:x.key,type:'button',role:'tab','aria-selected':x.key===mk,className:cx(x.key===mk&&'active'),onClick:()=>setTr({key:x.key})},x.label)))),
+     picker(),chart()),
+    monthDetail()),
+   !me&&moversTable(),
+   stuck(),
+   !me&&cover()):
+  view==='insp'?inspView():view==='actions'?actionsView():view==='absence'?absenceView():view==='training'?trainingView():billingView(),
+  !me&&view==='score'&&cmDrawer());
 }
 
 exports.trendsPage=trendsPage;
@@ -2445,12 +2507,10 @@ const SOURCES=[
  {id:'finance',label:'Finance reports'},{id:'trackers',label:'Trackers and CM reports'}]
  .map(x=>({...x,key:'src:'+x.id,kpis:KPIS.filter(k=>SOURCE_OF(k.source)===x.id)})).filter(x=>x.kpis.length);
 const sourceLabel=k=>SOURCES.find(x=>x.id===SOURCE_OF(k.source))?.label||k.source;
-const MEASURES=[{key:'cum',label:'Cumulative',kind:'section'},...SECTIONS.map(s=>({key:s.key,label:s.long,kind:'section'})),...SOURCES.map(x=>({key:x.key,label:x.label,kind:'source'}))];
-const inMeasure=(k,key)=>key==='cum'||k.section===key||key==='src:'+SOURCE_OF(k.source);
+const MEASURES=[{key:'cum',label:'Cumulative',kind:'section'},...SECTIONS.map(s=>({key:s.key,label:s.long,kind:'section'}))];
+const inMeasure=(k,key)=>key==='cum'||k.section===key;
 const kpisFor=key=>KPIS.filter(k=>inMeasure(k,key));
-// Section and cumulative scores follow the pack. A source score is the same rule points over that source's KPIs.
-const valueOf=(cm,m,key)=>{if(!m||!reviewed(cm,m))return null;if(key==='cum')return cumPct(cm,m);
- if(String(key).startsWith('src:')){const v=kpisFor(key).map(k=>cm.kpi?.[m]?.[k.code]).filter(x=>x!=null);return avg(v);}return sectionPct(cm,key,m);};
+const valueOf=(cm,m,key)=>!m||!reviewed(cm,m)?null:key==='cum'?cumPct(cm,m):sectionPct(cm,key,m);
 const monthsTo=(D,M)=>monthsOf(D).filter(m=>!M||m<=M);
 
 // Average of the CMs reviewed each month, with how many were reviewed out of how many.
@@ -2510,6 +2570,83 @@ exports.persistent=persistent;
 exports.coverage=coverage;
 },
 11:function(module,exports,__require){
+// Source measures for Trends: each system's own figures, not the review pack's rule points.
+//  SafetyCulture: compliance inspections planned, completed and missed by month; open H&S actions by due month.
+//  Exelsys: absence spells, days and Bradford scores of each contract manager's team.
+//  TalentLMS: e-learning modules outstanding in each team.
+//  Maintenance tracker: billed to date against pro-rata contract value.
+const {norm,teamOf}=__require(3);
+const {samePerson}=__require(6);
+
+const names=cm=>[cm.name,...(cm.aliases||[])];
+const isCm=(cm,name)=>{if(!name)return false;const n=norm(name);return names(cm).some(x=>norm(x)===n)||names(cm).some(x=>samePerson(x,name));};
+const sum=xs=>xs.reduce((a,b)=>a+(b||0),0);
+
+// SafetyCulture contract compliance inspections. Missed = planned but not completed in the month.
+function inspections(D,cms,M){
+ const people=D.evidence?.cci||[];
+ const all=[...new Set(people.flatMap(p=>Object.keys(p.months||{})))].filter(m=>!M||m<=M).sort();
+ const rows=cms.map(cm=>{const p=people.find(x=>isCm(cm,x.person));
+  const ms=all.map(m=>{const v=p?.months?.[m];if(!v||v.na||v.planned==null)return {m,planned:null,done:null,missed:null};const planned=v.planned||0,done=Math.min(v.done||0,planned);return {m,planned,done,missed:planned-done};});
+  const planned=sum(ms.map(x=>x.planned)),done=sum(ms.map(x=>x.done)),missed=sum(ms.map(x=>x.missed)),missMonths=ms.filter(x=>x.missed>0);
+  return {cm,found:!!p,ms,planned,done,missed,rate:planned?done/planned:null,missMonths:missMonths.length,lastMiss:missMonths.at(-1)?.m||null};});
+ const months=all.filter(m=>rows.some(r=>r.ms.find(x=>x.m===m).planned!=null));
+ const total=months.map(m=>{const xs=rows.map(r=>r.ms.find(x=>x.m===m)).filter(x=>x.planned!=null);return {m,planned:sum(xs.map(x=>x.planned)),done:sum(xs.map(x=>x.done)),missed:sum(xs.map(x=>x.missed)),people:xs.length};});
+ return {months,total,rows:rows.map(r=>({...r,ms:r.ms.filter(x=>months.includes(x.m))}))};
+}
+
+// SafetyCulture open H&S actions assigned to the contract managers, by the month they fall due.
+const PRIORITIES=['High','Medium','Low','None'];
+function hsActions(D,cms){
+ const asOf=D.meta?.asOf,list=(D.evidence?.openActions||[]).map(a=>({...a,cms:cms.filter(c=>(a.assignees||[]).some(n=>isCm(c,n)))})).filter(a=>a.cms.length);
+ const pr=a=>PRIORITIES.includes(a.priority)?a.priority:'None';
+ const months=[...new Set(list.map(a=>(a.due||'').slice(0,7)).filter(Boolean))].sort();
+ const byMonth=months.map(m=>{const xs=list.filter(a=>(a.due||'').startsWith(m));return {m,n:xs.length,overdue:xs.filter(a=>a.due<asOf).length,by:Object.fromEntries(PRIORITIES.map(p=>[p,xs.filter(a=>pr(a)===p).length]))};});
+ const in30=d=>{if(!d||!asOf)return false;const t=(Date.parse(d)-Date.parse(asOf))/864e5;return t>=0&&t<=30;};
+ const rows=cms.map(cm=>{const xs=list.filter(a=>a.cms.includes(cm));return {cm,open:xs.length,overdue:xs.filter(a=>a.due&&a.due<asOf).length,due30:xs.filter(a=>in30(a.due)).length,high:xs.filter(a=>pr(a)==='High').length,
+  next:xs.map(a=>a.due).filter(Boolean).sort()[0]||null,items:xs};});
+ return {asOf,list,months,byMonth,rows,noDue:list.filter(a=>!a.due).length};
+}
+
+// Exelsys absence for the period in the pack. Bradford = spells² × days; the threshold is the pack's.
+function absence(D,cms){
+ const thr=D.absence?.threshold||100,period=D.absence?.period||null;
+ const BANDS=[{k:'none',label:'No absence',test:b=>!b},{k:'low',label:'1–'+Math.round(thr/2-1),test:b=>b>0&&b<thr/2},{k:'mid',label:Math.round(thr/2)+'–'+thr,test:b=>b>=thr/2&&b<=thr},
+  {k:'high',label:(thr+1)+'–'+thr*2,test:b=>b>thr&&b<=thr*2},{k:'top',label:'Over '+thr*2,test:b=>b>thr*2}];
+ const rows=cms.map(cm=>{const staff=teamOf(D,cm).filter(e=>!e.vacancy),absent=staff.filter(e=>(e.spells||0)>0||(e.bradford||0)>0);
+  return {cm,staff:staff.length,absent:absent.length,spells:sum(staff.map(e=>e.spells)),days:sum(staff.map(e=>e.absDays)),over:staff.filter(e=>(e.bradford||0)>thr).length,
+   max:staff.length?Math.max(0,...staff.map(e=>e.bradford||0)):null,bands:BANDS.map(b=>staff.filter(e=>b.test(e.bradford||0)).length)};});
+ const bands=BANDS.map((b,i)=>({...b,n:sum(rows.map(r=>r.bands[i]))}));
+ return {thr,period,bands,rows,staff:sum(rows.map(r=>r.staff)),absent:sum(rows.map(r=>r.absent)),over:sum(rows.map(r=>r.over)),days:sum(rows.map(r=>r.days))};
+}
+
+// TalentLMS: modules not started or not finished, per contract manager's team.
+function training(D,cms){
+ const el=D.evidence?.elearning||[];
+ const rows=cms.map(cm=>{const team=new Set(teamOf(D,cm).filter(e=>!e.vacancy).map(e=>norm(e.employee)));const xs=el.filter(p=>team.has(norm(p.person)));
+  const people=xs.filter(p=>(p.notStarted||0)+(p.partial||0)>0);
+  return {cm,staff:team.size,people:people.length,notStarted:sum(xs.map(p=>p.notStarted)),partial:sum(xs.map(p=>p.partial)),total:sum(xs.map(p=>(p.notStarted||0)+(p.partial||0)))};});
+ return {rows,notStarted:sum(rows.map(r=>r.notStarted)),partial:sum(rows.map(r=>r.partial)),people:sum(rows.map(r=>r.people))};
+}
+
+// Maintenance tracker: what each contract has billed this year against its pro-rata contract value.
+function billing(D,cms){
+ // Differences under £1 are rounding in the tracker and count as on target.
+ const rows=cms.flatMap(cm=>(D.finance?.[cm.id]?.maint?.rows||[]).map(r=>({...r,variance:r.variance==null?null:Math.abs(r.variance)<1?0:r.variance,cm})));
+ const scored=rows.filter(r=>r.variance!=null);
+ return {rows,proRata:sum(scored.map(r=>r.proRata)),billed:sum(scored.map(r=>r.billed)),under:sum(scored.filter(r=>r.variance<0).map(r=>r.variance)),over:sum(scored.filter(r=>r.variance>0).map(r=>r.variance)),
+  nUnder:scored.filter(r=>r.variance<0).length,noValue:rows.length-scored.length};
+}
+
+exports.isCm=isCm;
+exports.inspections=inspections;
+exports.PRIORITIES=PRIORITIES;
+exports.hsActions=hsActions;
+exports.absence=absence;
+exports.training=training;
+exports.billing=billing;
+},
+12:function(module,exports,__require){
 // Finance tab for the contract manager profile only. Kept separate from the Op'D Finance tab (OpdFinance.js):
 // the list logic is copied, not shared, so changing one profile's Finance tab never moves the other.
 // Same look as My operations (ops-* classes, used as they are). Rendered with SmartPlatform's building blocks
@@ -2731,7 +2868,7 @@ exports.estMargin=estMargin;
 exports.exampleTrend=exampleTrend;
 exports.cmFinancePage=cmFinancePage;
 },
-12:function(module,exports,__require){
+13:function(module,exports,__require){
 // Finance tab for the business unit director profile only: the Op'D Finance tab one level down, scoped to
 // their own business unit with its contract managers. Kept as a separate copy of OpdFinance.js on purpose, so
 // changing one profile's Finance tab never moves another. Same look as My operations (ops-* classes, as they are).
@@ -2946,7 +3083,7 @@ function budFinancePage(ui,ctx){
 
 exports.budFinancePage=budFinancePage;
 },
-13:function(module,exports,__require){
+14:function(module,exports,__require){
 /**
  * @license React
  * react-dom-client.production.js
@@ -2961,9 +3098,9 @@ exports.budFinancePage=budFinancePage;
  Modernizr 3.0.0pre (Custom Build) | MIT
 */
 "use strict";
-var Scheduler = __require(14),
+var Scheduler = __require(15),
   React = __require(1),
-  ReactDOM = __require(15);
+  ReactDOM = __require(16);
 function formatProdErrorMessage(code) {
   var url = "https://react.dev/errors/" + code;
   if (1 < arguments.length) {
@@ -21610,7 +21747,7 @@ exports.version = "19.3.1";
 
 
 },
-14:function(module,exports,__require){
+15:function(module,exports,__require){
 /**
  * @license React
  * scheduler.production.js
@@ -21954,7 +22091,7 @@ exports.unstable_wrapCallback = function (callback) {
 
 
 },
-15:function(module,exports,__require){
+16:function(module,exports,__require){
 /**
  * @license React
  * react-dom.production.js
@@ -22186,4 +22323,4 @@ exports.useFormStatus = function () {
 exports.version = "19.3.1";
 
 
-}};const cache={};function __require(id){if(cache[id])return cache[id].exports;const m=cache[id]={exports:{}};modules[id](m,m.exports,__require);return m.exports;}const React=__require(1),ReactDOM=__require(13),App=__require(0);ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));})();
+}};const cache={};function __require(id){if(cache[id])return cache[id].exports;const m=cache[id]={exports:{}};modules[id](m,m.exports,__require);return m.exports;}const React=__require(1),ReactDOM=__require(14),App=__require(0);ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));})();

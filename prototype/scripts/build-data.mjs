@@ -57,7 +57,7 @@ for(const r of rows(J('quotes.json'))){const c=resolve(r.manager);if(!c)continue
 for(const f of Object.values(finance))if(f.quotes){const m=f.quotes.margin;f.quotes.avgMargin=m.length?m.reduce((a,b)=>a+b,0)/m.length/100:null;delete f.quotes.margin;}
 const costIssues=rows(J('cost_analysis.json')?.summary);
 for(const r of costIssues){const c=resolve(r.contractManager);if(!c)continue;const ci=F(c.id).costIssues=F(c.id).costIssues||{negJobs:0,overBudget:0,items:[]};if(/negative/i.test(r.issue))ci.negJobs++;else ci.overBudget++;if(ci.items.length<12)ci.items.push({issue:r.issue,site:r.customerName,job:r.contract,desc:r.description,diff:r.difference});}
-for(const r of rows(J('maintenance_tracker.json'))){const c=resolve(r.manager);if(!c)continue;const mt=F(c.id).maint=F(c.id).maint||{annual:0,variance:0,contracts:0};mt.annual+=r.annualValue||0;mt.variance+=r.varianceBilledVsProRata||0;mt.contracts++;}
+for(const r of rows(J('maintenance_tracker.json'))){const c=resolve(r.manager);if(!c)continue;const mt=F(c.id).maint=F(c.id).maint||{annual:0,variance:0,contracts:0};mt.annual+=r.annualValue||0;mt.variance+=r.varianceBilledVsProRata||0;mt.contracts++;(mt.rows=mt.rows||[]).push({contract:r.contract,site:r.site,start:r.startDate,end:r.endDate,month:r.monthOfContract,months:r.totalContractMonths,annual:r.annualValue??null,billed:r.salesNetYtd??null,proRata:r.budgetProRata??null,variance:r.varianceBilledVsProRata??null,comment:r.lastComments||null});}
 
 // ---------- people / workforce (counts only for sensitive HR tabs) ----------
 const workforce={};const W=id=>workforce[id]=workforce[id]||{};

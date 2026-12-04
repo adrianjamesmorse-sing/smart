@@ -224,7 +224,7 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
     h('td',null,a.plan.owner||'–'),h('td',{className:late?'negative':''},a.plan.due?monthLabel(a.plan.due)+(late?' · overdue':''):'–'),h('td',null,a.plan.note?h('span',{className:'plan-note'},a.plan.note):h('span',{className:'muted'},'–')),
     h('td',{className:'row-end'},h('span',{className:'row-end-in'},h('select',{value:a.status,'aria-label':'Status for '+a.cm+' '+a.code,onClick:e=>e.stopPropagation?.(),onChange:e=>setPlan(a.id,{status:e.target.value})},['Open','In progress','Done'].map(s=>h('option',{key:s},s))),h(Icon,{name:'chevron',size:16}))));})),h('p',{className:'caption plan-saved'},'Plans are saved on this device only.')):h(Empty,{title:'No matching actions'})));}
 
- function trends(){return trendsPage({h,cx,Fragment:React.Fragment,Badge,Button,Icon,Select,Empty,TrafficLight,sectionTitle,pct,monthLabel,monthLong},
+ function trends(){return trendsPage({h,cx,Fragment:React.Fragment,Badge,Button,Icon,Select,Empty,TrafficLight,sectionTitle,pct,money,shortMoney,monthLabel,monthLong},
   {D,cms,M,level:view.trends||'bud',tr,setTr,acts,peers:view.trends==='cm'&&cms[0]?D.cms.filter(c=>c.bud===cms[0].bud):[],openCm,
    openKpi:(cm,code,m)=>{const a=acts.find(x=>x.cmId===cm.id&&x.code===code&&x.month===m);setWhy(a||{id:cm.id+':'+code,cmId:cm.id,cm:cm.name,code,kpi:KPIS.find(k=>k.code===code),month:m,value:cm.kpi?.[m]?.[code],score:kpiScore4(D,cm,code,m),run:redRun(D,cm,code,m)});},
    seeActions:name=>{setActionState('All');setActionQuery(name);go('actions');}});}
@@ -366,12 +366,13 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
    h('div',{className:'drawer-top'},h('span',{className:'eyebrow'},(e?'AI INSIGHT / ':'')+k.code+' / '+(SECTIONS.find(s=>s.key===k.section)?.long||'').toUpperCase()),h(Button,{kind:'ghost',icon:'close','aria-label':'Close detail',onClick:()=>setWhy(null)})),
    h('h2',null,k.title),h('p',{className:'muted'},why.cm+' · '+monthLong(why.month)),
    h('div',{className:'drawer-value'},h('div',{className:'dv-main'},v!=null&&h(TrafficLight,{state:v>=1?'green':v>=.5?'amber':'red'}),h('strong',null,v==null?'Not scored':v>=1?'Met':v>=.5?'Partly met':'Not met')),h(ScorePips,{score:why.score})),
+   h('div',{className:'kpi-hist','aria-label':'Recent reviews'},monthsOf(D).filter(m=>m<=why.month).slice(-6).map(m=>{const x=cm?.kpi?.[m]?.[k.code];return h('span',{key:m,className:cx(m===why.month&&'on')},h('small',null,monthLabel(m).split(' ')[0]),x==null||!reviewed(cm,m)?h('em',null,'–'):h(TrafficLight,{state:x>=1?'green':x>=.5?'amber':'red'}));})),
    v!=null&&v<1&&h('p',{className:'dv-impact'},impactLabel(impact(k.code,v))+(why.run>=3?' · Persistent':'')),
    h('div',{className:'source-box'},h('b',null,'THE RULE, FROM THE PACK'),h('p',{className:'tl-rule'},h(TrafficLight,{state:'green'}),h('span',null,'Met (1 point): '+k.g)),k.a&&h('p',{className:'tl-rule'},h(TrafficLight,{state:'amber'}),h('span',null,'Partly met (0.5): '+k.a)),h('p',{className:'tl-rule'},h(TrafficLight,{state:'red'}),h('span',null,'Not met (0): '+k.r)),h('small',null,'Source: '+k.source+' · '+k.tab+' tab · owner '+(k.owner||'–'))),
    e&&h(React.Fragment,null,h('div',{className:'section-head'},h('h3',null,'Why this is an action')),h('ul',{className:'why-facts'},e.facts.map((f,i)=>h('li',{key:i},f))),h('div',{className:'info-block'},h(Icon,{name:'spark'}),h('p',null,h('b',null,'What gets it back to green. '),e.next)),planBlock(why)),
    k.dataOnly&&v!=null&&v<1&&h('p',{className:'caption'},'Data quality KPI: it counts in the score but is not tracked as a key action.'),
-   ev?.summary&&!e&&h('p',{className:'caption'},ev.summary),
-   ev?.rows?.length?h(React.Fragment,null,h('div',{className:'section-head'},h('h3',null,'Evidence from the pack')),table(ev.cols,ev.rows.map((r,i)=>h('tr',{key:i},r.map((c,j)=>h('td',{key:j},c)))))):null,
+   ev?.summary&&!e&&h('div',{className:'source-box'},h('b',null,'FROM '+k.source.toUpperCase()),h('p',null,ev.summary)),
+   ev?.rows?.length?h(React.Fragment,null,h('div',{className:'section-head'},h('h3',null,'Records behind the score')),table(ev.cols,ev.rows.map((r,i)=>h('tr',{key:i},r.map((c,j)=>h('td',{key:j},c)))))):null,
    e&&h('p',{className:'caption'},'Sources: '+e.source.join(', ')),
    h('div',{className:'modal-actions'},h(Button,{icon:'spark',onClick:()=>askAI('Why is '+k.code+' failing across the business?')},'Is this business-wide?'),h(Button,{kind:'primary',onClick:()=>{setWhy(null);openCm(why.cmId);}},'Open CM pack'))));}
 

@@ -12,12 +12,10 @@ export const SOURCES=[
  {id:'finance',label:'Finance reports'},{id:'trackers',label:'Trackers and CM reports'}]
  .map(x=>({...x,key:'src:'+x.id,kpis:KPIS.filter(k=>SOURCE_OF(k.source)===x.id)})).filter(x=>x.kpis.length);
 export const sourceLabel=k=>SOURCES.find(x=>x.id===SOURCE_OF(k.source))?.label||k.source;
-export const MEASURES=[{key:'cum',label:'Cumulative',kind:'section'},...SECTIONS.map(s=>({key:s.key,label:s.long,kind:'section'})),...SOURCES.map(x=>({key:x.key,label:x.label,kind:'source'}))];
-const inMeasure=(k,key)=>key==='cum'||k.section===key||key==='src:'+SOURCE_OF(k.source);
+export const MEASURES=[{key:'cum',label:'Cumulative',kind:'section'},...SECTIONS.map(s=>({key:s.key,label:s.long,kind:'section'}))];
+const inMeasure=(k,key)=>key==='cum'||k.section===key;
 export const kpisFor=key=>KPIS.filter(k=>inMeasure(k,key));
-// Section and cumulative scores follow the pack. A source score is the same rule points over that source's KPIs.
-export const valueOf=(cm,m,key)=>{if(!m||!reviewed(cm,m))return null;if(key==='cum')return cumPct(cm,m);
- if(String(key).startsWith('src:')){const v=kpisFor(key).map(k=>cm.kpi?.[m]?.[k.code]).filter(x=>x!=null);return avg(v);}return sectionPct(cm,key,m);};
+export const valueOf=(cm,m,key)=>!m||!reviewed(cm,m)?null:key==='cum'?cumPct(cm,m):sectionPct(cm,key,m);
 export const monthsTo=(D,M)=>monthsOf(D).filter(m=>!M||m<=M);
 
 // Average of the CMs reviewed each month, with how many were reviewed out of how many.

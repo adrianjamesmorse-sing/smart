@@ -95,6 +95,14 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.38',date:'2026-12-04',title:'Trends show what each source measures',items:[
+  'Trends opens on six views, each named with its source: Review score (contract review pack), Inspections and H&S actions (SafetyCulture), Absence (Exelsys), E-learning (TalentLMS) and Maintenance billing (maintenance tracker).',
+  'Inspections: planned, completed and missed compliance inspections by month, January to October 2026, with each contract manager\'s record month by month.',
+  'H&S actions: open actions by the month they fall due, split by priority, with overdue and due-in-30-days counts and the full list.',
+  'Absence: staff by Bradford score band against the pack threshold, and absence by contract manager\'s team (counts only, no names).',
+  'E-learning: modules not started or not finished by team. Maintenance billing: each contract\'s billing to date against its pro-rata value.',
+  'Removed from Trends: the source filters, the KPI rules panel, Failing KPIs by month and My KPIs. Review score keeps the comparison chart, the contract managers table, red three reviews or more and reviews by month.',
+  'KPI detail now shows the KPI\'s last six reviews and the source figures behind the score, including maintenance billing (F006) and absence (HR06).']},
  {version:'2.37',date:'2026-12-04',title:'Trends by data source',items:[
   'Trends can be read by source as well as by review section: SafetyCulture, TalentLMS, Exelsys, Employee list, Agency temp report, Elogbooks, Evision 365, Metabase, Finance reports, and Trackers and CM reports.',
   'A source score is the pack\'s rule points over that source\'s KPIs, so it works the same way as the section scores.',

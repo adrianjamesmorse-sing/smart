@@ -545,3 +545,22 @@ td .tr-cell .tlight{transform:scale(.85)}
 .tr-rule{display:block;font-size:12px;line-height:1.35;color:#4d5546;max-width:240px}
 /* v2.34 CM finance */
 .fin-example-line.neutral{background:#f3f5ee;color:#5d6656}
+/* v2.38 Trends by source */
+.src-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.src-tab{display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;text-align:left;min-width:120px}
+.src-tab b{font-size:13px;font-weight:600}.src-tab small{font-size:11px;color:var(--muted)}
+.src-tab:hover{background:#f8f9f4}.src-tab.active{border-color:var(--green-deep);box-shadow:inset 0 0 0 1px var(--green-deep);background:#f6f8ef}
+.src-head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.src-tag{font-size:11px;font-weight:600;color:#4d5546;background:#eef1e6;border-radius:4px;padding:2px 7px}
+.src-facts{margin-top:2px}
+.tr-chip.static{padding-right:10px}
+.tr-measure{padding:0 16px 10px}
+.tr-endlabel.mid{text-anchor:middle;font-size:11px}
+.src-strip{display:inline-flex;gap:3px}.src-strip i{width:11px;height:11px;border-radius:2px;display:inline-block;background:#e9ece2}
+.src-strip i.g{background:#8aa63a}.src-strip i.r{background:#b5523f}.src-strip i.z{background:#e2e6d8}.src-strip i.n{background:transparent;border:1px dashed #cfd4c6}
+.kpi-hist{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
+.kpi-hist span{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;min-width:46px}
+.kpi-hist span.on{border-color:var(--green-deep);background:#f6f8ef}
+.kpi-hist small{font-size:10.5px;color:var(--muted)}.kpi-hist em{font-style:normal;color:var(--muted)}
+.src-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:16px;align-items:start}
+@media(max-width:1180px){.src-split{grid-template-columns:1fr}}

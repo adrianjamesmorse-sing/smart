@@ -1142,6 +1142,11 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.35',date:'2026-12-04',title:'Trends by data source',items:[
+  'Trends can be read by source as well as by review section: SafetyCulture, TalentLMS, Exelsys, Employee list, Agency temp report, Elogbooks, Evision 365, Metabase, Finance reports, and Trackers and CM reports.',
+  'A source score is the pack\'s rule points over that source\'s KPIs, so it works the same way as the section scores.',
+  'New KPIs panel under the chart: each KPI in the measure with its source, the pack\'s green, amber and red rule, and how many contract managers sit at each this month (your own light on the CM view).',
+  'Source shown under every KPI on Trends, with a Source filter on My KPIs and the red three reviews or more list.']},
  {version:'2.34',date:'2026-12-04',title:'Trends: compare people, plain change figures',items:[
   'Trends chart: show or hide the average, and compare up to three contract managers or business units side by side, each with its own colour and marker.',
   'Trends chart: shaded range across reviewed contract managers, reviewed count under each month, tooltip with every value and its monthly change, keyboard navigation, and a monthly change view.',
@@ -2166,7 +2171,7 @@ exports.opdFinancePage=opdFinancePage;
 //  bud - my contract managers: compare any of them, who moved, which KPIs fail, who was not reviewed.
 //  opd - business units and contract managers across my operations (central teams use this too).
 // Rendered by SmartPlatform with shared blocks (ui) and root state (ctx); no hooks here.
-const {MEASURES,valueOf,monthsTo,line,monthChange,movement,kpiGrid,persistent,coverage,kpisFor}=__require(10);
+const {MEASURES,SOURCES,sourceLabel,valueOf,monthsTo,line,monthChange,movement,kpiGrid,persistent,coverage,kpisFor}=__require(10);
 
 // Compared series: three hues that stay distinct for every pair, including colour-blind viewers
 // (checked with the dataviz palette validator). Each also has its own marker shape and an end label.
@@ -2298,13 +2303,25 @@ function trendsPage(ui,ctx){
  const actsOf=id=>acts.filter(a=>a.cmId===id);
  const range_=months[0]&&short(months[0])+' – '+short(months.at(-1));
 
+ // ---------- the KPIs behind the measure: source, pack rule, where they stand now ----------
+ function rules(){const isSrc=mk.startsWith('src:'),last=months.at(-1),grid=kpiGrid(D,me?[me]:cms,M,mk),at=Object.fromEntries(grid.map(g=>[g.kpi.code,g.cells.at(-1)]));
+  const rows=kpisFor(mk).map(k=>({k,c:at[k.code]||{red:0,amber:0,green:0,n:0},mine:me?me.kpi?.[last]?.[k.code]??null:null}));
+  const rule=t=>t?h('span',{className:'tr-rule'},t):h('span',{className:'muted'},'–');
+  return table('rules',{title:(mk==='cum'?'All':mLabel)+' KPIs',rows,size:8,sort:[me?'mine':'red',me?1:-1],onRow:r=>me?openKpi(me,r.k.code,last):setTr({key:mk,cell:{code:r.k.code,m:last}}),
+   filters:[isSrc?F('section','Section',r=>MEASURES.find(x=>x.key===r.k.section)?.label):F('source','Source',r=>sourceLabel(r.k))],
+   cols:[C('kpi','KPI',r=>r.k.code+' '+r.k.title,r=>h(Fragment,null,h('b',null,r.k.code),' '+r.k.title)),
+    isSrc?C('section','Section',r=>MEASURES.find(x=>x.key===r.k.section)?.label):C('source','Source',r=>sourceLabel(r.k),r=>h(Fragment,null,sourceLabel(r.k),sourceLabel(r.k)!==r.k.source&&h('small',null,r.k.source))),
+    C('g','Green',r=>r.k.g||'',r=>rule(r.k.g)),C('a','Amber',r=>r.k.a||'',r=>rule(r.k.a)),C('r','Red',r=>r.k.r||'',r=>rule(r.k.r)),
+    ...(me?[C('mine',short(last),r=>r.mine==null?9:r.mine,r=>gar(r.mine),MID)]:
+     [C('red','Red · '+short(last),r=>r.c.red,r=>count(r.c.red),N),C('amber','Amber',r=>r.c.amber,r=>r.c.amber?String(r.c.amber):h('span',{className:'muted'},'0'),N),C('green','Green',r=>r.c.green,r=>String(r.c.green),N)])]});}
+
  // ---------- CM level: my KPIs ----------
  function myKpis(){const rows=kpisFor(mk).map(k=>{const hist=months.map(m=>me.kpi?.[m]?.[k.code]??null),done=hist.map((v,i)=>[months[i],v]).filter(x=>x[1]!=null),last=done.at(-1),a=acts.find(x=>x.cmId===me.id&&x.code===k.code);
    let run=0;for(const x of [...done].reverse()){if(x[1]<.5)run++;else break;}
    return {k,hist,last:last?.[1]??null,lastM:last?.[0],run,a};});
   return table('mykpi',{title:'My KPIs',rows,size:12,sort:['state',1],onRow:r=>r.lastM&&openKpi(me,r.k.code,r.lastM),
-   filters:[F('section','Section',r=>r.k.section),F('status','Status',r=>r.last==null?'Not scored':r.last>=1?'Met':r.last>=.5?'Partly met':'Not met')],
-   cols:[C('kpi','KPI',r=>r.k.code+' '+r.k.title,r=>h(Fragment,null,h('b',null,r.k.code),' '+r.k.title)),
+   filters:[F('source','Source',r=>sourceLabel(r.k)),F('status','Status',r=>r.last==null?'Not scored':r.last>=1?'Met':r.last>=.5?'Partly met':'Not met')],
+   cols:[C('kpi','KPI',r=>r.k.code+' '+r.k.title,r=>h(Fragment,null,h('b',null,r.k.code),' '+r.k.title,h('small',null,sourceLabel(r.k)))),
     C('hist',range_,r=>r.hist.filter(v=>v!=null).length,r=>h('span',{className:'tr-strip'},r.hist.map((v,i)=>h('span',{key:i,title:monthLabel(months[i])},gar(v))))),
     C('state','Latest',r=>r.last==null?9:r.last,r=>gar(r.last),MID),
     C('run','Reviews red in a row',r=>r.run,r=>r.run?h('span',{className:r.run>=3?'negative':''},String(r.run)):h('span',{className:'muted'},'0'),N),
@@ -2332,7 +2349,7 @@ function trendsPage(ui,ctx){
     !me&&h('span',{className:'tr-key'},h('i',{className:'tr-cell l3'},'2'),'CMs red',h('i',{className:'tr-cell la'},'·'),'Amber only',h('i',{className:'tr-cell lg'},'✓'),'All green')),
    vis.length?h('div',{className:'table-wrap'},h('table',{className:'ops-table tr-heat'},
     h('thead',null,h('tr',null,h('th',null,'KPI'),months.map(m=>h('th',{key:m,className:'mid'},short(m))))),
-    h('tbody',null,page.map(r=>h('tr',{key:r.kpi.code},h('td',null,h('b',null,r.kpi.code),h('small',null,r.kpi.title)),
+    h('tbody',null,page.map(r=>h('tr',{key:r.kpi.code},h('td',null,h('b',null,r.kpi.code),h('small',null,r.kpi.title+' · '+sourceLabel(r.kpi))),
      r.cells.map(c=>{const share=c.n?c.red/c.n:0,lvl=!c.n?'n':c.red?Math.min(4,1+Math.floor(share*4)):c.amber?'a':'g',on=tr.cell&&tr.cell.code===r.kpi.code&&tr.cell.m===c.m;
       return h('td',{key:c.m,className:'mid'},h('button',{type:'button',className:cx('tr-cell','l'+lvl,on&&'on'),disabled:!c.n,title:r.kpi.code+' · '+monthLabel(c.m)+(c.n?' · '+c.red+' red, '+c.amber+' amber, '+c.green+' green of '+c.n:' · not reviewed'),
        'aria-label':r.kpi.code+' '+monthLabel(c.m),onClick:()=>me?openKpi(me,r.kpi.code,c.m):setTr({cell:on?null:{code:r.kpi.code,m:c.m}})},!c.n?'–':me?gar(c.list[0].v):c.red?String(c.red):c.amber?'·':'✓'));})))))):h(Empty,{title:'Every KPI green'}),
@@ -2344,8 +2361,8 @@ function trendsPage(ui,ctx){
 
  function stuck(){const rows=persistent(D,me?[me]:cms,M,mk).map(p=>({...p,a:acts.find(a=>a.cmId===p.cm.id&&a.code===p.kpi.code)}));
   return table('stuck',{title:'Red three reviews or more',rows,size:8,sort:['run',-1],onRow:r=>openKpi(r.cm,r.kpi.code,r.last),
-   filters:me?[F('section','Section',r=>r.kpi.section)]:[F('cm','Contract manager',r=>r.cm.name),F('section','Section',r=>r.kpi.section)],
-   cols:[...(me?[]:[C('cm','Contract manager',r=>r.cm.name,r=>h('b',null,r.cm.name))]),C('kpi','KPI',r=>r.kpi.code+' '+r.kpi.title,r=>h(Fragment,null,h('b',null,r.kpi.code),' '+r.kpi.title)),
+   filters:me?[F('source','Source',r=>sourceLabel(r.kpi))]:[F('cm','Contract manager',r=>r.cm.name),F('source','Source',r=>sourceLabel(r.kpi))],
+   cols:[...(me?[]:[C('cm','Contract manager',r=>r.cm.name,r=>h('b',null,r.cm.name))]),C('kpi','KPI',r=>r.kpi.code+' '+r.kpi.title,r=>h(Fragment,null,h('b',null,r.kpi.code),' '+r.kpi.title,h('small',null,sourceLabel(r.kpi)))),
     C('run','Reviews red',r=>r.run,r=>h('span',{className:'negative'},String(r.run)),N),
     C('owner','Owner · due',r=>r.a?.plan?.owner||'',r=>r.a?h(Fragment,null,r.a.plan?.owner||'–',h('small',null,r.a.plan?.due?monthLabel(r.a.plan.due):'')):'–'),
     C('note','Status · note',r=>r.a?.status||'',r=>r.a?h(Fragment,null,r.a.status||'Open',h('small',null,r.a.plan?.note||'No note')):'–')]});}
@@ -2372,11 +2389,13 @@ function trendsPage(ui,ctx){
  return h('div',{className:'page-content ops-page tr-page'},
   sectionTitle('Trends',scope+' · '+monthLabel(months[0])+' to '+monthLabel(months.at(-1))),
   h('div',{className:'tr-controls'},
-   h('div',{className:'segmented',role:'tablist','aria-label':'Measure'},MEASURES.map(x=>h('button',{key:x.key,type:'button',role:'tab','aria-selected':x.key===mk,className:cx(x.key===mk&&'active'),onClick:()=>setTr({key:x.key,cell:null,heatPage:0})},x.label)))),
+   [['section','Review section'],['source','Source']].map(([kind,lab])=>h('div',{key:kind,className:'tr-measure'},h('span',{className:'tr-measure-label'},lab),
+    h('div',{className:'segmented',role:'tablist','aria-label':lab},MEASURES.filter(x=>x.kind===kind).map(x=>h('button',{key:x.key,type:'button',role:'tab','aria-selected':x.key===mk,className:cx(x.key===mk&&'active'),onClick:()=>setTr({key:x.key,cell:null,heatPage:0,tbl:{...(tr.tbl||{}),rules:{}}})},x.label)))))),
   h('div',{className:'tr-top'},
    h('section',{className:'panel ops-panel tr-panel'},sectionTitle(mLabel,null,h('div',{className:'segmented small',role:'group','aria-label':'Chart view'},[['level','Score'],['change','Monthly change']].map(([k,l])=>h('button',{key:k,type:'button','aria-pressed':mode===k,className:cx(mode===k&&'active'),onClick:()=>setTr({mode:k})},l)))),
     picker(),chart()),
    monthDetail()),
+  rules(),
   me?myKpis():moversTable(),
   stuck(),
   h('div',{className:me?'':'ops-grid'},heat(),!me&&cover()),
@@ -2391,10 +2410,21 @@ exports.trendsPage=trendsPage;
 const {KPIS,SECTIONS}=__require(2);
 const {avg,monthsOf,reviewed,cumPct,sectionPct,redRun}=__require(3);
 
-const MEASURES=[{key:'cum',label:'Cumulative'},...SECTIONS.map(s=>({key:s.key,label:s.long}))];
-const inMeasure=(k,key)=>key==='cum'||k.section===key;
+// Where each KPI's data comes from today, grouped by system. A KPI belongs to exactly one source.
+const SOURCE_OF=src=>/SafetyCulture/i.test(src)?'safetyculture':/TalentLMS/i.test(src)?'talentlms':/Exelsys/i.test(src)?'exelsys':/Employee list/i.test(src)?'employees'
+ :/Temp/i.test(src)?'temps':/Elogbooks|Vantify/i.test(src)?'elogbooks':/Evision/i.test(src)?'evision':/Metabase/i.test(src)?'metabase':/^Finance/i.test(src)?'finance':'trackers';
+const SOURCES=[
+ {id:'safetyculture',label:'SafetyCulture'},{id:'talentlms',label:'TalentLMS'},{id:'exelsys',label:'Exelsys'},{id:'employees',label:'Employee list'},
+ {id:'temps',label:'Agency temp report'},{id:'elogbooks',label:'Elogbooks'},{id:'evision',label:'Evision 365'},{id:'metabase',label:'Metabase'},
+ {id:'finance',label:'Finance reports'},{id:'trackers',label:'Trackers and CM reports'}]
+ .map(x=>({...x,key:'src:'+x.id,kpis:KPIS.filter(k=>SOURCE_OF(k.source)===x.id)})).filter(x=>x.kpis.length);
+const sourceLabel=k=>SOURCES.find(x=>x.id===SOURCE_OF(k.source))?.label||k.source;
+const MEASURES=[{key:'cum',label:'Cumulative',kind:'section'},...SECTIONS.map(s=>({key:s.key,label:s.long,kind:'section'})),...SOURCES.map(x=>({key:x.key,label:x.label,kind:'source'}))];
+const inMeasure=(k,key)=>key==='cum'||k.section===key||key==='src:'+SOURCE_OF(k.source);
 const kpisFor=key=>KPIS.filter(k=>inMeasure(k,key));
-const valueOf=(cm,m,key)=>!m||!reviewed(cm,m)?null:key==='cum'?cumPct(cm,m):sectionPct(cm,key,m);
+// Section and cumulative scores follow the pack. A source score is the same rule points over that source's KPIs.
+const valueOf=(cm,m,key)=>{if(!m||!reviewed(cm,m))return null;if(key==='cum')return cumPct(cm,m);
+ if(String(key).startsWith('src:')){const v=kpisFor(key).map(k=>cm.kpi?.[m]?.[k.code]).filter(x=>x!=null);return avg(v);}return sectionPct(cm,key,m);};
 const monthsTo=(D,M)=>monthsOf(D).filter(m=>!M||m<=M);
 
 // Average of the CMs reviewed each month, with how many were reviewed out of how many.
@@ -2438,6 +2468,9 @@ function persistent(D,cms,M,key){const months=monthsTo(D,M),out=[];
 // Who was and was not reviewed each month.
 function coverage(cms,months){return months.map(m=>{const r=cms.filter(c=>reviewed(c,m));return {m,reviewed:r,missing:cms.filter(c=>!r.includes(c))};});}
 
+exports.SOURCE_OF=SOURCE_OF;
+exports.SOURCES=SOURCES;
+exports.sourceLabel=sourceLabel;
 exports.MEASURES=MEASURES;
 exports.kpisFor=kpisFor;
 exports.valueOf=valueOf;

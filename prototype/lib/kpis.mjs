@@ -95,6 +95,11 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.35',date:'2026-12-04',title:'Trends by data source',items:[
+  'Trends can be read by source as well as by review section: SafetyCulture, TalentLMS, Exelsys, Employee list, Agency temp report, Elogbooks, Evision 365, Metabase, Finance reports, and Trackers and CM reports.',
+  'A source score is the pack\'s rule points over that source\'s KPIs, so it works the same way as the section scores.',
+  'New KPIs panel under the chart: each KPI in the measure with its source, the pack\'s green, amber and red rule, and how many contract managers sit at each this month (your own light on the CM view).',
+  'Source shown under every KPI on Trends, with a Source filter on My KPIs and the red three reviews or more list.']},
  {version:'2.34',date:'2026-12-04',title:'Trends: compare people, plain change figures',items:[
   'Trends chart: show or hide the average, and compare up to three contract managers or business units side by side, each with its own colour and marker.',
   'Trends chart: shaded range across reviewed contract managers, reviewed count under each month, tooltip with every value and its monthly change, keyboard navigation, and a monthly change view.',

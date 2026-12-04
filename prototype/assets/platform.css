@@ -527,3 +527,5 @@ td .tr-cell .tlight{transform:scale(.85)}
 .fin-kpis{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;font-size:12.5px}
 .fin-kpis li{display:flex;align-items:center;gap:8px}
 .fin-page .example-panel .mbar-row{grid-template-columns:minmax(120px,1fr) 3fr minmax(90px,.6fr)}
+/* v2.34 CM finance */
+.fin-example-line.neutral{background:#f3f5ee;color:#5d6656}

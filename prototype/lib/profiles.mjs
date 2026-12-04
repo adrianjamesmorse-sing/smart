@@ -6,7 +6,7 @@ const T=(id,icon,label)=>({id,icon,label});
 
 export const PROFILE_VIEWS={
  // Contract manager: their own contracts. Filters by contract.
- cm:{label:'Contract manager',overview:'cm',trends:'cm',filters:['month','contract'],
+ cm:{label:'Contract manager',overview:'cm',finance:'cm',trends:'cm',filters:['month','contract'],
   nav:[T('overview','grid','My overview'),T('review','pack','My pack'),T('actions','action','My actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','My team'),T('org','org','Org chart')]},
  // Business unit director: their contract managers. Filters by contract manager.
  bud:{label:'Business unit director',overview:'bud',trends:'bud',filters:['month','cm'],

@@ -95,6 +95,12 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.29',date:'2026-12-04',title:'Operations modules move into My operations',items:[
+  'The Op\'D "My operations" page now opens on the operations modules: tiles, needs your attention, statutory jobs, managers, open jobs, quotes, WIP, debt, QHSE and sites. The separate Operations tab is gone.',
+  'Removed the CM-pack hero, contract score and KPI signal tiles from the Op\'D page. The business units table stays at the bottom.',
+  'Manager filter moved to the nav bar, next to the business unit filter. Manager pills removed.',
+  'Every list panel is paged (5 rows, 8 for managers) with a "View all" pop-out showing the full list.',
+  'Removed the source description, weekly-extract badge and data quality panel.']},
  {version:'2.28',date:'2026-12-04',title:'Operations dashboard for operations directors',items:[
   'New Operations tab for the Op\'D profile, built from the weekly Op\'D pack (wc 30 November 2026): Vantify jobs and quotes, Evision WIP and debt, SafetyCulture QHSE.',
   'Six headline tiles, a ranked "Needs attention" list, a managers heatmap (click a row to filter), compliance and jobs, quotes, WIP, debt, QHSE and sites sections.',

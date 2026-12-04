@@ -11,9 +11,9 @@ export const PROFILE_VIEWS={
  // Business unit director: their contract managers. Filters by contract manager.
  bud:{label:'Business unit director',overview:'bud',filters:['month','cm'],
   nav:[T('overview','grid','My business unit'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
- // Operations director: their business units. Filters by business unit director.
- opd:{label:'Operations director',overview:'opd',filters:['month','bud'],
-  nav:[T('overview','grid','My operations'),T('ops','ops','Operations'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
+ // Operations director: their business units and operations. Filters by business unit director and operations manager.
+ opd:{label:'Operations director',overview:'opd',filters:['month','bud','mgr'],
+  nav:[T('overview','grid','My operations'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
  // Central team and admin: the whole portfolio.
  central:{label:'Central team',overview:'bud',filters:['month','cm'],
   nav:[T('overview','grid','My overview'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]}

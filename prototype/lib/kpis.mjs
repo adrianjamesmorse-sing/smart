@@ -95,11 +95,17 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
- {version:'2.36',date:'2026-12-04',title:'Trends by data source',items:[
+ {version:'2.37',date:'2026-12-04',title:'Trends by data source',items:[
   'Trends can be read by source as well as by review section: SafetyCulture, TalentLMS, Exelsys, Employee list, Agency temp report, Elogbooks, Evision 365, Metabase, Finance reports, and Trackers and CM reports.',
   'A source score is the pack\'s rule points over that source\'s KPIs, so it works the same way as the section scores.',
   'New KPIs panel under the chart: each KPI in the measure with its source, the pack\'s green, amber and red rule, and how many contract managers sit at each this month (your own light on the CM view).',
   'Source shown under every KPI on Trends, with a Source filter on My KPIs and the red three reviews or more list.']},
+ {version:'2.36',date:'2026-12-04',title:'Business unit director Finance tab',items:[
+  'Business unit directors get their own Finance tab: the operations director layout one level down, scoped to their business unit.',
+  'Same six tiles, same panel order and the same thresholds; the units table lists their contract managers instead of business units.',
+  'Gross margin example names contract managers as A, B, C; debt and WIP bars, quotes, jobs, cost control and the score trend are by contract manager.',
+  'Contract manager drawer adds "Filter page to this contract manager", which sets the nav filter, plus "Open CM pack".',
+  'Operations director and contract manager Finance tabs, and My operations, are unchanged (checked by snapshot tests). Central and board keep the shared tab.']},
  {version:'2.35',date:'2026-12-04',title:'Contract manager Finance tab',items:[
   'Contract manager only: own Finance tab (components/CmFinance.js), kept separate from the Op\'D one. Same look as My operations. Op\'D Finance and My operations unchanged (checked by tests).',
   'Six clickable tiles: Finance score (points of 14 and change since last review), debt over 60 days, WIP over 60 days, open quotes, renewals due, money at risk.',

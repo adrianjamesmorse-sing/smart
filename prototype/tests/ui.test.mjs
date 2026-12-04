@@ -13,6 +13,7 @@ import * as T from '../lib/trends.mjs';
 import * as opsDash from '../components/OpsDashboard.js';
 import * as opdFin from '../components/OpdFinance.js';
 import * as cmFin from '../components/CmFinance.js';
+import * as budFin from '../components/BudFinance.js';
 import * as trendsMod from '../components/Trends.js';
 import {D,users} from './fixture.mjs';
 const PAGES=['overview','review','actions','trends','finance','people','org','admin'];
@@ -30,8 +31,8 @@ function harness(initialData,initialUser,initialPage='home'){
  let states=[],index=0,tree;
  const fakeReact={createElement(type,props,...children){return {type,props:{...props,children}};},Fragment:'fragment',useState(init){const slot=index++;if(!(slot in states))states[slot]=typeof init==='function'?init():init;return [states[slot],v=>{states[slot]=typeof v==='function'?v(states[slot]):v;}];},useEffect(){},useRef(){return {current:null};}};
  const src=fs.readFileSync(new URL('../components/SmartPlatform.js',import.meta.url),'utf8').replace(/^'use client';\n/,'').replace(/^import .*;\n/gm,'').replace('export default function SmartPlatform','function SmartPlatform').replace(/export function /g,'function ');
- const mods={kpis,model,vault,profiles,ops,opsDash,opdFin,trendsMod,cmFin},seen=new Set();const names=m=>Object.keys(mods[m]).filter(k=>k!=='default'&&!seen.has(k)&&seen.add(k)).join(',');
- const Component=new Function('React','kpis','model','vault','profiles','ops','opsDash','opdFin','trendsMod','cmFin',`const {useState,useEffect,useRef}=React;const {${names('kpis')}}=kpis;const {${names('model')}}=model;const {${names('vault')}}=vault;const {${names('profiles')}}=profiles;const {${names('ops')}}=ops;const {${names('opsDash')}}=opsDash;const {${names('opdFin')}}=opdFin;const {${names('trendsMod')}}=trendsMod;const {${names('cmFin')}}=cmFin;${src};return SmartPlatform;`)(fakeReact,kpis,model,vault,profiles,ops,opsDash,opdFin,trendsMod,cmFin);
+ const mods={kpis,model,vault,profiles,ops,opsDash,opdFin,trendsMod,cmFin,budFin},seen=new Set();const names=m=>Object.keys(mods[m]).filter(k=>k!=='default'&&!seen.has(k)&&seen.add(k)).join(',');
+ const Component=new Function('React','kpis','model','vault','profiles','ops','opsDash','opdFin','trendsMod','cmFin','budFin',`const {useState,useEffect,useRef}=React;const {${names('kpis')}}=kpis;const {${names('model')}}=model;const {${names('vault')}}=vault;const {${names('profiles')}}=profiles;const {${names('ops')}}=ops;const {${names('opsDash')}}=opsDash;const {${names('opdFin')}}=opdFin;const {${names('trendsMod')}}=trendsMod;const {${names('cmFin')}}=cmFin;const {${names('budFin')}}=budFin;${src};return SmartPlatform;`)(fakeReact,kpis,model,vault,profiles,ops,opsDash,opdFin,trendsMod,cmFin,budFin);
  const expand=n=>{if(n==null||n===false)return null;if(Array.isArray(n))return n.map(expand);if(typeof n!=='object')return n;if(typeof n.type==='function')return expand(n.type(n.props));return {...n,props:{...n.props,children:expand(n.props.children)}};};
  const flatten=n=>Array.isArray(n)?n.flatMap(flatten):n&&typeof n==='object'?[n,...flatten(n.props.children)]:[];
  const text=n=>Array.isArray(n)?n.map(text).join(''):n&&typeof n==='object'?text(n.props.children):n===false||n==null?'':String(n);
@@ -91,7 +92,7 @@ test('Op\'D finance: My operations style with tiles, panels and business units',
  for(const x of ['GROSS MARGIN · EXAMPLE','DEBT OVER 60 DAYS','WIP OVER 60 DAYS','MONEY AT RISK','OPEN QUOTES','RENEWALS DUE','Money issues','Renewals','Business units','Debt ageing','Unbilled WIP','Gross margin','EXAMPLE DATA','Quotes and quoted margin','Jobs losing money','Cost control','Finance score trend','Ben Bud','Cara Bud','Business unit A','Jan 2027'])assert.ok(t.includes(x),x);
  for(const x of ['F001','Margin watch','By contract manager','Olive Director›'])assert.ok(!t.includes(x),x);
  assert.ok(a.nodes().some(n=>n.props?.className==='page-content ops-page fin-page'));
- const b=harness(D,users.bud,'finance');assert.ok(b.text().includes('Margin watch'),'BUD keeps the shared Finance tab');});
+ assert.ok(harness(D,users.finance,'finance').text().includes('Margin watch'),'Central keeps the shared Finance tab');});
 test('Op\'D finance: drill-down from unit to contract manager to CM pack',()=>{const a=harness(D,users.opd,'finance');
  const row=a.nodes().find(n=>n.type==='tr'&&n.props.className==='row-link'&&a.text&&JSON.stringify(n.props.children).includes('Ben Bud')&&JSON.stringify(n.props.children).includes('2 contract managers'));assert.ok(row);row.props.onClick();a.render();let t=a.text();
  for(const x of ['BUSINESS UNIT','Filter page to this unit','Contract managers (2)','Alex Alpha'])assert.ok(t.includes(x),x);
@@ -138,7 +139,7 @@ test('UI: BUD trends list their CMs only',()=>{const a=harness(D,users.bud,'tren
 test('CM finance: own view with tiles, weekly lines, estimated margin and example trend',()=>{const a=harness(D,users.cm,'finance');const t=a.text();
  for(const x of ['FINANCE SCORE','of 14 points','DEBT OVER 60 DAYS','WIP OVER 60 DAYS','OPEN QUOTES','RENEWALS DUE','MONEY AT RISK','My finance actions','Renewals','Estimated margin · open projects','Gross margin trend','EXAMPLE DATA','Example for one contract manager','Overdue invoices','WIP projects','Quotes waiting','Jobs losing money','Cost control','Billing vs pro-rata','Finance KPIs','Demo Site 1','Lock repair','-10.0%','New pump','Weekly pack'])assert.ok(t.includes(x),x);
  for(const x of ['Ops Site 9','Lighting','Signage','Margin watch','Business units'])assert.ok(!t.includes(x),x);
- assert.ok(harness(D,users.bud,'finance').text().includes('Margin watch'),'BUD keeps the shared Finance tab');});
+ assert.ok(harness(D,users.board,'finance').text().includes('Margin watch'),'Board keeps the shared Finance tab');});
 test('CM finance: weekly lines only for the CM\'s own sites, filtered by contract',()=>{const w=cmFin.weeklyLines(D,[D.cms[0]]);assert.equal(w.wip.length,1);assert.equal(w.debt.length,1);assert.equal(w.quotes.length,1);assert.ok(w.has);
  assert.equal(cmFin.weeklyLines(D,[D.cms[0]],'Ops Site 9').wip.length,0);assert.equal(cmFin.estMargin(D.ops.wip).v.toFixed(3),'0.000');assert.equal(cmFin.estMargin(w.wip).v,-.1);
  const a=harness(D,users.cm,'finance');a.change('select','Contract','Demo Site 1');assert.ok(a.text().includes('Lock repair'));});
@@ -151,3 +152,16 @@ test('CM finance: tiles open lists; month change from the KPI trend',()=>{const 
 test('Op\'D Finance is unchanged by the CM Finance work',()=>{const html=renderToStaticMarkup(React.createElement(SmartPlatform,{initialData:D,initialUser:users.opd,initialPage:'finance'}));const m=html.slice(html.indexOf('<main'),html.indexOf('</main>')+7);
  assert.equal(m,fs.readFileSync(new URL('./snapshots/opd-finance.html',import.meta.url),'utf8'));});
 test('CM finance: Finance KPIs page by contract manager; score change reads in points',()=>{const a=harness(D,users.cm,'finance');let t=a.text();assert.ok(!/ pp/.test(t));assert.ok(t.includes(' points'));a.click('Finance KPIs next page');t=a.text();assert.ok(a.nodes().some(n=>n.type==='tr'&&JSON.stringify(n.props.children).includes('Dee Delta')&&JSON.stringify(n.props.children).includes('Debt')));});
+
+test('BUD finance: Op\'D layout at business unit scope, contract managers as the unit',()=>{const a=harness(D,users.bud,'finance');const t=a.text();
+ for(const x of ['GROSS MARGIN · EXAMPLE','DEBT OVER 60 DAYS','WIP OVER 60 DAYS','MONEY AT RISK','OPEN QUOTES','RENEWALS DUE','Money issues','Renewals','Contract managers','Debt ageing','Unbilled WIP','Gross margin','EXAMPLE DATA','Contract manager A','Quotes and quoted margin','Jobs losing money','Cost control','Finance score trend','Alex Alpha','Bea Bravo'])assert.ok(t.includes(x),x);
+ for(const x of ['Cal Charlie','Dee Delta','Business units','Margin watch','Ops Site 9'])assert.ok(!t.includes(x),x);
+ assert.ok(a.nodes().some(n=>n.props?.className==='page-content ops-page fin-page'));});
+test('BUD finance: CM drawer filters the page to that contract manager; nav filter narrows every panel',()=>{const a=harness(D,users.bud,'finance');
+ const r=a.nodes().find(n=>n.type==='tr'&&n.props.className==='row-link'&&JSON.stringify(n.props.children).includes('Bea Bravo'));r.props.onClick();a.render();let t=a.text();
+ for(const x of ['Filter page to this contract manager','Open CM pack · Bea Bravo'])assert.ok(t.includes(x),x);
+ const rowsWith=(x,n)=>x.nodes().filter(r=>r.type==='tr'&&JSON.stringify(r.props.children).includes(n)).length;
+ a.click('Filter page to this contract manager');assert.equal(a.find('select','Contract manager').props.value,'b');assert.equal(rowsWith(a,'Alex Alpha'),0);assert.ok(rowsWith(a,'Bea Bravo')>0);
+ const b=harness(D,users.bud,'finance');b.change('select','Contract manager','a');assert.ok(rowsWith(b,'Alex Alpha')>0);assert.equal(rowsWith(b,'Bea Bravo'),0);});
+test('Op\'D and CM Finance are unchanged by the BUD Finance work',()=>{for(const [u,f] of [[users.opd,'opd-finance'],[users.cm,'cm-finance']]){const html=renderToStaticMarkup(React.createElement(SmartPlatform,{initialData:D,initialUser:u,initialPage:'finance'}));const m=html.slice(html.indexOf('<main'),html.indexOf('</main>')+7);
+ assert.equal(m,fs.readFileSync(new URL('./snapshots/'+f+'.html',import.meta.url),'utf8'),f);}});

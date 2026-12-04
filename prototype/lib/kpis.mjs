@@ -95,6 +95,11 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.31',date:'2026-12-04',title:'Denser Ops dashboard with sort, filter and drill-down',items:[
+  'Tighter padding and the site\'s table type scale on the Op\'D operations panels. One 16px gap between every block.',
+  'Every list panel can be searched, filtered and sorted by clicking a column header, and keeps paging. "View all" opens the same list with every filter.',
+  'Clicking any row opens a drawer with the full record, its site, the CM pack and that CM\'s actions with their notes. Tiles open their list.',
+  'Sites and managers show how many CM action notes are linked to them.']},
  {version:'2.30',date:'2026-12-04',title:'Operations modules move into My operations',items:[
   'The Op\'D "My operations" page now opens on the operations modules: tiles, needs your attention, statutory jobs, managers, open jobs, quotes, WIP, debt, QHSE and sites. The separate Operations tab is gone.',
   'Removed the CM-pack hero, contract score and KPI signal tiles from the Op\'D page. The business units table stays at the bottom.',

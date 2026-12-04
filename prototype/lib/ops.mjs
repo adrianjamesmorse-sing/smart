@@ -61,13 +61,14 @@ export function debtClients(v){const t=S(v.debt.map(d=>d.amount));const c=new Ma
 const NO_REASON=/no known reason/i;
 // One ranked list of what needs the Op'D this week. Red first, then by size.
 export function attention(v){const out=[];
- for(const j of v.jobs.filter(j=>j.kind==='statutory'))out.push({sev:'red',area:'Compliance',title:(j.statutory||'Statutory')+': '+(j.summary||'job '+j.id),site:j.site,manager:j.manager,metric:j.daysOverdue!=null?j.daysOverdue+' days overdue':'Overdue',rank:1e6+(j.daysOverdue||0)});
- for(const j of v.jobs.filter(j=>j.kind==='overdue'&&(j.daysOverdue??0)>30))out.push({sev:j.daysOverdue>90?'red':'amber',area:'Jobs',title:j.summary||'Job '+j.id,site:j.site,manager:j.manager,metric:j.daysOverdue+' days overdue',rank:(j.daysOverdue>90?5e5:0)+j.daysOverdue});
- for(const q of v.quotes.filter(q=>(q.ageDays??0)>60))out.push({sev:q.ageDays>120?'red':'amber',area:'Quotes',title:q.summary||'Quote '+q.id,site:q.site,manager:q.manager,metric:q.ageDays+' days without an update',rank:(q.ageDays>120?5e5:0)+q.ageDays});
- for(const w of v.wip.filter(w=>w.marginCheck&&w.marginCheck!=='OK'))out.push({sev:'red',area:'WIP',title:w.marginCheck+(w.desc?' · '+w.desc:''),site:w.site,manager:w.manager,metric:'Project '+(w.project||'–'),rank:6e5+(w.under60+w.over60)/100});
- const acc=new Map();for(const d of v.debt.filter(d=>NO_REASON.test(d.status||''))){const old=(d.bands?.P3||0)+(d.bands?.Older||0);if(old<=0)continue;const k=d.account+'|'+d.manager;const x=acc.get(k)||{account:d.account,site:d.site,manager:d.manager,value:0,lines:0};x.value+=old;x.lines++;acc.set(k,x);}
- for(const x of acc.values())out.push({sev:'red',area:'Debt',title:x.account+': aged debt with no known reason for non-payment',site:x.site,manager:x.manager,metric:x.value,money:true,rank:5e5+x.value/100});
- for(const q of v.qhse.filter(q=>(q.daysOpen??0)>90||q.overdue))out.push({sev:(q.daysOpen??0)>90?'red':'amber',area:'QHSE',title:q.title||q.id,site:q.site,manager:q.manager,metric:(q.daysOpen??0)+' days open',rank:((q.daysOpen??0)>90?5e5:0)+(q.daysOpen||0)});
+ for(const j of v.jobs.filter(j=>j.kind==='statutory'))out.push({src:'statutory',ref:j,sev:'red',area:'Compliance',title:(j.statutory||'Statutory')+': '+(j.summary||'job '+j.id),site:j.site,manager:j.manager,metric:j.daysOverdue!=null?j.daysOverdue+' days overdue':'Overdue',rank:1e6+(j.daysOverdue||0)});
+ for(const j of v.jobs.filter(j=>j.kind==='overdue'&&(j.daysOverdue??0)>30))out.push({src:'jobs',ref:j,sev:j.daysOverdue>90?'red':'amber',area:'Jobs',title:j.summary||'Job '+j.id,site:j.site,manager:j.manager,metric:j.daysOverdue+' days overdue',rank:(j.daysOverdue>90?5e5:0)+j.daysOverdue});
+ for(const q of v.quotes.filter(q=>(q.ageDays??0)>60))out.push({src:'quotes',ref:q,sev:q.ageDays>120?'red':'amber',area:'Quotes',title:q.summary||'Quote '+q.id,site:q.site,manager:q.manager,metric:q.ageDays+' days without an update',rank:(q.ageDays>120?5e5:0)+q.ageDays});
+ for(const w of v.wip.filter(w=>w.marginCheck&&w.marginCheck!=='OK'))out.push({src:'wip',ref:w,sev:'red',area:'WIP',title:w.marginCheck+(w.desc?' · '+w.desc:''),site:w.site,manager:w.manager,metric:'Project '+(w.project||'–'),rank:6e5+(w.under60+w.over60)/100});
+ const acc=new Map();for(const d of v.debt.filter(d=>NO_REASON.test(d.status||''))){const old=(d.bands?.P3||0)+(d.bands?.Older||0);if(old<=0)continue;const k=d.account+'|'+d.manager;const x=acc.get(k)||{account:d.account,site:d.site,manager:d.manager,cm:d.cm,value:0,lines:0,rows:[]};x.value+=old;x.lines++;x.rows.push(d);acc.set(k,x);}
+ for(const x of acc.values())out.push({src:'account',ref:x,sev:'red',area:'Debt',title:x.account+': aged debt with no known reason for non-payment',site:x.site,manager:x.manager,metric:x.value,money:true,rank:5e5+x.value/100});
+ for(const q of v.qhse.filter(q=>(q.daysOpen??0)>90||q.overdue))out.push({src:'qhse',ref:q,sev:(q.daysOpen??0)>90?'red':'amber',area:'QHSE',title:q.title||q.id,site:q.site,manager:q.manager,metric:(q.daysOpen??0)+' days open',rank:((q.daysOpen??0)>90?5e5:0)+(q.daysOpen||0)});
+ for(const a of out)a.size=a.money?a.metric:(a.ref?.daysOverdue??a.ref?.ageDays??a.ref?.daysOpen??0);
  return out.sort((a,b)=>(a.sev===b.sev?0:a.sev==='red'?-1:1)||b.rank-a.rank);}
 
 // Sites, worst first: statutory overdue, then overdue jobs, then debt and WIP health.

@@ -104,6 +104,7 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
  const [bradT,setBradT]=useState(100);
  const [opsMgr,setOpsMgr]=useState('');
  const [opsPages,setOpsPages]=useState({});
+ const [opsItem,setOpsItem]=useState(null);
  const [opsOpen,setOpsOpen]=useState('');
  const [menu,setMenu]=useState(false);
  const [trendKey,setTrendKey]=useState('cum');
@@ -114,7 +115,7 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
  useEffect(()=>{if(threadRef.current)threadRef.current.scrollTop=threadRef.current.scrollHeight;},[thread,aiOpen]);
  useEffect(()=>{if(typeof window==='undefined'||!document.querySelectorAll)return;const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('[data-count]').forEach(el=>{const key=el.dataset.count,target=Number(key),fmt=FMT[el.dataset.fmt]||FMT.int;if(el.dataset.shown===key)return;const from=Number(el.dataset.shown)||0;el.dataset.shown=key;const node=el.firstChild;if(reduce||!node||node.nodeType!==3||!Number.isFinite(target))return;const final=node.nodeValue,t0=performance.now(),dur=800;const tick=t=>{if(el.dataset.count!==key)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);node.nodeValue=k<1?fmt(from+(target-from)*e):final;if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);});});
 
- const enter=(data,key)=>{const ex=examples(data)[key];if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setBudF('');setCtF('');setPackCm('');setWhy(null);setThread([]);setMonth(null);setOrgFocus(undefined);setOrgMode('line');setOrgOpen({});setOrgQ('');setOpsMgr('');setOpsPages({});setOpsOpen('');};
+ const enter=(data,key)=>{const ex=examples(data)[key];if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setBudF('');setCtF('');setPackCm('');setWhy(null);setThread([]);setMonth(null);setOrgFocus(undefined);setOrgMode('line');setOrgOpen({});setOrgQ('');setOpsMgr('');setOpsPages({});setOpsOpen('');setOpsItem(null);};
  async function signIn(){setPassError('');if(D){enter(D,persona);setPass('');return;}setBusy(true);
   try{const box=typeof window!=='undefined'?window.__SMART_VAULT__:null;if(!box)throw new Error('missing');const data=await open(box,pass.trim());setD(data);setPass('');enter(data,persona);}
   catch(e){setPassError(e.message==='missing'?'The data file did not load. Refresh the page.':'That password is not right. Ask the Singulier team for access.');}setBusy(false);}
@@ -395,14 +396,17 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
     thread.map((t,i)=>h('div',{key:i},h('p',{className:'ai-question'},t.q),h('article',{className:'drawer-note'},h('p',{className:'ai-answer'},t.a.text),t.a.table&&t.a.table.rows.length?table(t.a.table.cols,t.a.table.rows.map((r,j)=>h('tr',{key:j},r.map((c,n)=>h('td',{key:n},c))))):null,t.a.cite?.length?h('small',null,'Sources: '+t.a.cite.join(', ')):null)))),
    h('form',{className:'ai-form',onSubmit:x=>{x.preventDefault();askAI();}},h('input',{value:q,onChange:x=>setQ(x.target.value),placeholder:'e.g. Who fell most in Finance?','aria-label':'Ask a question'}),h(Button,{kind:'primary',type:'submit'},'Ask'))));}
 
- const ops=()=>opsModules({h,cx,Stat,TrafficLight,Badge,Button,Empty,table,sectionTitle,money,shortMoney,pct},{D,user,budF,mgr:opsMgr,setMgr:v=>{setOpsMgr(v);setOpsPages({});},pages:opsPages,setPage:(k,i)=>setOpsPages(m=>({...m,[k]:i})),open:opsOpen,setOpen:setOpsOpen,openCm,niceDate,cmIdByName:n=>D.cms.find(c=>norm(c.name)===norm(n)||(c.aliases||[]).some(a=>norm(a)===norm(n)))?.id});
+ const ops=()=>opsModules({h,cx,Fragment:React.Fragment,Stat,TrafficLight,Badge,Button,Icon,Select,Empty,sectionTitle,money,shortMoney,pct},{D,user,budF,mgr:opsMgr,setMgr:v=>{setOpsMgr(v);setOpsPages(m=>Object.fromEntries(Object.entries(m).map(([k,x])=>[k,{...x,page:0}])));},
+  tbl:opsPages,setTbl:(k,patch)=>setOpsPages(m=>({...m,[k]:{...(m[k]||{}),...patch}})),open:opsOpen,setOpen:setOpsOpen,item:opsItem,setItem:setOpsItem,
+  openCm,openAction:a=>setWhy(a),actsFor:id=>acts.filter(a=>a.cmId===id),cmName:id=>D.cms.find(c=>c.id===id)?.name||id,niceDate,monthLabel,
+  cmIdByName:n=>D.cms.find(c=>norm(c.name)===norm(n)||(c.aliases||[]).some(a=>norm(a)===norm(n)))?.id});
  const opdFinance=()=>opdFinancePage({h,cx,Stat,TrafficLight,Badge,Icon,Button,Empty,table,sectionTitle,money,shortMoney,pct,pctCell,MarginBars,GAR},{D,user,cms,allScope,budF,setBudF:v=>{setBudF(v);setPackCm('');},M,months,openCm,marginT,renewalsDue});
  const renderers={overview,review,actions:actionPage,trends,finance:view.finance==='opd'?opdFinance:financePage,people:peoplePage,org:orgPage,admin};
  const cmOptions=[{value:'',label:allScope.length===1?allScope[0].name:'All contract managers ('+allScope.length+')'},...(allScope.length>1?allScope.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({value:c.id,label:c.name})):[])];
  const opsMgrs=view.filters.includes('mgr')?opsManagers(D,user,budF):[];
  const filterEls=view.filters.map(f=>f==='month'?h(Select,{key:f,label:'Review month',value:M,onChange:v=>setMonth(v),options:months.slice().reverse().map(m=>({value:m,label:monthLong(m)}))})
   :f==='cm'?h(Select,{key:f,label:'Contract manager',value:cmF,onChange:v=>{setCmF(v);setPackCm('');},options:cmOptions})
-  :f==='mgr'?(opsMgrs.length?h(Select,{key:f,label:'Manager',value:opsMgr,onChange:v=>{setOpsMgr(v);setOpsPages({});},options:[{value:'',label:'All managers ('+opsMgrs.length+')'},...opsMgrs.map(m=>({value:m,label:m}))]}):null)
+  :f==='mgr'?(opsMgrs.length?h(Select,{key:f,label:'Manager',value:opsMgr,onChange:v=>{setOpsMgr(v);setOpsPages(m=>Object.fromEntries(Object.entries(m).map(([k,x])=>[k,{...x,page:0}])));},options:[{value:'',label:'All managers ('+opsMgrs.length+')'},...opsMgrs.map(m=>({value:m,label:m}))]}):null)
   :f==='bud'?h(Select,{key:f,label:'Business unit director',value:budF,onChange:v=>{setBudF(v);setPackCm('');setOpsMgr('');setOpsPages({});},options:[{value:'',label:buds.length===1?buds[0]:'All business units ('+buds.length+')'},...(buds.length>1?buds.map(b=>({value:b,label:b})):[])]})
   :f==='contract'?h(Select,{key:f,label:'Contract',value:ctF,onChange:setCtF,disabled:!contracts.length,options:contracts.length?[{value:'',label:'All contracts ('+contracts.length+')'},...contracts.map(c=>({value:c.name,label:c.name}))]:[{value:'',label:'No contracts listed'}]})
   :null);

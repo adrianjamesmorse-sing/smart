@@ -95,6 +95,14 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.35',date:'2026-12-04',title:'Contract manager Finance tab',items:[
+  'Contract manager only: own Finance tab (components/CmFinance.js), kept separate from the Op\'D one. Same look as My operations. Op\'D Finance and My operations unchanged (checked by tests).',
+  'Six clickable tiles: Finance score (points of 14 and change since last review), debt over 60 days, WIP over 60 days, open quotes, renewals due, money at risk.',
+  'Panels: my finance actions, renewals, estimated margin on open projects, gross margin trend (example), overdue invoices, WIP projects, quotes waiting, jobs losing money, cost control, billing vs pro-rata, Finance KPIs by review.',
+  'Contract managers now see weekly-pack lines (invoices, WIP projects, quotes) for their own sites. The Contract filter narrows them.',
+  'Estimated margin uses the weekly pack\'s estimated revenue and margin on open projects, weighted by revenue. It is not achieved margin.',
+  'Gross margin trend is an example for one contract manager until monthly revenue and cost by contract are connected.',
+  'Every list: search, filter, sortable headers, 6 rows per page, View all. Rows open the contract, invoice, project, quote or job, or the KPI rule and plan.']},
  {version:'2.34',date:'2026-12-04',title:'Trends: compare people, plain change figures',items:[
   'Trends chart: show or hide the average, and compare up to three contract managers or business units side by side, each with its own colour and marker.',
   'Trends chart: shaded range across reviewed contract managers, reviewed count under each month, tooltip with every value and its monthly change, keyboard navigation, and a monthly change view.',

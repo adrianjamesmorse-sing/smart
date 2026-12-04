@@ -1149,6 +1149,14 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.35',date:'2026-12-04',title:'Contract manager Finance tab',items:[
+  'Contract manager only: own Finance tab (components/CmFinance.js), kept separate from the Op\'D one. Same look as My operations. Op\'D Finance and My operations unchanged (checked by tests).',
+  'Six clickable tiles: Finance score (points of 14 and change since last review), debt over 60 days, WIP over 60 days, open quotes, renewals due, money at risk.',
+  'Panels: my finance actions, renewals, estimated margin on open projects, gross margin trend (example), overdue invoices, WIP projects, quotes waiting, jobs losing money, cost control, billing vs pro-rata, Finance KPIs by review.',
+  'Contract managers now see weekly-pack lines (invoices, WIP projects, quotes) for their own sites. The Contract filter narrows them.',
+  'Estimated margin uses the weekly pack\'s estimated revenue and margin on open projects, weighted by revenue. It is not achieved margin.',
+  'Gross margin trend is an example for one contract manager until monthly revenue and cost by contract are connected.',
+  'Every list: search, filter, sortable headers, 6 rows per page, View all. Rows open the contract, invoice, project, quote or job, or the KPI rule and plan.']},
  {version:'2.34',date:'2026-12-04',title:'Trends: compare people, plain change figures',items:[
   'Trends chart: show or hide the average, and compare up to three contract managers or business units side by side, each with its own colour and marker.',
   'Trends chart: shaded range across reviewed contract managers, reviewed count under each month, tooltip with every value and its monthly change, keyboard navigation, and a monthly change view.',
@@ -2609,11 +2617,14 @@ function cmFinancePage(ui,ctx){
   h('div',{className:'ops-chart'},h(MarginBars,{rows:trend.map(t=>({label:monthLabel(t.m),v:t.v})),T:marginT,example:true,overall:tAvg})));
 
  // Finance KPIs trend: every Finance KPI by review. Click a row for the rule and plan; click a month to change month.
- const hist=months.filter(m=>m<=M).slice(-6);
+ const hist=months.filter(m=>m<=M).slice(-6),kSize=nF,kN=Math.max(1,Math.ceil(kpiRows.length/kSize)),kP=Math.min(state('kpis').page||0,kN-1),kRows=kpiRows.slice(kP*kSize,kP*kSize+kSize);
  const kpiPanel=h('section',{className:'panel ops-panel',key:'kpis'},sectionTitle('Finance KPIs',null,h('span',{className:'ops-head-actions'},h('span',{className:'fin-src'},'Monthly reviews'))),
   h('div',{className:'table-wrap'},h('table',{className:'ops-table'},h('thead',null,h('tr',null,h('th',null,'KPI'),hist.map(m=>h('th',{key:m,className:'num'},h('button',{type:'button',className:cx('ops-sort',m===M&&'on'),'aria-label':'Review month '+monthLabel(m),onClick:()=>setMonth(m)},monthLabel(m)))))),
-   h('tbody',null,kpiRows.map(r=>h('tr',{key:r.c.id+r.k.code,className:'row-link',onClick:()=>r.lm&&whyKpi(r.c,r.k.code,r.lm)},h('td',null,two(h('b',null,r.k.title),many?r.c.name:null)),
-    hist.map(m=>{const v=r.c.kpi?.[m]?.[r.k.code];return h('td',{key:m,className:'num'},!reviewed(r.c,m)||v==null?h('span',{className:'muted'},'–'):h(GAR,{v}));})))))));
+   h('tbody',null,kRows.map(r=>h('tr',{key:r.c.id+r.k.code,className:'row-link',onClick:()=>r.lm&&whyKpi(r.c,r.k.code,r.lm)},h('td',null,two(h('b',null,r.k.title),many?r.c.name:null)),
+    hist.map(m=>{const v=r.c.kpi?.[m]?.[r.k.code];return h('td',{key:m,className:'num'},!reviewed(r.c,m)||v==null?h('span',{className:'muted'},'–'):h(GAR,{v}));})))))),
+  kN>1&&h('div',{className:'ops-pager'},h('span',null,many?cms[kP]?.name||'':(kP*kSize+1)+'–'+Math.min(kpiRows.length,(kP+1)*kSize)+' of '+kpiRows.length),
+   h('button',{type:'button',className:'ops-page-btn','aria-label':'Finance KPIs previous page',disabled:kP===0,onClick:()=>setTbl('kpis',{page:kP-1})},'‹'),
+   h('button',{type:'button',className:'ops-page-btn','aria-label':'Finance KPIs next page',disabled:kP>=kN-1,onClick:()=>setTbl('kpis',{page:kP+1})},'›')));
 
  const billingPanel=h('section',{className:'panel ops-panel',key:'billing'},sectionTitle('Billing vs pro-rata',null,h('span',{className:'ops-head-actions'},h('span',{className:'fin-src'},pack))),
   billing.length?h('div',{className:'table-wrap'},h('table',{className:'ops-table'},h('thead',null,h('tr',null,many&&h('th',null,'Contract manager'),h('th',null,'Maintenance contracts'),h('th',{className:'num'},'Annual value'),h('th',{className:'num'},'Billed vs pro-rata'))),
@@ -2650,7 +2661,7 @@ function cmFinancePage(ui,ctx){
  return h('div',{className:'page-content ops-page fin-page'},
   sectionTitle('Finance',null,h('span',{className:'fin-src'},'Snapshot at '+niceDate(asOf)+(W.has?' · weekly lines '+niceDate(W.asOf):''))),
   h('div',{className:'stats-grid ops-tiles'},
-   tile('FINANCE SCORE',finNow==null?'–':pct(finNow),light(finScoreState(finNow),(finNow==null?'–':(Math.round(finNow*nF*2)/2)+' of '+nF+' points')+(d==null?'':' · '+(d>=0?'+':'')+(d*100).toFixed(0)+' pp')),'actions'),
+   tile('FINANCE SCORE',finNow==null?'–':pct(finNow),light(finScoreState(finNow),(finNow==null?'–':(Math.round(finNow*nF*2)/2)+' of '+nF+' points')+(d==null?'':' · '+(d>=0?'▲ ':'▼ ')+Math.abs(d*100).toFixed(1)+' points')),'actions'),
    tile('DEBT OVER 60 DAYS',shortMoney(debt60),light(shareState(debt60,debt),pct(share(debt60,debt))+' of '+shortMoney(debt)),'invoices',shareState(debt60,debt)==='red'?'adverse':''),
    tile('WIP OVER 60 DAYS',shortMoney(wip60),light(shareState(wip60,wip),pct(share(wip60,wip))+' of '+shortMoney(wip)),'wip',shareState(wip60,wip)==='red'?'adverse':''),
    tile('OPEN QUOTES',shortMoney(qv),qm==null?qn+' quotes · no margin in the pack':light(mState(qm),'Margin '+(qm*100).toFixed(1)+'% · '+q6+' over 6 months'),'quotes'),

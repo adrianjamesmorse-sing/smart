@@ -19,7 +19,7 @@ export function lines(groups,months,key){return groups.map(g=>({...g,pts:line(g.
 // mix = the rest, caused by CMs joining or leaving the average.
 export function monthChange(cms,m,prev,key){
  const rows=cms.map(c=>({cm:c,now:valueOf(c,m,key),prev:valueOf(c,prev,key)})).filter(r=>r.now!=null||r.prev!=null)
-  .map(r=>({...r,change:r.now!=null&&r.prev!=null?r.now-r.prev:null,state:r.now!=null&&r.prev!=null?'Reviewed both months':r.now!=null?'Joined this month':'Not reviewed this month'}));
+  .map(r=>({...r,change:r.now!=null&&r.prev!=null?r.now-r.prev:null}));
  const avgNow=avg(rows.map(r=>r.now)),avgPrev=avg(rows.map(r=>r.prev)),both=rows.filter(r=>r.change!=null);
  const total=avgNow!=null&&avgPrev!=null?avgNow-avgPrev:null,like=both.length?avg(both.map(r=>r.change)):null;
  return {m,prev,rows,avgNow,avgPrev,total,like,mix:total!=null&&like!=null?total-like:null,both:both.length,joined:rows.filter(r=>r.prev==null).length,left:rows.filter(r=>r.now==null).length};

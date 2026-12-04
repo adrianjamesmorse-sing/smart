@@ -95,6 +95,13 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.34',date:'2026-12-04',title:'Trends: compare people, plain change figures',items:[
+  'Trends chart: show or hide the average, and compare up to three contract managers or business units side by side, each with its own colour and marker.',
+  'Trends chart: shaded range across reviewed contract managers, reviewed count under each month, tooltip with every value and its monthly change, keyboard navigation, and a monthly change view.',
+  'Changes in percentage scores now read as points (for example ▼ 1.1 points) instead of pp, across the site.',
+  'Month detail shows each contract manager\'s score in both months and the change, without status text.',
+  'Trends tables share the same panel, header and column alignment as the Ops tables.',
+  'Contract manager detail on Trends can add or remove them from the chart.']},
  {version:'2.33',date:'2026-12-04',title:'Operations director Finance tab in the My operations style',items:[
   'Finance tab for the Op\'D only: same look and density as My operations. My operations is unchanged (checked by a test).',
   'Six clickable tiles: gross margin (example), debt over 60 days, WIP over 60 days, money at risk, open quotes, renewals due. Each opens its full list.',

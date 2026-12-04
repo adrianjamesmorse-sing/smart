@@ -6,6 +6,7 @@ import {open} from '../lib/vault.mjs';
 import {viewFor,PROFILE_VIEWS,contractsOf,contractMatch} from '../lib/profiles.mjs';
 import {samePerson} from '../lib/ops.mjs';
 import {opsModules,opsManagers} from './OpsDashboard.js';
+import {opdFinancePage} from './OpdFinance.js';
 const h=React.createElement;
 const cx=(...s)=>s.filter(Boolean).join(' ');
 /* ---------- v0.3 building blocks (design unchanged) ---------- */
@@ -395,7 +396,8 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
    h('form',{className:'ai-form',onSubmit:x=>{x.preventDefault();askAI();}},h('input',{value:q,onChange:x=>setQ(x.target.value),placeholder:'e.g. Who fell most in Finance?','aria-label':'Ask a question'}),h(Button,{kind:'primary',type:'submit'},'Ask'))));}
 
  const ops=()=>opsModules({h,cx,Stat,TrafficLight,Badge,Button,Empty,table,sectionTitle,money,shortMoney,pct},{D,user,budF,mgr:opsMgr,setMgr:v=>{setOpsMgr(v);setOpsPages({});},pages:opsPages,setPage:(k,i)=>setOpsPages(m=>({...m,[k]:i})),open:opsOpen,setOpen:setOpsOpen,openCm,niceDate,cmIdByName:n=>D.cms.find(c=>norm(c.name)===norm(n)||(c.aliases||[]).some(a=>norm(a)===norm(n)))?.id});
- const renderers={overview,review,actions:actionPage,trends,finance:financePage,people:peoplePage,org:orgPage,admin};
+ const opdFinance=()=>opdFinancePage({h,cx,Stat,TrafficLight,Badge,Icon,Button,Empty,table,sectionTitle,money,shortMoney,pct,pctCell,MarginBars,GAR},{D,user,cms,allScope,budF,setBudF:v=>{setBudF(v);setPackCm('');},M,months,openCm,marginT,renewalsDue});
+ const renderers={overview,review,actions:actionPage,trends,finance:view.finance==='opd'?opdFinance:financePage,people:peoplePage,org:orgPage,admin};
  const cmOptions=[{value:'',label:allScope.length===1?allScope[0].name:'All contract managers ('+allScope.length+')'},...(allScope.length>1?allScope.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({value:c.id,label:c.name})):[])];
  const opsMgrs=view.filters.includes('mgr')?opsManagers(D,user,budF):[];
  const filterEls=view.filters.map(f=>f==='month'?h(Select,{key:f,label:'Review month',value:M,onChange:v=>setMonth(v),options:months.slice().reverse().map(m=>({value:m,label:monthLong(m)}))})
@@ -437,13 +439,13 @@ export function directory(D,assign={}){
 const marginState=(v,T)=>v==null?null:v<T.red?'red':v<T.amber?'amber':'green';
 const pctM=v=>v==null?'–':(v*100).toFixed(1)+'%';
 // Horizontal margin bars with the low-margin thresholds drawn as lines. Status colour always comes with a light and the value.
-function MarginBars({rows,T,example=false}){const max=Math.max(.4,...rows.map(r=>r.v||0)),x=v=>Math.max(0,Math.min(1,v/max))*100;
+function MarginBars({rows,T,example=false,overall=null}){const max=Math.max(.4,...rows.map(r=>r.v||0)),x=v=>Math.max(0,Math.min(1,v/max))*100;
  return h('div',{className:cx('mbars',example&&'example')},
   h('div',{className:'mbar-row mbar-scale','aria-hidden':true},h('span'),h('div',{className:'mbar-axis'},h('i',{style:{left:x(T.red)+'%'}},'red '+Math.round(T.red*100)+'%'),h('i',{style:{left:x(T.amber)+'%'}},'amber '+Math.round(T.amber*100)+'%')),h('span')),
   rows.map((r,i)=>{const st=marginState(r.v,T);return h('div',{key:i,className:'mbar-row',title:r.label+': '+pctM(r.v)+(r.sub?' · '+r.sub:'')},
    h('span',{className:'mbar-label'},h('b',null,r.label),r.sub&&h('small',null,r.sub)),
-   h('div',{className:'mbar-track'},h('span',{className:cx('mbar-fill',st),style:{width:x(r.v)+'%'}}),h('i',{className:'mbar-th',style:{left:x(T.red)+'%'}}),h('i',{className:'mbar-th',style:{left:x(T.amber)+'%'}})),
-   h('span',{className:'mbar-val'},h('b',{className:st==='red'?'negative':''},pctM(r.v)),h(TrafficLight,{state:st})));}));}
+   h('div',{className:'mbar-track'},h('span',{className:cx('mbar-fill',st),style:{width:x(r.v)+'%'}}),h('i',{className:'mbar-th',style:{left:x(T.red)+'%'}}),h('i',{className:'mbar-th',style:{left:x(T.amber)+'%'}}),overall!=null&&h('i',{className:'mbar-avg',style:{left:x(overall)+'%'}})),
+   h('span',{className:'mbar-val'},h('b',{className:st==='red'?'negative':''},pctM(r.v)),h(TrafficLight,{state:st})));}),overall!=null&&h('div',{className:'mbar-row mbar-scale','aria-hidden':true},h('span'),h('div',{className:'mbar-axis'},h('i',{className:'mbar-avg-label',style:{left:x(overall)+'%'}},'overall '+pctM(overall))),h('span')));}
 const EXAMPLE_SITES=[['Example site A','Office',.29],['Example site B','Retail',.25],['Example site C','Education',.22],['Example site D','Office',.19],['Example site E','Healthcare',.17],['Example site F','Retail',.14],['Example site G','Industrial',.12],['Example site H','Office',.09],['Example site I','Leisure',.06],['Example site J','Retail',-.02]];
 
 const RENEW_DONE=/complete|renewed|signed|done|closed/i;

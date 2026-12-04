@@ -6,16 +6,16 @@ const T=(id,icon,label)=>({id,icon,label});
 
 export const PROFILE_VIEWS={
  // Contract manager: their own contracts. Filters by contract.
- cm:{label:'Contract manager',overview:'cm',filters:['month','contract'],
+ cm:{label:'Contract manager',overview:'cm',trends:'cm',filters:['month','contract'],
   nav:[T('overview','grid','My overview'),T('review','pack','My pack'),T('actions','action','My actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','My team'),T('org','org','Org chart')]},
  // Business unit director: their contract managers. Filters by contract manager.
- bud:{label:'Business unit director',overview:'bud',filters:['month','cm'],
+ bud:{label:'Business unit director',overview:'bud',trends:'bud',filters:['month','cm'],
   nav:[T('overview','grid','My business unit'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
  // Operations director: their business units and operations. Filters by business unit director and operations manager.
- opd:{label:'Operations director',overview:'opd',finance:'opd',filters:['month','bud','mgr'],
+ opd:{label:'Operations director',overview:'opd',trends:'opd',finance:'opd',filters:['month','bud','mgr'],
   nav:[T('overview','grid','My operations'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
  // Central team and admin: the whole portfolio.
- central:{label:'Central team',overview:'bud',filters:['month','cm'],
+ central:{label:'Central team',overview:'bud',trends:'opd',filters:['month','cm'],
   nav:[T('overview','grid','My overview'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]}
 };
 const ALIAS={agm:'bud',ad:'cm',finance:'central',qhse:'central',people:'central',board:'central',admin:'central'};

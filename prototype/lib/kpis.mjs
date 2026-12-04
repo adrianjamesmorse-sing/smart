@@ -95,7 +95,7 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
- {version:'2.32',date:'2026-12-04',title:'Operations director Finance tab in the My operations style',items:[
+ {version:'2.33',date:'2026-12-04',title:'Operations director Finance tab in the My operations style',items:[
   'Finance tab for the Op\'D only: same look and density as My operations. My operations is unchanged (checked by a test).',
   'Six clickable tiles: gross margin (example), debt over 60 days, WIP over 60 days, money at risk, open quotes, renewals due. Each opens its full list.',
   'Panels: money issues, renewals, business units (contract managers once a unit is filtered), debt ageing, unbilled WIP, gross margin (example), quotes and quoted margin, jobs losing money, cost control, Finance score trend.',
@@ -104,6 +104,14 @@ export const CHANGELOG=[
   'Finance thresholds kept: debt and WIP red over 20% past 60 days, amber over 10%; margin amber under 20%, red under 10%. Finance score red under 75%, amber under 85%.',
   'Manager filter applies where the manager is a contract manager, else says there is no finance data. Click a month in the trend to change the review month.',
   'Admin → Profile groups: finance data coverage by operations director (counts only) and "Use for demo" to pick which Op\'D the demo profile opens.']},
+ {version:'2.32',date:'2026-12-04',title:'Trends rebuilt for every profile',items:[
+  'One Trends page with a view per level: contract manager (own KPIs against the team average), BUD (their CMs) and Op\'D or central (business units and CMs).',
+  'Interactive chart: hover for the month\'s value and how many CMs were reviewed; click a line to highlight it; click a month to see why the number moved.',
+  'Month detail splits the change into CMs reviewed both months and CMs joining or leaving the average, then lists each CM\'s move.',
+  'Contract managers table replaces Most improved and Who moved: last review, change, 3-month change, trend line, red and persistent KPIs, actions and notes. Sort, filter, search, page.',
+  'Failing KPIs by month replaces the score heatmap: red counts per KPI and month; click a cell to see the CMs and open the KPI.',
+  'New: KPIs red three reviews or more with owner and note, and reviews by month showing who was not reviewed.',
+  'Tom Clifton and Thomas Clifton are one person; the data build now folds a CM listed under an alias into the CM that lists it.']},
  {version:'2.31',date:'2026-12-04',title:'Denser Ops dashboard with sort, filter and drill-down',items:[
   'Tighter padding and the site\'s table type scale on the Op\'D operations panels. One 16px gap between every block.',
   'Every list panel can be searched, filtered and sorted by clicking a column header, and keeps paging. "View all" opens the same list with every filter.',

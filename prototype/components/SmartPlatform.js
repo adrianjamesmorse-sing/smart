@@ -7,6 +7,7 @@ import {viewFor,PROFILE_VIEWS,contractsOf,contractMatch} from '../lib/profiles.m
 import {samePerson} from '../lib/ops.mjs';
 import {opsModules,opsManagers} from './OpsDashboard.js';
 import {opdFinancePage,financeCoverage} from './OpdFinance.js';
+import {trendsPage} from './Trends.js';
 const h=React.createElement;
 const cx=(...s)=>s.filter(Boolean).join(' ');
 /* ---------- v0.3 building blocks (design unchanged) ---------- */
@@ -112,7 +113,8 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
  const [finItem,setFinItem]=useState(null);
  const [opdPick,setOpdPick]=useState('');
  const [menu,setMenu]=useState(false);
- const [trendKey,setTrendKey]=useState('cum');
+ const [tr,setTrRaw]=useState({});
+ const setTr=p=>setTrRaw(s=>({...s,...p}));
  const [actionState,setActionState]=useState('All');
  const [actionQuery,setActionQuery]=useState('');
  const [modal,setModal]=useState(null);
@@ -120,7 +122,7 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
  useEffect(()=>{if(threadRef.current)threadRef.current.scrollTop=threadRef.current.scrollHeight;},[thread,aiOpen]);
  useEffect(()=>{if(typeof window==='undefined'||!document.querySelectorAll)return;const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('[data-count]').forEach(el=>{const key=el.dataset.count,target=Number(key),fmt=FMT[el.dataset.fmt]||FMT.int;if(el.dataset.shown===key)return;const from=Number(el.dataset.shown)||0;el.dataset.shown=key;const node=el.firstChild;if(reduce||!node||node.nodeType!==3||!Number.isFinite(target))return;const final=node.nodeValue,t0=performance.now(),dur=800;const tick=t=>{if(el.dataset.count!==key)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);node.nodeValue=k<1?fmt(from+(target-from)*e):final;if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);});});
 
- const enter=(data,key)=>{const ex=examples(data,opdPick)[key];setFinTbl({});setFinOpen('');setFinItem(null);if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setBudF('');setCtF('');setPackCm('');setWhy(null);setThread([]);setMonth(null);setOrgFocus(undefined);setOrgMode('line');setOrgOpen({});setOrgQ('');setOpsMgr('');setOpsPages({});setOpsOpen('');setOpsItem(null);};
+ const enter=(data,key)=>{const ex=examples(data,opdPick)[key];setFinTbl({});setFinOpen('');setFinItem(null);if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setBudF('');setCtF('');setPackCm('');setWhy(null);setThread([]);setMonth(null);setOrgFocus(undefined);setOrgMode('line');setOrgOpen({});setOrgQ('');setOpsMgr('');setOpsPages({});setOpsOpen('');setOpsItem(null);setTrRaw({});};
  async function signIn(){setPassError('');if(D){enter(D,persona);setPass('');return;}setBusy(true);
   try{const box=typeof window!=='undefined'?window.__SMART_VAULT__:null;if(!box)throw new Error('missing');const data=await open(box,pass.trim());setD(data);setPass('');enter(data,persona);}
   catch(e){setPassError(e.message==='missing'?'The data file did not load. Refresh the page.':'That password is not right. Ask the Singulier team for access.');}setBusy(false);}
@@ -214,18 +216,10 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
     h('td',null,a.plan.owner||'–'),h('td',{className:late?'negative':''},a.plan.due?monthLabel(a.plan.due)+(late?' · overdue':''):'–'),h('td',null,a.plan.note?h('span',{className:'plan-note'},a.plan.note):h('span',{className:'muted'},'–')),
     h('td',{className:'row-end'},h('span',{className:'row-end-in'},h('select',{value:a.status,'aria-label':'Status for '+a.cm+' '+a.code,onClick:e=>e.stopPropagation?.(),onChange:e=>setPlan(a.id,{status:e.target.value})},['Open','In progress','Done'].map(s=>h('option',{key:s},s))),h(Icon,{name:'chevron',size:16}))));})),h('p',{className:'caption plan-saved'},'Plans are saved on this device only.')):h(Empty,{title:'No matching actions'})));}
 
- function trends(){const defs={cum:'Cumulative',...Object.fromEntries(SECTIONS.map(s=>[s.key,s.long]))},key=defs[trendKey]?trendKey:'cum';
-  const ser=series(D,cms,months).filter(s=>s.m<=M).map(s=>({period:s.m,value:(key==='cum'?s.cum:s.sections[key])})).filter(s=>s.value!=null).map(s=>({...s,value:s.value*100}));
-  const now=ser.at(-1)?.value,before=ser.at(-2)?.value,first=ser[0]?.value,mv=movers(D,cms,M);
-  const moves=rows.filter(r=>r.reviewed).map(r=>({r,now:r.cum*100,prev:r.delta==null?null:(r.cum-r.delta)*100})).sort((a,b)=>Math.abs((b.prev??b.now)-b.now)-Math.abs((a.prev??a.now)-a.now)).slice(0,12);
-  const vals=moves.flatMap(m=>[m.now,m.prev]).filter(v=>v!=null);let lo=Math.min(...vals,100),hi=Math.max(...vals,0);const padv=(hi-lo)*.12||1;lo-=padv;hi+=padv;const L=v=>(v-lo)/(hi-lo||1)*100;
-  const heat=cms.filter(c=>reviewedMonths(D,c,M).length);
-  return h('div',{className:'page-content'},sectionTitle('See the direction, not just the score'),
-   h('div',{className:'metric-pills',role:'tablist','aria-label':'Trend measure'},Object.entries(defs).map(([k,l])=>h('button',{key:k,type:'button',role:'tab','aria-selected':k===key,className:cx(k===key&&'active'),onClick:()=>setTrendKey(k)},l))),
-   h('section',{className:'panel trend-hero'},h('div',{className:'trend-summary'},h('span',{className:'eyebrow'},defs[key].toUpperCase()+' · '+monthLong(M).toUpperCase()),h('strong',{className:'trend-now'},h(Count,{value:now??0,fmt:'pct'})),h(Delta,{now,prev:before,fmt:'pp'}),h('p',{className:cx('direction',ser.length>1&&(now>=first?'good':'bad'))},ser.length<2?'Only one review available':(now>=first?'Improving':'Worsening')+' since '+monthLabel(ser[0].period).split(' ')[0])),h('div',{className:'trend-chart'},h(AreaChart,{series:ser,format:FMT.pct,title:defs[key],height:300}))),
-   h('section',{className:'panel'},sectionTitle('Most improved','Biggest rise in cumulative score'),mv.filter(x=>x.delta>0).length?h('div',{className:'kudos-grid'},mv.filter(x=>x.delta>0).slice(0,3).map((x,i)=>h('article',{className:'kudos',key:x.cm.id,style:{animationDelay:i*140+'ms'}},h('span',{className:'kudos-badge'},h(Icon,{name:'spark',size:20})),h('div',{className:'kudos-main'},h('b',null,x.cm.name),h('small',null,x.cm.bud),h('div',{className:'kudos-score'},h('span',null,pct(x.a,1)),h(Icon,{name:'arrow',size:14}),h('span',null,pct(x.b,1)))),h('strong',{className:'kudos-delta'},'+'+(x.delta*100).toFixed(1)),h(Button,{kind:'text',icon:'pack',onClick:()=>openCm(x.cm.id)},'Open pack')))):h(Empty,{title:'No improvers in view',text:'Contract managers appear here when their cumulative score rises.'})),
-   h('div',{className:'two-columns'},h('section',{className:'panel'},sectionTitle('Who moved','Last review (hollow) to this review (solid). Biggest movers first.'),moves.length?h('div',{className:'dumbbells'},moves.map((m,i)=>{const good=m.prev==null||Math.abs(m.now-m.prev)<.005?null:m.now>m.prev;return h('button',{type:'button',className:'db-row',key:m.r.cm.id,onClick:()=>openCm(m.r.cm.id)},h('span',{className:'db-name'},m.r.cm.name,h('small',null,m.r.cm.bud)),h('span',{className:'db-track'},m.prev!=null&&h('span',{className:cx('db-bar',good===false?'bad':'good'),style:{left:Math.min(L(m.prev),L(m.now))+'%',width:Math.abs(L(m.now)-L(m.prev))+'%',animationDelay:i*70+'ms'}}),m.prev!=null&&h('i',{className:'db-prev',style:{left:L(m.prev)+'%'}}),h('i',{className:cx('db-now',good===false&&'bad',good===null&&'flat'),style:{left:L(m.now)+'%','--from':(m.prev!=null?L(m.prev):L(m.now))+'%',animationDelay:i*70+'ms'}})),h('b',null,FMT.pct(m.now)));})):h(Empty)),
-    h('section',{className:'panel'},sectionTitle('Score heatmap','Contract score by month (0–4)'),h('div',{className:'heatmap',style:{gridTemplateColumns:'minmax(110px,1.5fr) repeat('+months.length+',minmax(36px,1fr))'}},h('span',null),months.map(p=>h('button',{key:p,type:'button',className:cx('hm-head',p===M&&'active'),onClick:()=>setMonth(p)},monthLabel(p).split(' ')[0])),...heat.flatMap((c,ri)=>[h('span',{key:c.id,className:'hm-label'},c.name),...months.map((p,ci)=>{const v=reviewed(c,p)?overall4(D,c,p,weights):null;return h('button',{key:c.id+p,type:'button',className:cx('hm-cell','s'+(v==null?'n':Math.round(v)),p===M&&'current'),style:{animationDelay:Math.min(ri*months.length+ci,80)*22+'ms'},title:c.name+' · '+monthLabel(p)+' · '+(v==null?'not reviewed':v.toFixed(1)+' / 4'),onClick:()=>setMonth(p)},v==null?'—':v.toFixed(1));})])),h('div',{className:'hm-legend'},SCORE_LABELS.map((l,i)=>h('span',{key:l},h('i',{className:'hm-cell s'+i}),i+' '+l))))),!cms.length&&h(Empty));}
+ function trends(){return trendsPage({h,cx,Fragment:React.Fragment,Badge,Button,Icon,Select,Empty,TrafficLight,sectionTitle,pct,monthLabel,monthLong},
+  {D,cms,M,level:view.trends||'bud',tr,setTr,acts,peers:view.trends==='cm'&&cms[0]?D.cms.filter(c=>c.bud===cms[0].bud):[],openCm,
+   openKpi:(cm,code,m)=>{const a=acts.find(x=>x.cmId===cm.id&&x.code===code&&x.month===m);setWhy(a||{id:cm.id+':'+code,cmId:cm.id,cm:cm.name,code,kpi:KPIS.find(k=>k.code===code),month:m,value:cm.kpi?.[m]?.[code],score:kpiScore4(D,cm,code,m),run:redRun(D,cm,code,m)});},
+   seeActions:name=>{setActionState('All');setActionQuery(name);go('actions');}});}
 
  function financePage(){const f=D.finance||{},r=cms.map(c=>({c,x:f[c.id]})).filter(o=>o.x);
   return h('div',{className:'page-content'},sectionTitle('Finance'),

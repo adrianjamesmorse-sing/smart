@@ -9,7 +9,7 @@ export const PROFILE_VIEWS={
  cm:{label:'Contract manager',overview:'cm',finance:'cm',trends:'cm',filters:['month','contract'],
   nav:[T('overview','grid','My overview'),T('review','pack','My pack'),T('actions','action','My actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','My team'),T('org','org','Org chart')]},
  // Business unit director: their contract managers. Filters by contract manager.
- bud:{label:'Business unit director',overview:'bud',trends:'bud',filters:['month','cm'],
+ bud:{label:'Business unit director',overview:'bud',trends:'bud',finance:'bud',filters:['month','cm'],
   nav:[T('overview','grid','My business unit'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
  // Operations director: their business units and operations. Filters by business unit director and operations manager.
  opd:{label:'Operations director',overview:'opd',trends:'opd',finance:'opd',filters:['month','bud','mgr'],

@@ -351,3 +351,7 @@ tr.row-link{cursor:pointer;transition:background .12s}tr.row-link:hover{backgrou
 .example-panel{border-style:dashed}.example-note{display:flex;gap:10px;align-items:flex-start;margin:0 24px 8px;padding:12px 14px;border-radius:8px;background:#fbf4e4;color:#6b5320;font-size:13px}.example-note p{margin:0}.example-note svg{flex-shrink:0;margin-top:2px}
 @media(max-width:720px){.mbar-row{grid-template-columns:1fr;gap:6px}.mbar-scale{display:none}}
 .fin-block .table-wrap{width:calc(100% + 48px)}
+/* v2.27 profile views */
+.contract-note{margin:20px 32px 0;align-items:center}
+.contract-note p{flex:1}
+.pack-pick .select-field{min-width:200px}

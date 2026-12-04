@@ -95,6 +95,14 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.27',date:'2026-12-04',title:'Separate views for contract manager, business unit director and operations director',items:[
+  'Each profile has its own tabs, overview and nav-bar filters, set in lib/profiles.mjs. Changing one profile leaves the others as they are.',
+  'Operations director: filter by business unit director. Overview lists business units, worst first. Click one to see its contract managers.',
+  'Business unit director: filter by contract manager. Overview lists their contract managers.',
+  'Contract manager: filter by contract. New "My contracts" table: next renewal, open H&S actions, jobs losing money.',
+  'Renewals due counts renewals overdue or due within 90 days. Contract filter narrows renewals, jobs and H&S actions. KPI scores stay per contract manager, and the page says so.',
+  'CM pack: "Pack for" picker when several contract managers are in view. Clicking a name no longer changes the nav-bar filter.',
+  'Admin → Profile groups: new "Views by profile" table.']},
  {version:'2.26',date:'2026-12-03',title:'Finance: margin watch, example margin by site, cost control',items:[
   'Margin watch, from pack data: quoted margin by contract manager against the low-margin thresholds; jobs losing money (negative-margin jobs from cost analysis, by site, with the £ difference); billing and renewal gaps (billed vs pro-rata, renewals whose value does not match).',
   'Gross margin by site: an illustration with example sites and example figures, clearly marked as not SMART data. Real margin by site needs Evision 365 job costing.',

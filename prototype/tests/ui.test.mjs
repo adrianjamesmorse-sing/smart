@@ -7,6 +7,7 @@ import SmartPlatform,{examples} from '../components/SmartPlatform.js';
 import * as kpis from '../lib/kpis.mjs';
 import * as model from '../lib/model.mjs';
 import * as vault from '../lib/vault.mjs';
+import * as profiles from '../lib/profiles.mjs';
 import {D,users} from './fixture.mjs';
 const PAGES=['overview','review','actions','trends','finance','people','org','admin'];
 test('SSR: locked screen asks for the password and shows no data',()=>{const html=renderToStaticMarkup(React.createElement(SmartPlatform));assert.ok(html.includes('Password'));assert.ok(!html.includes('Alex Alpha'));});
@@ -23,8 +24,8 @@ function harness(initialData,initialUser,initialPage='home'){
  let states=[],index=0,tree;
  const fakeReact={createElement(type,props,...children){return {type,props:{...props,children}};},Fragment:'fragment',useState(init){const slot=index++;if(!(slot in states))states[slot]=typeof init==='function'?init():init;return [states[slot],v=>{states[slot]=typeof v==='function'?v(states[slot]):v;}];},useEffect(){},useRef(){return {current:null};}};
  const src=fs.readFileSync(new URL('../components/SmartPlatform.js',import.meta.url),'utf8').replace(/^'use client';\n/,'').replace(/^import .*;\n/gm,'').replace('export default function SmartPlatform','function SmartPlatform').replace(/export function /g,'function ');
- const mods={kpis,model,vault},seen=new Set();const names=m=>Object.keys(mods[m]).filter(k=>k!=='default'&&!seen.has(k)&&seen.add(k)).join(',');
- const Component=new Function('React','kpis','model','vault',`const {useState,useEffect,useRef}=React;const {${names('kpis')}}=kpis;const {${names('model')}}=model;const {${names('vault')}}=vault;${src};return SmartPlatform;`)(fakeReact,kpis,model,vault);
+ const mods={kpis,model,vault,profiles},seen=new Set();const names=m=>Object.keys(mods[m]).filter(k=>k!=='default'&&!seen.has(k)&&seen.add(k)).join(',');
+ const Component=new Function('React','kpis','model','vault','profiles',`const {useState,useEffect,useRef}=React;const {${names('kpis')}}=kpis;const {${names('model')}}=model;const {${names('vault')}}=vault;const {${names('profiles')}}=profiles;${src};return SmartPlatform;`)(fakeReact,kpis,model,vault,profiles);
  const expand=n=>{if(n==null||n===false)return null;if(Array.isArray(n))return n.map(expand);if(typeof n!=='object')return n;if(typeof n.type==='function')return expand(n.type(n.props));return {...n,props:{...n.props,children:expand(n.props.children)}};};
  const flatten=n=>Array.isArray(n)?n.flatMap(flatten):n&&typeof n==='object'?[n,...flatten(n.props.children)]:[];
  const text=n=>Array.isArray(n)?n.map(text).join(''):n&&typeof n==='object'?text(n.props.children):n===false||n==null?'':String(n);
@@ -59,3 +60,9 @@ test('UI: My overview shows upcoming renewals and the renamed score table',()=>{
 test('UI: Needs your attention shows the next step, not the % cost',()=>{const a=harness(D,users.board);const t=a.text();assert.ok(t.includes('Get outstanding e-learning modules completed'));});
 test('UI: CM pack rows open the rule; no Rule/Why? column',()=>{const a=harness(D,users.board,'review');assert.ok(!a.find('button','Rule for HSE001'));const row=a.nodes().find(n=>n.type==='tr'&&n.props.className==='row-link');assert.ok(row);row.props.onClick();a.render();assert.ok(a.text().includes('THE RULE, FROM THE PACK'));});
 test('UI: Finance shows margin watch, a labelled example and cost control',()=>{const a=harness(D,users.board,'finance');const t=a.text();for(const x of ['Margin watch','Quoted margin by contract manager','20.0%','Gross margin by site','EXAMPLE DATA','Illustration only','Cost control','Consumables','Overtime'])assert.ok(t.includes(x),x);});
+test('Profiles: each profile has its own tabs and nav-bar filters',()=>{const v=profiles.PROFILE_VIEWS;assert.deepEqual(v.cm.filters,['month','contract']);assert.deepEqual(v.bud.filters,['month','cm']);assert.deepEqual(v.opd.filters,['month','bud']);assert.notEqual(v.cm.nav,v.opd.nav);assert.equal(profiles.viewFor(users.opd),v.opd);assert.equal(profiles.viewFor(users.admin),v.central);
+ const opd=harness(D,users.opd),cm=harness(D,users.cm),bud=harness(D,users.bud);assert.ok(opd.find('select','Business unit director'));assert.ok(!opd.find('select','Contract manager'));assert.ok(bud.find('select','Contract manager'));assert.ok(!bud.find('select','Business unit director'));assert.ok(cm.find('select','Contract'));assert.ok(!cm.find('select','Contract manager'));
+ assert.ok(cm.find('button','My pack'));assert.ok(!opd.find('button','My pack'));assert.ok(opd.find('button','My operations'));assert.ok(bud.find('button','My business unit'));});
+test('UI: operations director sees business units and filters to one',()=>{const a=harness(D,users.opd);let t=a.text();for(const x of ['Business units that need your attention','Ben Bud','Cara Bud'])assert.ok(t.includes(x),x);a.change('select','Business unit director','Ben Bud');t=a.text();assert.ok(t.includes('Contracts that need your attention'));assert.ok(t.includes('Bea Bravo'));assert.ok(!t.includes('Cal Charlie'));});
+test('UI: contract manager sees their contracts and filters by contract',()=>{const a=harness(D,users.cm);let t=a.text();for(const x of ['My contracts','Demo Site 1','Jan 27'])assert.ok(t.includes(x),x);a.change('select','Contract','Demo Site 1');t=a.text();assert.ok(t.includes('KPI scores are recorded per contract manager'));});
+test('UI: CM pack has a pack picker when several CMs are in view',()=>{const a=harness(D,users.opd,'review');a.change('select','Pack for','c');assert.ok(a.text().includes('Cal Charlie'));});

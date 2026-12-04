@@ -4,6 +4,7 @@ const React = __require(1); const {useState,useEffect,useRef}=React;
 const {KPIS,SECTIONS,GROUPS,CHANGELOG,SCORE_LABELS}=__require(2);
 const {sum,avg,pct,money,shortMoney,monthLabel,monthLong,niceDate,norm,initials,DEFAULT_WEIGHTS,sectionKpis,monthsOf,latest,prevMonth,cmById,reviewed,reviewedMonths,kpiScore4,sectionScore4,overall4,scoreLabel,sectionPct,cumPct,lastReviewed,scopeCms,tree,teamOf,agencyOf,nextMonth,impact,impactLabel,portfolio,rollup,series,redRun,derivedActions,explain,evidence,movers,ask,SUGGESTED}=__require(3);
 const {open}=__require(4);
+const {viewFor,PROFILE_VIEWS,contractsOf,contractMatch}=__require(5);
 const h=React.createElement;
 const cx=(...s)=>s.filter(Boolean).join(' ');
 /* ---------- v0.3 building blocks (design unchanged) ---------- */
@@ -77,6 +78,9 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  const [page,setPage]=useState(initialPage);
  const [month,setMonth]=useState(null);
  const [cmF,setCmF]=useState('');
+ const [budF,setBudF]=useState('');
+ const [ctF,setCtF]=useState('');
+ const [packCm,setPackCm]=useState('');
  const [aiOpen,setAiOpen]=useState(false);
  const [thread,setThread]=useState([]);
  const [q,setQ]=useState('');
@@ -104,7 +108,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  useEffect(()=>{if(threadRef.current)threadRef.current.scrollTop=threadRef.current.scrollHeight;},[thread,aiOpen]);
  useEffect(()=>{if(typeof window==='undefined'||!document.querySelectorAll)return;const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('[data-count]').forEach(el=>{const key=el.dataset.count,target=Number(key),fmt=FMT[el.dataset.fmt]||FMT.int;if(el.dataset.shown===key)return;const from=Number(el.dataset.shown)||0;el.dataset.shown=key;const node=el.firstChild;if(reduce||!node||node.nodeType!==3||!Number.isFinite(target))return;const final=node.nodeValue,t0=performance.now(),dur=800;const tick=t=>{if(el.dataset.count!==key)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);node.nodeValue=k<1?fmt(from+(target-from)*e):final;if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);});});
 
- const enter=(data,key)=>{const ex=examples(data)[key];if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setWhy(null);setThread([]);setMonth(null);setOrgFocus(undefined);setOrgMode('line');setOrgOpen({});setOrgQ('');};
+ const enter=(data,key)=>{const ex=examples(data)[key];if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setBudF('');setCtF('');setPackCm('');setWhy(null);setThread([]);setMonth(null);setOrgFocus(undefined);setOrgMode('line');setOrgOpen({});setOrgQ('');};
  async function signIn(){setPassError('');if(D){enter(D,persona);setPass('');return;}setBusy(true);
   try{const box=typeof window!=='undefined'?window.__SMART_VAULT__:null;if(!box)throw new Error('missing');const data=await open(box,pass.trim());setD(data);setPass('');enter(data,persona);}
   catch(e){setPassError(e.message==='missing'?'The data file did not load. Refresh the page.':'That password is not right. Ask the Singulier team for access.');}setBusy(false);}
@@ -121,7 +125,12 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  const months=monthsOf(D),M=month||latest(D),prev=prevMonth(D,M);
  const isAdmin=user.group==='admin';
  const allScope=scopeCms(D,user);
- const cms=allScope.filter(c=>!cmF||c.id===cmF);
+ const view=viewFor(user),has=f=>view.filters.includes(f);
+ const buds=[...new Set(allScope.map(c=>c.bud||'Unassigned'))].sort();
+ const budScope=allScope.filter(c=>!has('bud')||!budF||(c.bud||'Unassigned')===budF);
+ const cms=budScope.filter(c=>!has('cm')||!cmF||c.id===cmF);
+ const contracts=has('contract')?contractsOf(D,allScope):[];
+ const ctOk=name=>!has('contract')||contractMatch(name,ctF);
  const single=cms.length===1;
  const rows=portfolio(D,cms,M,weights),ru=rollup(rows),ruPrev=prev?rollup(portfolio(D,cms,prev,weights)):null;
  const logged_=D?.loggedActions||[];
@@ -129,19 +138,35 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
   return {owner:saved.owner??l.owner??a.cm,due:saved.due??due??nextMonth(a.month),note:saved.note??l.text??'',status:saved.status??(l.status&&['Open','In progress','Done'].includes(l.status)?l.status:a.status)};};
  const acts=derivedActions(D,cms,M).map(a=>{const p=planFor(a);return {...a,plan:p,status:p.status};});
  const planMap=Object.fromEntries(acts.map(a=>[a.id,a.plan]));
+ const renew=renewalsDue(D,cms).filter(r=>ctOk(r.contract)),nextRenew=Object.fromEntries(cms.map(c=>[c.id,renew.find(r=>r.cmId===c.id)])),renewCount=Object.fromEntries(cms.map(c=>[c.id,renew.filter(r=>r.cmId===c.id).length]));
  const fin=finTotals(D,cms),wf=wfTotals(D,cms,bradT);
- const nav=[['overview','grid','My overview'],['review','pack','CM pack'],['actions','action','Key actions'],['trends','trend','Trends'],['finance','coin','Finance'],['people','people','People'],['org','org','Org chart']];
+ const nav=view.nav.map(t=>[t.id,t.icon,t.label]);
  const go=p=>{setPage(p);setMenu(false);setWhy(null);};
- const openCm=id=>{setCmF(id);go('review');};
+ const openCm=id=>{setPackCm(id);go('review');};
  const askAI=text=>{const t=(text||q).trim();if(!t)return;const a=ask(D,user,t,weights,planMap);setThread(th=>[...th,{q:t,a}]);setQ('');setAiOpen(true);setWhy(null);};
  const ex=examples(D);
  function table(headers,body){return h('div',{className:'table-wrap'},h('table',null,h('thead',null,h('tr',null,headers.map((x,i)=>h('th',{key:i},x)))),h('tbody',null,body)));}
  function sectionTitle(title,subtitle,right){return h('div',{className:'section-head'},h('div',null,h('h2',null,title),subtitle&&h('p',{className:'muted'},subtitle)),right);}
 
+  function cmTable(title){return h('section',{className:'panel'},sectionTitle(title,null,h(Button,{kind:'text',onClick:()=>go('trends')},'Trends',h(Icon,{name:'arrow',size:14}))),
+   table(['Contract manager','HSE %','HR %','Ops %','Finance %','Cumulative %','Trend score (0–4)','vs last review','Next renewal'],rows.slice().sort((a,b)=>(a.score??9)-(b.score??9)).map(r=>h('tr',{key:r.cm.id},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>openCm(r.cm.id)},r.cm.name),h('small',null,(r.cm.contracts||'Contracts not listed')+' · '+r.cm.bud)),...SECTIONS.map(s=>h('td',{key:s.key},pctCell(r.sections[s.key]))),h('td',null,r.reviewed?pct(r.cum,1):h(Badge,{tone:'neutral'},'Not reviewed')),h('td',null,h(ScorePips,{score:r.score})),h('td',{className:r.delta==null?'':r.delta>=0?'positive':'negative'},r.delta==null?'–':(r.delta>=0?'+':'')+(r.delta*100).toFixed(1)+' pp'),h('td',null,(nr=>nr?h('div',{className:'renew-cell'},h(TrafficLight,{state:nr.state}),h('div',null,h('span',null,monthLabel(String(nr.date).slice(0,7))),h('small',{className:nr.state==='red'?'negative':''},renewWhen(nr)+(renewCount[r.cm.id]>1?' · +'+(renewCount[r.cm.id]-1)+' more':'')))):h('span',{className:'muted'},'–'))(nextRenew[r.cm.id]))))));}
+  function budTable(){const groups=buds.map(b=>{const cs=cms.filter(c=>(c.bud||'Unassigned')===b),rr=rows.filter(r=>(r.cm.bud||'Unassigned')===b),g=rollup(rr),gp=prev?rollup(portfolio(D,cs,prev,weights)):null,due=renew.filter(r=>r.state!=='green'&&cs.some(c=>c.id===r.cmId));return {b,cs,g,delta:g.cum!=null&&gp?.cum!=null?g.cum-gp.cum:null,due,worst:due.some(r=>r.state==='red')?'red':'amber'};}).filter(x=>x.cs.length).sort((a,b)=>(a.g.score??9)-(b.g.score??9));
+   const pick=b=>e=>{e?.stopPropagation?.();setBudF(b);setPackCm('');};
+   return h('section',{className:'panel'},sectionTitle('Business units that need your attention',null,h(Button,{kind:'text',onClick:()=>go('trends')},'Trends',h(Icon,{name:'arrow',size:14}))),
+    table(['Business unit director','HSE %','HR %','Ops %','Finance %','Cumulative %','Trend score (0–4)','vs last review','Renewals due'],groups.map(x=>h('tr',{key:x.b,className:'row-link',onClick:pick(x.b)},h('td',null,h('button',{type:'button',className:'cell-link','aria-label':'Open business unit '+x.b,onClick:pick(x.b)},x.b),h('small',null,x.g.reviewed+' of '+x.g.n+(x.g.n===1?' contract manager':' contract managers')+' reviewed')),...SECTIONS.map(s=>h('td',{key:s.key},pctCell(x.g.sections[s.key]))),h('td',null,x.g.reviewed?pct(x.g.cum,1):h(Badge,{tone:'neutral'},'Not reviewed')),h('td',null,h(ScorePips,{score:x.g.score})),h('td',{className:x.delta==null?'':x.delta>=0?'positive':'negative'},x.delta==null?'–':(x.delta>=0?'+':'')+(x.delta*100).toFixed(1)+' pp'),h('td',null,x.due.length?h('span',{className:'renew-cell'},h(TrafficLight,{state:x.worst}),h('span',null,x.due.length+(x.due.some(r=>r.state==='red')?' · '+x.due.filter(r=>r.state==='red').length+' overdue':''))):h('span',{className:'renew-cell'},h(TrafficLight,{state:'green'}),h('span',null,'None')))))));}
+  function contractTable(){const f=D.finance||{},oa=D.evidence?.openActions||[],asOf=D.meta.asOf,list=contractsOf(D,cms).filter(c=>ctOk(c.name));
+   const rc=list.map(c=>{const hs=oa.filter(a=>contractMatch(a.site,c.name)&&!/closed|done|complete/i.test(a.status||''));return {c,rn:renew.find(r=>r.cmId===c.cmId&&contractMatch(r.contract,c.name)),hs,over:hs.filter(a=>a.due&&a.due<asOf).length,jobs:(f[c.cmId]?.costIssues?.items||[]).filter(it=>contractMatch(it.site,c.name)&&(/negative/i.test(it.issue||'')||(it.diff??0)<0))};});
+   const ok=t=>h('span',{className:'renew-cell'},h(TrafficLight,{state:'green'}),h('span',null,t));
+   const pick=n=>e=>{e?.stopPropagation?.();setCtF(n);};
+   return h('section',{className:'panel'},sectionTitle('My contracts'),list.length?table(['Contract','Contract manager','Next renewal','Open H&S actions','Jobs losing money'],rc.map(x=>h('tr',{key:x.c.name,className:'row-link',onClick:pick(x.c.name)},
+    h('td',null,h('button',{type:'button',className:'cell-link','aria-label':'Show contract '+x.c.name,onClick:pick(x.c.name)},x.c.name)),h('td',null,cms.find(c=>c.id===x.c.cmId)?.name||'–'),
+    h('td',null,x.rn?h('div',{className:'renew-cell'},h(TrafficLight,{state:x.rn.state}),h('div',null,h('span',null,monthLabel(String(x.rn.date).slice(0,7))),h('small',{className:x.rn.state==='red'?'negative':''},renewWhen(x.rn)))):h('span',{className:'muted'},'None in 6 months')),
+    h('td',null,x.hs.length?h('span',{className:'renew-cell'},h(TrafficLight,{state:x.over?'red':'amber'}),h('span',null,x.hs.length+' open'+(x.over?' · '+x.over+' overdue':''))):ok('None')),
+    h('td',null,x.jobs.length?h('span',{className:'renew-cell'},h(TrafficLight,{state:'red'}),h('span',{className:'negative'},x.jobs.length+' · '+money(sum(x.jobs.map(j=>j.diff||0))))):ok('None'))))):h(Empty,{title:'No contracts listed',text:'The site list has no contracts for this contract manager.'}));}
  function overview(){const ser=series(D,cms,months).filter(s=>s.m<=M&&s.cum!=null).map(s=>({period:s.m,value:s.cum*100}));
-  const red=acts.filter(a=>a.value<.5),open_=acts.filter(a=>a.status!=='Done'),persistent=acts.filter(a=>a.run>=3),hseRed=cms.flatMap(c=>{const lm=lastReviewed(D,c,M);return lm?sectionKpis('HSE').filter(k=>(c.kpi?.[lm]?.[k.code]??1)<.5).map(k=>({cm:c.id,code:k.code})):[];}),renew=renewalsDue(D,cms),nextRenew=Object.fromEntries(cms.map(c=>[c.id,renew.find(r=>r.cmId===c.id)])),renewCount=Object.fromEntries(cms.map(c=>[c.id,renew.filter(r=>r.cmId===c.id).length]));
+  const red=acts.filter(a=>a.value<.5),open_=acts.filter(a=>a.status!=='Done'),persistent=acts.filter(a=>a.run>=3),hseRed=cms.flatMap(c=>{const lm=lastReviewed(D,c,M);return lm?sectionKpis('HSE').filter(k=>(c.kpi?.[lm]?.[k.code]??1)<.5).map(k=>({cm:c.id,code:k.code})):[];});
   return h('div',{className:'page-content'},
-  h('section',{className:'overview-hero'},h('div',null,h('span',{className:'eyebrow'},(single?cms[0].name:'YOUR PORTFOLIO').toUpperCase()+' / '+monthLong(M).toUpperCase()),h('p',null,ru.reviewed+' of '+ru.n+' contract managers reviewed'),h(Button,{kind:'dark',icon:'pack',onClick:()=>go('review')},'Open the CM pack',h(Icon,{name:'arrow',size:16}))),
+  h('section',{className:'overview-hero'},h('div',null,h('span',{className:'eyebrow'},(single?cms[0].name:budF?budF+' business unit':{opd:'Your operations',bud:'Your business unit',cm:'Your contracts'}[view.overview]||'Your portfolio').toUpperCase()+' / '+monthLong(M).toUpperCase()),h('p',null,ru.reviewed+' of '+ru.n+' contract managers reviewed'),h(Button,{kind:'dark',icon:'pack',onClick:()=>go('review')},'Open the CM pack',h(Icon,{name:'arrow',size:16}))),
    h('div',{className:'hero-score'},h(Ring,{value:ru.score||0,max:4,size:128,stroke:11,tone:'on-dark'},h('strong',null,h(Count,{value:ru.score||0,fmt:'score'})),h('small',null,'of 4')),h('div',{className:'hero-score-text'},h('b',null,'Contract score'),h('p',null,ru.score==null?'No completed reviews in view.':scoreLabel(ru.score)),h(Delta,{now:ru.score,prev:ruPrev?.score,fmt:'score'}),h('span',{className:'hero-flags'},h('b',null,String(hseRed.length)),' HSE KPI'+(hseRed.length===1?'':'s')+' red this review'),renew.filter(r=>r.state!=='green').length?h('span',{className:'hero-flags'},h('b',{className:'renew-flag'},String(renew.filter(r=>r.state!=='green').length)),' contract renewal'+(renew.filter(r=>r.state!=='green').length===1?'':'s')+' overdue or due within 3 months'):null,h(Button,{kind:'ghost compact',icon:'info',onClick:()=>setScoreOpen(true)},'How is this scored?')))),
   h('div',{className:'signal-grid'},
    h(Signal,{label:'Cumulative score (% of 30 KPI points)',value:ru.cum==null?0:ru.cum*100,fmt:'pct',prev:ruPrev?.cum==null?undefined:ruPrev.cum*100,deltaFmt:'pp',series:ser.length>1?ser:null,onClick:()=>go('trends')}),
@@ -152,13 +177,12 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
     acts.length?h('div',{className:'exceptions'},acts.slice(0,6).map((a,i)=>h('button',{key:a.id,type:'button',className:'exception-row',style:{animationDelay:i*60+'ms'},onClick:()=>setWhy(a),'aria-label':'Why '+a.cm+' '+a.code},h('span',{className:cx('exception-index',(a.run>=3||a.kpi.section==='HSE')&&'critical')},String(i+1).padStart(2,'0')),h('div',{className:'exception-main'},h('b',null,a.code+' '+a.kpi.title+(a.run>=3?' · Persistent':'')),h('span',null,a.cm+' · '+monthLabel(a.month))),h('span',{className:'next-step'},h(Icon,{name:'arrow',size:12}),a.plan?.note||a.kpi.do||a.kpi.g),h(TrafficLight,{state:a.value<.5?'red':'amber'}),h(Icon,{name:'chevron',size:16})))):h('div',{className:'exceptions'},h('div',{className:'exception-row all-green'},h('div',{className:'exception-main'},h('b',null,'No warnings'),h('span',null,'All KPIs green in '+monthLong(M))),h(TrafficLight,{state:'green'}))),
     h(Button,{kind:'text',icon:'action',onClick:()=>go('actions')},'All key actions')),
    h('section',{className:'panel'},sectionTitle('Section scores'),h('div',{className:'type-bars'},SECTIONS.map((s,i)=>{const v=ru.sections[s.key];return h('div',{className:'type-bar',key:s.key},h('div',{className:'split'},h('b',null,s.long),h('span',{className:v!=null&&v<.75?'negative':'positive'},pct(v))),h('div',{className:'tbar'},h('span',{className:v!=null&&v<.75?'below':'',style:{width:Math.round((v||0)*100)+'%',animationDelay:i*120+'ms'}})),h('small',{className:'muted'},'Trend score '+(avg(rows.filter(r=>r.reviewed).map(r=>sectionScore4(D,r.cm,s.key,M)))??0).toFixed(1)+' of 4'));})),h(Button,{kind:'text',icon:'pack',onClick:()=>go('review')},'Open the CM pack'))),
-  h('section',{className:'panel'},sectionTitle('Contracts that need your attention',null,h(Button,{kind:'text',onClick:()=>go('trends')},'Trends',h(Icon,{name:'arrow',size:14}))),
-   table(['Contract manager','HSE %','HR %','Ops %','Finance %','Cumulative %','Trend score (0–4)','vs last review','Next renewal'],rows.slice().sort((a,b)=>(a.score??9)-(b.score??9)).map(r=>h('tr',{key:r.cm.id},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>openCm(r.cm.id)},r.cm.name),h('small',null,(r.cm.contracts||'Contracts not listed')+' · '+r.cm.bud)),...SECTIONS.map(s=>h('td',{key:s.key},pctCell(r.sections[s.key]))),h('td',null,r.reviewed?pct(r.cum,1):h(Badge,{tone:'neutral'},'Not reviewed')),h('td',null,h(ScorePips,{score:r.score})),h('td',{className:r.delta==null?'':r.delta>=0?'positive':'negative'},r.delta==null?'–':(r.delta>=0?'+':'')+(r.delta*100).toFixed(1)+' pp'),h('td',null,(nr=>nr?h('div',{className:'renew-cell'},h(TrafficLight,{state:nr.state}),h('div',null,h('span',null,monthLabel(String(nr.date).slice(0,7))),h('small',{className:nr.state==='red'?'negative':''},renewWhen(nr)+(renewCount[r.cm.id]>1?' · +'+(renewCount[r.cm.id]-1)+' more':'')))):h('span',{className:'muted'},'–'))(nextRenew[r.cm.id])))))),
+  ...(view.overview==='opd'&&!budF&&!single?[budTable()]:view.overview==='cm'?[contractTable(),!single&&cmTable('Contract managers in your team')]:[cmTable('Contracts that need your attention')]),
   !cms.length&&h(Empty));}
 
- function review(){const cm=cms.find(c=>c.id===cmF)||cms[0];if(!cm)return h('div',{className:'page-content'},h(Empty));
+ function review(){const cm=cms.find(c=>c.id===packCm)||cms.find(c=>c.id===cmF)||cms[0];if(!cm)return h('div',{className:'page-content'},h(Empty));
   const lm=reviewed(cm,M)?M:lastReviewed(D,cm,M),hist=reviewedMonths(D,cm,M).slice(-6),logged=(D.loggedActions||[]).filter(a=>a.cmId===cm.id);
-  return h('div',{className:'page-content'},sectionTitle(cm.name,(cm.contracts||'Contracts not listed')+' · BUD '+cm.bud+" · Op'D "+cm.opd+(lm?' · '+monthLong(lm)+' review':''),h('div',{className:'flex items-center gap-2'},h(Button,{icon:'spark',onClick:()=>askAI('Summarise '+cm.name)},'Summarise'))),
+  return h('div',{className:'page-content'},sectionTitle(cm.name,(cm.contracts||'Contracts not listed')+' · BUD '+cm.bud+" · Op'D "+cm.opd+(lm?' · '+monthLong(lm)+' review':''),h('div',{className:'flex items-center gap-2 pack-pick'},cms.length>1&&h(Select,{label:'Pack for',value:cm.id,onChange:setPackCm,options:cms.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({value:c.id,label:c.name}))}),h(Button,{icon:'spark',onClick:()=>askAI('Summarise '+cm.name)},'Summarise'))),
    !lm?h('section',{className:'panel'},h(Empty,{title:'No completed review',text:'This contract manager has no review in the pack up to '+monthLong(M)+'.'})):h(React.Fragment,null,
    h('div',{className:'stats-grid'},SECTIONS.map(s=>h(Stat,{key:s.key,label:s.long.toUpperCase(),value:pct(sectionPct(cm,s.key,lm)),detail:h(React.Fragment,null,secPts(sectionPct(cm,s.key,lm),sectionKpis(s.key).length),h('br'),'Trend score '+(sectionScore4(D,cm,s.key,lm)??0).toFixed(1)+' of 4 · '+scoreLabel(sectionScore4(D,cm,s.key,lm))),tone:sectionPct(cm,s.key,lm)<.75?'adverse':''}))),
    h('div',{className:'info-block'},h(Icon,{name:'info'}),h('p',null,'Cumulative '+pct(cumPct(cm,lm),1)+' ('+(cumPct(cm,lm)==null?'–':pts(cumPct(cm,lm)*30))+' of 30 points) · contract score '+(overall4(D,cm,lm,weights)??0).toFixed(1)+' of 4'),h(TrafficKey)),
@@ -192,7 +216,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
   return h('div',{className:'page-content'},sectionTitle('Finance'),
    h('div',{className:'stats-grid'},h(Stat,{label:'TOTAL DEBT',value:shortMoney(fin.debtTotal),detail:pct(fin.debtOver60Share)+' over 60 days',tone:fin.debtOver60Share>.2?'adverse':''}),h(Stat,{label:'WIP',value:shortMoney(fin.wipTotal),detail:pct(fin.wipOver60Share)+' over 60 days',tone:fin.wipOver60Share>.2?'adverse':''}),h(Stat,{label:'OPEN QUOTES',value:shortMoney(fin.quoteValue),detail:(fin.quoteCount??0)+' quotes'}),h(Stat,{label:'RENEWALS',value:fin.renewals??0,detail:(fin.renewalsSoon??0)+' in the next 6 months'})),
    (()=>{const quoted=r.filter(({x})=>x.quotes?.avgMargin!=null).map(({c,x})=>({label:c.name,v:x.quotes.avgMargin,sub:x.quotes.count+(x.quotes.count===1?' open quote':' open quotes')})).sort((a,b)=>a.v-b.v);
-     const jobs=r.flatMap(({c,x})=>(x.costIssues?.items||[]).filter(it=>/negative/i.test(it.issue||'')||(it.diff??0)<0).map(it=>({...it,cm:c.name}))).sort((a,b)=>(a.diff??0)-(b.diff??0));
+     const jobs=r.flatMap(({c,x})=>(x.costIssues?.items||[]).filter(it=>/negative/i.test(it.issue||'')||(it.diff??0)<0).filter(it=>ctOk(it.site)).map(it=>({...it,cm:c.name}))).sort((a,b)=>(a.diff??0)-(b.diff??0));
      const gaps=r.filter(({x})=>x.maint||x.renewals?.length).map(({c,x})=>({c,v:x.maint?.variance??null,mis:(x.renewals||[]).filter(rn=>rn.variance!=null&&Math.abs(rn.variance)>=1).length}));
      const flag='Flags: red below '+Math.round(marginT.red*100)+'%, amber below '+Math.round(marginT.amber*100)+'% (proposed; set in Admin)';
      return h(React.Fragment,null,
@@ -208,7 +232,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
         const cell=code=>{const v=lm?c.kpi?.[lm]?.[code]:null;if(v==null)return h('td',{key:code},h('span',{className:'muted'},'–'));const off=hist.filter(m=>(c.kpi?.[m]?.[code]??1)<1).length;return h('td',{key:code},h('span',{className:'renew-cell'},h(GAR,{v}),h('span',null,off?off+' of last '+hist.length+' reviews off target':'On target')));};
         return h('tr',{key:c.id},h('td',null,c.name),cell('F004'),cell('F005'),cell('F010'));}))));})(),
    h('section',{className:'panel'},sectionTitle('By contract manager','Totals may be understated (incomplete extract)'),r.length?table(['Contract manager','Debt','Over 60 days','WIP','Over 60 days','Quotes','Renewals','F001','F003'],r.map(({c,x})=>{const lm=lastReviewed(D,c,M);return h('tr',{key:c.id},h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>openCm(c.id)},c.name)),h('td',null,money(x.debt?.total)),h('td',{className:x.debt?.over60Share>.2?'negative':''},pct(x.debt?.over60Share)),h('td',null,money(x.wip?.total)),h('td',{className:x.wip?.over60Share>.2?'negative':''},pct(x.wip?.over60Share)),h('td',null,x.quotes?money(x.quotes.value):'–'),h('td',null,x.renewals?.length||0),h('td',null,h(GAR,{v:c.kpi?.[lm]?.F001})),h('td',null,h(GAR,{v:c.kpi?.[lm]?.F003})));})):h(Empty,{title:'No finance rows',text:'No finance rows matched to these contract managers.'})),
-   h('section',{className:'panel'},sectionTitle('Renewals'),(rn=>rn.length?table(['Contract','Contract manager','Renewal date','Status'],rn.map((x,i)=>h('tr',{key:i},h('td',null,x.contract),h('td',null,x.cm),h('td',null,niceDate(x.date)),h('td',null,x.status?h(Badge,{tone:'neutral'},x.status):'–')))):h(Empty,{title:'No renewals listed'}))(r.flatMap(({c,x})=>(x.renewals||[]).map(rn=>({...rn,cm:c.name}))).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,40))));}
+   h('section',{className:'panel'},sectionTitle('Renewals'),(rn=>rn.length?table(['Contract','Contract manager','Renewal date','Status'],rn.map((x,i)=>h('tr',{key:i},h('td',null,x.contract),h('td',null,x.cm),h('td',null,niceDate(x.date)),h('td',null,x.status?h(Badge,{tone:'neutral'},x.status):'–')))):h(Empty,{title:'No renewals listed'}))(r.flatMap(({c,x})=>(x.renewals||[]).map(rn=>({...rn,cm:c.name}))).filter(rn=>ctOk(rn.contract)).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,40))));}
 
  function peoplePage(){const w=D.workforce||{},r=cms.map(c=>({c,x:w[c.id]||{},team:teamOf(D,c)}));
   return h('div',{className:'page-content'},sectionTitle('People'),
@@ -296,6 +320,8 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
   const people=directory(D,assign),tabs=['Profile groups','Scoring','Data sources','Changelog'];let content;
   if(adminTab==='Profile groups')content=h('section',{className:'panel'},sectionTitle('Profile groups','One group per layer of the hierarchy, plus central teams. In the build these map to Entra security groups filled by SSO. Until the breakdown is agreed, sign-in offers five examples and people can be assigned here by hand.'),
    table(['Group','Sees','Example profile','People in the pack'],GROUPS.map(g=>{const members=people.filter(p=>p.group===g.id),e=Object.values(ex).find(x=>x&&x.group===g.id);return h('tr',{key:g.id},h('td',null,h('b',null,g.name),h('small',null,g.desc)),h('td',null,g.view),h('td',null,e?e.name:'–'),h('td',null,members.length?h('select',{'aria-label':'Assign to '+g.name,value:'',onChange:e=>{if(e.target.value)setAssign({...assign,[e.target.value]:g.id});}},h('option',{value:''},members.length+' people · move someone here…'),people.filter(p=>p.group!==g.id).map(p=>h('option',{key:p.name,value:p.name},p.name))):h('span',{className:'muted'},'None yet')));})));
+  if(adminTab==='Profile groups')content=h(React.Fragment,null,content,h('section',{className:'panel'},sectionTitle('Views by profile','Each profile has its own tabs, overview and nav-bar filters, set in lib/profiles.mjs. Changing one profile leaves the others as they are.'),
+   table(['Profile','Overview','Tabs','Nav-bar filters'],['cm','bud','opd','central'].map(k=>{const v=PROFILE_VIEWS[k];return h('tr',{key:k},h('td',null,h('b',null,v.label)),h('td',null,v.nav[0].label),h('td',null,v.nav.map(t=>t.label).join(' · ')),h('td',null,v.filters.map(f=>({month:'Review month',cm:'Contract manager',bud:'Business unit director',contract:'Contract'})[f]).join(' · ')));}))));
   if(adminTab==='Scoring')content=h('section',{className:'panel'},sectionTitle('Section weights','Default is the pack\'s own weighting: one point per KPI (HSE 5, HR 6, Ops 5, Finance 14). Change a weight to see every score update.',h(Button,{onClick:()=>setWeights(DEFAULT_WEIGHTS)},'Reset to pack weighting')),
    SECTIONS.map(s=>h('label',{key:s.key,className:'weight-row'},h('span',null,s.long),h('input',{type:'range',min:0,max:20,value:weights[s.key],onChange:e=>setWeights({...weights,[s.key]:+e.target.value}),'aria-label':s.label+' weight'}),h('b',null,weights[s.key]))),
    h('label',{className:'weight-row'},h('span',null,'Bradford threshold'),h('input',{type:'range',min:50,max:500,step:25,value:bradT,onChange:e=>setBradT(+e.target.value),'aria-label':'Bradford threshold'}),h('b',null,bradT)),
@@ -362,13 +388,18 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
 
  const renderers={overview,review,actions:actionPage,trends,finance:financePage,people:peoplePage,org:orgPage,admin};
  const cmOptions=[{value:'',label:allScope.length===1?allScope[0].name:'All contract managers ('+allScope.length+')'},...(allScope.length>1?allScope.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({value:c.id,label:c.name})):[])];
+ const filterEls=view.filters.map(f=>f==='month'?h(Select,{key:f,label:'Review month',value:M,onChange:v=>setMonth(v),options:months.slice().reverse().map(m=>({value:m,label:monthLong(m)}))})
+  :f==='cm'?h(Select,{key:f,label:'Contract manager',value:cmF,onChange:v=>{setCmF(v);setPackCm('');},options:cmOptions})
+  :f==='bud'?h(Select,{key:f,label:'Business unit director',value:budF,onChange:v=>{setBudF(v);setPackCm('');},options:[{value:'',label:buds.length===1?buds[0]:'All business units ('+buds.length+')'},...(buds.length>1?buds.map(b=>({value:b,label:b})):[])]})
+  :f==='contract'?h(Select,{key:f,label:'Contract',value:ctF,onChange:setCtF,disabled:!contracts.length,options:contracts.length?[{value:'',label:'All contracts ('+contracts.length+')'},...contracts.map(c=>({value:c.name,label:c.name}))]:[{value:'',label:'No contracts listed'}]})
+  :null);
  const label=page==='admin'?'Administration':nav.find(n=>n[0]===page)?.[2];
  return h('div',{className:'app-shell'},h('aside',{className:cx('sidebar',menu&&'mobile-open')},h('div',{className:'sidebar-brand'},h(Button,{kind:'ghost mobile-nav-close',icon:'close','aria-label':'Close navigation',onClick:()=>setMenu(false)}),h('div',{className:'wordmark'},'smart',h('i',null,'/')),h('span',null,'CONTRACT WORKSPACE')),
    h('nav',{'aria-label':'Main navigation'},h('span',{className:'nav-caption'},'WORKSPACE'),nav.map(([key,icon,l])=>h('button',{key,type:'button','aria-label':l,className:cx('nav-item',page===key&&'active'),onClick:()=>go(key)},h(Icon,{name:icon}),l,key==='actions'&&acts.filter(a=>a.run>=3).length>0&&h('span',{className:'nav-count'},acts.filter(a=>a.run>=3).length))),
     isAdmin&&h('span',{className:'nav-caption manage-caption'},'MANAGE'),isAdmin&&h('button',{type:'button',className:cx('nav-item',page==='admin'&&'active'),onClick:()=>go('admin')},h(Icon,{name:'plug'}),'Admin')),
    h('div',{className:'sidebar-bottom'},h('div',{className:'sample-status'},h('span'),h('div',null,h('b',null,monthLong(latest(D))+' pack'),h('small',null,'Encrypted · read-only'))),h('button',{type:'button',className:'profile-button',onClick:()=>{setPersona(user.key||'cm');setModal('profile');}},h('span',{className:'avatar'},initials(user.name)),h('span',null,h('b',null,user.name),h('small',null,user.role)),h(Icon,{name:'down',size:14})))),
-  h('div',{className:'main-shell'},h('header',{className:'topbar'},h('div',{className:'breadcrumb'},h(Button,{kind:'ghost mobile-menu',icon:'grid','aria-label':'Open navigation',onClick:()=>setMenu(m=>!m)}),h('span',null,'Workspace'),h(Icon,{name:'chevron',size:12}),h('b',null,label)),h('div',{className:'topbar-meta'},page!=='admin'&&h('div',{className:'top-filters','aria-label':'Portfolio filters',role:'group'},h(Select,{label:'Review month',value:M,onChange:v=>setMonth(v),options:months.slice().reverse().map(m=>({value:m,label:monthLong(m)}))}),h(Select,{label:'Contract manager',value:cmF,onChange:setCmF,options:cmOptions})),h(Button,{kind:'primary',icon:'spark',className:'topbar-ai',onClick:()=>setAiOpen(true)},'Ask the assistant'),h('span',{className:'topbar-divider'}),h(Badge,{tone:'demo'},'PROTOTYPE'))),
-   h('main',{id:'main-content'},(renderers[page]||overview)()),h('footer',{className:'app-footer'},h('span',null,'SMART / Contract Workspace'),h('span',null,'October 2026 pack · Encrypted in the browser · Art of the possible'))),
+  h('div',{className:'main-shell'},h('header',{className:'topbar'},h('div',{className:'breadcrumb'},h(Button,{kind:'ghost mobile-menu',icon:'grid','aria-label':'Open navigation',onClick:()=>setMenu(m=>!m)}),h('span',null,'Workspace'),h(Icon,{name:'chevron',size:12}),h('b',null,label)),h('div',{className:'topbar-meta'},page!=='admin'&&h('div',{className:'top-filters','aria-label':'Filters for '+view.label,role:'group'},filterEls),h(Button,{kind:'primary',icon:'spark',className:'topbar-ai',onClick:()=>setAiOpen(true)},'Ask the assistant'),h('span',{className:'topbar-divider'}),h(Badge,{tone:'demo'},'PROTOTYPE'))),
+   h('main',{id:'main-content'},ctF&&page!=='admin'&&h('div',{className:'info-block contract-note'},h(Icon,{name:'info'}),h('p',null,h('b',null,ctF+'. '),'Renewals, jobs and H&S actions show this contract only. KPI scores are recorded per contract manager, so they cover all their contracts.'),h(Button,{kind:'text',onClick:()=>setCtF('')},'All contracts')),(renderers[page]||overview)()),h('footer',{className:'app-footer'},h('span',null,'SMART / Contract Workspace'),h('span',null,'October 2026 pack · Encrypted in the browser · Art of the possible'))),
   whyDrawer(),scoreDrawer(),assistant(),
   modal==='profile'&&h(Modal,{title:'Explore another profile',onClose:()=>setModal(null)},h(Select,{label:'Demo profile',value:persona,onChange:setPersona,options:ROLES.filter(([k])=>ex[k]).map(([k,l])=>({value:k,label:ex[k].name+' · '+l}))}),
    h('div',{className:'modal-actions'},h(Button,{icon:'logout',onClick:()=>{setModal(null);setUser(null);setD(initialData);}},'Sign out'),h(Button,{kind:'primary',onClick:()=>{setModal(null);enter(D,persona);}},'Switch profile'))));
@@ -1091,6 +1122,14 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.27',date:'2026-12-04',title:'Separate views for contract manager, business unit director and operations director',items:[
+  'Each profile has its own tabs, overview and nav-bar filters, set in lib/profiles.mjs. Changing one profile leaves the others as they are.',
+  'Operations director: filter by business unit director. Overview lists business units, worst first. Click one to see its contract managers.',
+  'Business unit director: filter by contract manager. Overview lists their contract managers.',
+  'Contract manager: filter by contract. New "My contracts" table: next renewal, open H&S actions, jobs losing money.',
+  'Renewals due counts renewals overdue or due within 90 days. Contract filter narrows renewals, jobs and H&S actions. KPI scores stay per contract manager, and the page says so.',
+  'CM pack: "Pack for" picker when several contract managers are in view. Clicking a name no longer changes the nav-bar filter.',
+  'Admin → Profile groups: new "Views by profile" table.']},
  {version:'2.26',date:'2026-12-03',title:'Finance: margin watch, example margin by site, cost control',items:[
   'Margin watch, from pack data: quoted margin by contract manager against the low-margin thresholds; jobs losing money (negative-margin jobs from cost analysis, by site, with the £ difference); billing and renewal gaps (billed vs pro-rata, renewals whose value does not match).',
   'Gross margin by site: an illustration with example sites and example figures, clearly marked as not SMART data. Real margin by site needs Evision 365 job costing.',
@@ -1510,6 +1549,46 @@ exports.seal=seal;
 exports.open=open;
 },
 5:function(module,exports,__require){
+// Profile views. One entry per profile: its tabs, its overview and its nav-bar filters.
+// Edit one profile's entry to change that profile only. The others do not move.
+// Shared building blocks (traffic lights, tables, KPI rules) still look the same everywhere.
+
+const T=(id,icon,label)=>({id,icon,label});
+
+const PROFILE_VIEWS={
+ // Contract manager: their own contracts. Filters by contract.
+ cm:{label:'Contract manager',overview:'cm',filters:['month','contract'],
+  nav:[T('overview','grid','My overview'),T('review','pack','My pack'),T('actions','action','My actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','My team'),T('org','org','Org chart')]},
+ // Business unit director: their contract managers. Filters by contract manager.
+ bud:{label:'Business unit director',overview:'bud',filters:['month','cm'],
+  nav:[T('overview','grid','My business unit'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
+ // Operations director: their business units. Filters by business unit director.
+ opd:{label:'Operations director',overview:'opd',filters:['month','bud'],
+  nav:[T('overview','grid','My operations'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
+ // Central team and admin: the whole portfolio.
+ central:{label:'Central team',overview:'bud',filters:['month','cm'],
+  nav:[T('overview','grid','My overview'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]}
+};
+const ALIAS={agm:'bud',ad:'cm',finance:'central',qhse:'central',people:'central',board:'central',admin:'central'};
+function viewFor(user){const g=user?.group;return PROFILE_VIEWS[g]||PROFILE_VIEWS[ALIAS[g]]||PROFILE_VIEWS.central;}
+
+const n=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+// Contracts for the contract filter: sites listed against the CMs in view, else the CM's contract text.
+function contractsOf(D,cms){
+ const ids=new Set(cms.map(c=>c.id)),out=new Map();
+ for(const s of D.sites||[])if(ids.has(s.cm)&&s.site&&!out.has(n(s.site)))out.set(n(s.site),{name:s.site,cmId:s.cm});
+ if(!out.size)for(const c of cms)for(const x of String(c.contracts||'').split(/[;,/]| \| /).map(s=>s.trim()).filter(Boolean))if(!out.has(n(x)))out.set(n(x),{name:x,cmId:c.id});
+ return [...out.values()].sort((a,b)=>a.name.localeCompare(b.name));
+}
+// Loose name match: other tabs spell contract and site names slightly differently.
+function contractMatch(name,contract){if(!contract)return true;const a=n(name),b=n(contract);return !!a&&!!b&&(a===b||a.includes(b)||b.includes(a));}
+
+exports.PROFILE_VIEWS=PROFILE_VIEWS;
+exports.viewFor=viewFor;
+exports.contractsOf=contractsOf;
+exports.contractMatch=contractMatch;
+},
+6:function(module,exports,__require){
 /**
  * @license React
  * react-dom-client.production.js
@@ -1524,9 +1603,9 @@ exports.open=open;
  Modernizr 3.0.0pre (Custom Build) | MIT
 */
 "use strict";
-var Scheduler = __require(6),
+var Scheduler = __require(7),
   React = __require(1),
-  ReactDOM = __require(7);
+  ReactDOM = __require(8);
 function formatProdErrorMessage(code) {
   var url = "https://react.dev/errors/" + code;
   if (1 < arguments.length) {
@@ -20173,7 +20252,7 @@ exports.version = "19.3.1";
 
 
 },
-6:function(module,exports,__require){
+7:function(module,exports,__require){
 /**
  * @license React
  * scheduler.production.js
@@ -20517,7 +20596,7 @@ exports.unstable_wrapCallback = function (callback) {
 
 
 },
-7:function(module,exports,__require){
+8:function(module,exports,__require){
 /**
  * @license React
  * react-dom.production.js
@@ -20749,4 +20828,4 @@ exports.useFormStatus = function () {
 exports.version = "19.3.1";
 
 
-}};const cache={};function __require(id){if(cache[id])return cache[id].exports;const m=cache[id]={exports:{}};modules[id](m,m.exports,__require);return m.exports;}const React=__require(1),ReactDOM=__require(5),App=__require(0);ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));})();
+}};const cache={};function __require(id){if(cache[id])return cache[id].exports;const m=cache[id]={exports:{}};modules[id](m,m.exports,__require);return m.exports;}const React=__require(1),ReactDOM=__require(6),App=__require(0);ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));})();

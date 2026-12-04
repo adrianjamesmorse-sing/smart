@@ -11,6 +11,7 @@ const {opdFinancePage,financeCoverage}=__require(8);
 const {trendsPage}=__require(9);
 const {cmFinancePage}=__require(12);
 const {budFinancePage}=__require(13);
+const {keyActionsPage}=__require(14);
 const h=React.createElement;
 const cx=(...s)=>s.filter(Boolean).join(' ');
 /* ---------- v0.3 building blocks (design unchanged) ---------- */
@@ -121,6 +122,8 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  const [budfTbl,setBudfTbl]=useState({});
  const [budfOpen,setBudfOpen]=useState('');
  const [budfItem,setBudfItem]=useState(null);
+ const [ka,setKaRaw]=useState({});
+ const setKa=patch=>setKaRaw(m=>({...m,...patch}));
  const [menu,setMenu]=useState(false);
  const [tr,setTrRaw]=useState({});
  const setTr=p=>setTrRaw(s=>({...s,...p}));
@@ -131,7 +134,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  useEffect(()=>{if(threadRef.current)threadRef.current.scrollTop=threadRef.current.scrollHeight;},[thread,aiOpen]);
  useEffect(()=>{if(typeof window==='undefined'||!document.querySelectorAll)return;const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('[data-count]').forEach(el=>{const key=el.dataset.count,target=Number(key),fmt=FMT[el.dataset.fmt]||FMT.int;if(el.dataset.shown===key)return;const from=Number(el.dataset.shown)||0;el.dataset.shown=key;const node=el.firstChild;if(reduce||!node||node.nodeType!==3||!Number.isFinite(target))return;const final=node.nodeValue,t0=performance.now(),dur=800;const tick=t=>{if(el.dataset.count!==key)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);node.nodeValue=k<1?fmt(from+(target-from)*e):final;if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);});});
 
- const enter=(data,key)=>{const ex=examples(data,opdPick)[key];setFinTbl({});setFinOpen('');setFinItem(null);setCmfTbl({});setCmfOpen('');setCmfItem(null);setBudfTbl({});setBudfOpen('');setBudfItem(null);if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setBudF('');setCtF('');setPackCm('');setWhy(null);setThread([]);setMonth(null);setOrgFocus(undefined);setOrgMode('line');setOrgOpen({});setOrgQ('');setOpsMgr('');setOpsPages({});setOpsOpen('');setOpsItem(null);setTrRaw({});};
+ const enter=(data,key)=>{const ex=examples(data,opdPick)[key];setFinTbl({});setFinOpen('');setFinItem(null);setCmfTbl({});setCmfOpen('');setCmfItem(null);setBudfTbl({});setBudfOpen('');setBudfItem(null);setKaRaw({});if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setBudF('');setCtF('');setPackCm('');setWhy(null);setThread([]);setMonth(null);setOrgFocus(undefined);setOrgMode('line');setOrgOpen({});setOrgQ('');setOpsMgr('');setOpsPages({});setOpsOpen('');setOpsItem(null);setTrRaw({});};
  async function signIn(){setPassError('');if(D){enter(D,persona);setPass('');return;}setBusy(true);
   try{const box=typeof window!=='undefined'?window.__SMART_VAULT__:null;if(!box)throw new Error('missing');const data=await open(box,pass.trim());setD(data);setPass('');enter(data,persona);}
   catch(e){setPassError(e.message==='missing'?'The data file did not load. Refresh the page.':'That password is not right. Ask the Singulier team for access.');}setBusy(false);}
@@ -417,7 +420,8 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
   whyKpi:(c,code,m)=>{const k=KPIS.find(x=>x.code===code);setWhy({id:c.id+':'+code,cmId:c.id,cm:c.name,code,kpi:k,month:m,value:c.kpi?.[m]?.[code],score:kpiScore4(D,c,code,m),run:redRun(D,c,code,m)});},
   tbl:cmfTbl,setTbl:(k,patch)=>setCmfTbl(m=>({...m,[k]:{...(m[k]||{}),...patch}})),open:cmfOpen,setOpen:setCmfOpen,item:cmfItem,setItem:setCmfItem});
  const budFinance=()=>budFinancePage({h,cx,Fragment:React.Fragment,Stat,TrafficLight,Badge,Icon,Button,Select,Empty,sectionTitle,money,shortMoney,pct,MarginBars,GAR},{D,cms,cmF,setCmF:v=>{setCmF(v);setPackCm('');setBudfTbl({});},M,months,setMonth,openCm,openAction:a=>setWhy(a),actsFor:id=>acts.filter(a=>a.cmId===id),marginT,kpis:KPIS,tbl:budfTbl,setTbl:(k,patch)=>setBudfTbl(m=>({...m,[k]:{...(m[k]||{}),...patch}})),open:budfOpen,setOpen:setBudfOpen,item:budfItem,setItem:setBudfItem});
- const renderers={overview,review,actions:actionPage,trends,finance:view.finance==='opd'?opdFinance:view.finance==='cm'?cmFinance:view.finance==='bud'?budFinance:financePage,people:peoplePage,org:orgPage,admin};
+ const keyActions=()=>keyActionsPage({h,cx,Fragment:React.Fragment,Stat,TrafficLight,Badge,Icon,Button,Select,Empty,sectionTitle,money,pct,monthLabel,niceDate},{D,cms:opsMgr&&view.overview==='opd'?cms.filter(c=>samePerson(c.name,opsMgr)):cms,M,acts,level:view.actions==='opd'?'opd':'bud',plans,setPlan,samePerson,explain,openCm,openWhy:a=>setWhy(a),cmF,setCmF:v=>{setCmF(v);setPackCm('');setKa({page:{}});},budF,setBudF:v=>{setBudF(v);setPackCm('');setKa({page:{}});},ka,setKa,query:actionQuery,setQuery:setActionQuery});
+ const renderers={overview,review,actions:view.actions?keyActions:actionPage,trends,finance:view.finance==='opd'?opdFinance:view.finance==='cm'?cmFinance:view.finance==='bud'?budFinance:financePage,people:peoplePage,org:orgPage,admin};
  const cmOptions=[{value:'',label:allScope.length===1?allScope[0].name:'All contract managers ('+allScope.length+')'},...(allScope.length>1?allScope.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({value:c.id,label:c.name})):[])];
  const opsMgrs=view.filters.includes('mgr')?opsManagers(D,user,budF):[];
  const filterEls=view.filters.map(f=>f==='month'?h(Select,{key:f,label:'Review month',value:M,onChange:v=>setMonth(v),options:months.slice().reverse().map(m=>({value:m,label:monthLong(m)}))})
@@ -1155,7 +1159,7 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
- {version:'2.38',date:'2026-12-04',title:'Trends show what each source measures',items:[
+ {version:'2.39',date:'2026-12-04',title:'Trends show what each source measures',items:[
   'Trends opens on six views, each named with its source: Review score (contract review pack), Inspections and H&S actions (SafetyCulture), Absence (Exelsys), E-learning (TalentLMS) and Maintenance billing (maintenance tracker).',
   'Inspections: planned, completed and missed compliance inspections by month, January to October 2026, with each contract manager\'s record month by month.',
   'H&S actions: open actions by the month they fall due, split by priority, with overdue and due-in-30-days counts and the full list.',
@@ -1163,6 +1167,13 @@ const CHANGELOG=[
   'E-learning: modules not started or not finished by team. Maintenance billing: each contract\'s billing to date against its pro-rata value.',
   'Removed from Trends: the source filters, the KPI rules panel, Failing KPIs by month and My KPIs. Review score keeps the comparison chart, the contract managers table, red three reviews or more and reviews by month.',
   'KPI detail now shows the KPI\'s last six reviews and the source figures behind the score, including maintenance billing (F006) and absence (HR06).']},
+ {version:'2.38',date:'2026-12-04',title:'Key actions as a meeting agenda (operations and business unit directors)',items:[
+  'Key actions for operations directors and business unit directors is now a meeting agenda: Health & safety, Operations, Finance, People, then Carried over (not met three reviews running).',
+  'One priority label per action: Urgent (safety KPI not met, three reviews running or overdue), Address (not met or red two reviews running), Follow up (partly met or pending).',
+  'Fewer columns: priority, action, contract manager, owner, due, status and notes. Tiles filter by priority; switch between grouping by topic and by contract manager; collapse groups; page eight rows at a time.',
+  'Weekly pack items join the agenda as an example for the one business unit it covers: statutory and QHSE overdue, overdue jobs, debt and WIP over 60 days, quotes open over 120 days.',
+  'Row detail shows why the action is on the agenda, owner, due month and status, and dated meeting notes (saved on this device only). Filter the page to the contract manager (or their business unit for operations directors).',
+  'Meeting view hides the tiles and enlarges the table. Contract managers keep My actions and the central team keeps the existing list.']},
  {version:'2.37',date:'2026-12-04',title:'Trends by data source',items:[
   'Trends can be read by source as well as by review section: SafetyCulture, TalentLMS, Exelsys, Employee list, Agency temp report, Elogbooks, Evision 365, Metabase, Finance reports, and Trackers and CM reports.',
   'A source score is the pack\'s rule points over that source\'s KPIs, so it works the same way as the section scores.',
@@ -1520,7 +1531,7 @@ function evidence(D,cm,code){
  if(code==='F001'&&f?.debt)return {rows:[],cols:[],summary:`Debt: ${money(f.debt.total)} total, ${pct(f.debt.over60Share)} over 60 days (F001).`};
  if(code==='F003'&&f?.wip)return {rows:[],cols:[],summary:`WIP: ${money(f.wip.total)}, ${pct(f.wip.over60Share)} over 60 days (F003).`};
  if(code==='F007'&&f?.renewals?.length)return {rows:f.renewals.slice(0,6).map(r=>[r.contract,niceDate(r.date),r.status||'–']),cols:['Contract','Renewal','Status'],summary:`${f.renewals.length} renewals on the F007 list.`};
- if(code==='F006'&&f?.maint?.rows?.length){const r=f.maint.rows.filter(x=>x.variance!=null).sort((a,b)=>a.variance-b.variance);return {rows:r.slice(0,8).map(x=>[x.site,x.month!=null&&x.months?x.month+' of '+x.months:'–',money(x.proRata),money(x.billed),money(x.variance)]),cols:['Contract','Month','Should have billed','Billed','Difference'],summary:`${f.maint.rows.length} contracts on the maintenance tracker: ${money(sum(r.map(x=>x.proRata)))} should have been billed to date, ${money(sum(r.map(x=>x.billed)))} billed, ${r.filter(x=>x.variance<0).length} contracts under-billed${f.maint.rows.length-r.length?', '+(f.maint.rows.length-r.length)+' with no contract value':''} (F006).`};}
+ if(code==='F006'&&f?.maint?.rows?.length){const r=f.maint.rows.filter(x=>x.variance!=null).sort((a,b)=>a.variance-b.variance);return {rows:r.slice(0,8).map(x=>[x.site,x.month!=null&&x.months?x.month+' of '+x.months:'–',money(x.proRata),money(x.billed),money(x.variance)]),cols:['Contract','Month','Should have billed','Billed','Difference'],summary:`${f.maint.rows.length} contract${f.maint.rows.length===1?'':'s'} on the maintenance tracker: ${money(sum(r.map(x=>x.proRata)))} should have been billed to date, ${money(sum(r.map(x=>x.billed)))} billed, ${r.filter(x=>x.variance<=-1).length} under-billed${f.maint.rows.length-r.length?', '+(f.maint.rows.length-r.length)+' with no contract value':''} (F006).`};}
  if(code==='HR06'){const thr=D.absence?.threshold||100,st=teamOf(D,cm).filter(e=>!e.vacancy),ab=st.filter(e=>(e.spells||0)>0||(e.bradford||0)>0);return {rows:[],cols:[],summary:`${ab.length} of ${st.length} staff absent in ${D.absence?.period?monthLong(D.absence.period.from.slice(0,7)):'the period'}, ${sum(st.map(e=>e.absDays))} days lost, ${st.filter(e=>(e.bradford||0)>thr).length} over a Bradford score of ${thr} (HR06, Exelsys).`};}
  if(code==='F011'&&f?.quotes)return {rows:[],cols:[],summary:`${f.quotes.count} open quotes worth ${money(f.quotes.value)}, ${f.quotes.over6m} older than 6 months (F011).`};
  return null;
@@ -1672,10 +1683,10 @@ const PROFILE_VIEWS={
  cm:{label:'Contract manager',overview:'cm',finance:'cm',trends:'cm',filters:['month','contract'],
   nav:[T('overview','grid','My overview'),T('review','pack','My pack'),T('actions','action','My actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','My team'),T('org','org','Org chart')]},
  // Business unit director: their contract managers. Filters by contract manager.
- bud:{label:'Business unit director',overview:'bud',trends:'bud',finance:'bud',filters:['month','cm'],
+ bud:{label:'Business unit director',overview:'bud',trends:'bud',finance:'bud',actions:'bud',filters:['month','cm'],
   nav:[T('overview','grid','My business unit'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
  // Operations director: their business units and operations. Filters by business unit director and operations manager.
- opd:{label:'Operations director',overview:'opd',trends:'opd',finance:'opd',filters:['month','bud','mgr'],
+ opd:{label:'Operations director',overview:'opd',trends:'opd',finance:'opd',actions:'opd',filters:['month','bud','mgr'],
   nav:[T('overview','grid','My operations'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
  // Central team and admin: the whole portfolio.
  central:{label:'Central team',overview:'bud',trends:'opd',filters:['month','cm'],
@@ -3084,6 +3095,169 @@ function budFinancePage(ui,ctx){
 exports.budFinancePage=budFinancePage;
 },
 14:function(module,exports,__require){
+// Key actions for the operations director and business unit director profiles only: a meeting agenda.
+// One table grouped by agenda topic (or by contract manager), sorted by priority, with notes in a drawer.
+// The contract manager's "My actions" and the central team's list stay on the older page.
+// Same look as My operations (ops-* classes, as they are), with fewer columns and more space.
+
+const TOPICS=[
+ {key:'HSE',label:'Health & safety'},
+ {key:'OP',label:'Operations'},
+ {key:'F',label:'Finance'},
+ {key:'HR',label:'People'},
+ {key:'CARRY',label:'Carried over'}];
+const LEVELS=[
+ {key:'urgent',label:'Urgent',tone:'danger',light:'red'},
+ {key:'address',label:'Address',tone:'warning',light:'amber'},
+ {key:'follow',label:'Follow up',tone:'neutral',light:null}];
+const LV=Object.fromEntries(LEVELS.map((l,i)=>[l.key,i])),TP=Object.fromEntries(TOPICS.map((t,i)=>[t.key,i]));
+const nowMonth=()=>new Date().toISOString().slice(0,7);
+const plural=(n,one,many)=>n+' '+(n===1?one:many||one+'s');
+const fmtDate=d=>{const x=new Date(d+'T00:00:00Z');return isNaN(x)?String(d):x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});};
+
+// Priority for a KPI action from the monthly review. Agreed rules:
+// urgent = safety KPI not met, or not met three reviews running, or past its due date;
+// address = not met, or red two reviews running; follow up = partly met.
+function kpiLevel(a,M){
+ const late=a.status!=='Done'&&a.plan?.due&&a.plan.due<M;
+ if(a.kpi.section==='HSE'&&a.value<.5)return ['urgent','Safety KPI not met'];
+ if(a.run>=3)return ['urgent',a.run+' reviews running'];
+ if(late)return ['urgent','Overdue'];
+ if(a.run===2)return ['address','2 reviews running'];
+ if(a.value<.5)return ['address','Not met'];
+ return ['follow','Partly met'];
+}
+
+// Items from the weekly operations pack, one per contract manager and issue type. The weekly pack covers one
+// business unit for now, so other units simply get none. Lines match a contract manager by name.
+function weeklyActions(D,cms,samePerson){
+ const o=D.ops;if(!o)return [];const out=[],src='Weekly pack · '+(o.period||o.asOf||'');
+ const mine=c=>r=>samePerson(r.manager,c.name)||(r.cm&&samePerson(r.cm,c.name));
+ const add=(c,type,topic,level,why,title,facts)=>out.push({id:'w:'+c.id+':'+type,src:'weekly',source:src,type,topic,section:topic,level,why,title,c,facts});
+ for(const c of cms){const is=mine(c),jobs=(o.jobs||[]).filter(is),q=(o.qhse||[]).filter(is);
+  const stat=jobs.filter(j=>j.kind==='statutory');
+  if(stat.length)add(c,'stat','HSE','urgent','Statutory',plural(stat.length,'statutory job')+' overdue',stat.map(j=>[j.site+' · '+j.summary,j.daysOverdue+' days overdue']));
+  const qa=q.filter(x=>x.kind==='action'&&x.overdue);
+  if(qa.length)add(c,'qhseAction','HSE','urgent','Overdue',plural(qa.length,'QHSE action')+' overdue',qa.map(x=>[x.site+' · '+x.title,x.due?'due '+fmtDate(x.due):'no due date']));
+  const qi=q.filter(x=>x.kind==='issue'&&x.daysOpen>90);
+  if(qi.length)add(c,'qhseIssue','HSE','address','Open 90+ days',plural(qi.length,'QHSE issue')+' open over 90 days',qi.map(x=>[x.site+' · '+x.title,x.daysOpen+' days open']));
+  const od=jobs.filter(j=>j.kind==='overdue'),old=Math.max(0,...od.map(j=>j.daysOverdue||0));
+  if(od.length)add(c,'overdue','OP',old>30?'urgent':'address',old>30?'Over 30 days':'Overdue',plural(od.length,'job')+' overdue · oldest '+old+' days',od.map(j=>[j.site+' · '+j.summary,j.daysOverdue+' days overdue']));
+  const ns=jobs.filter(j=>j.kind==='notStarted');
+  if(ns.length)add(c,'notStarted','OP','follow','Not started',plural(ns.length,'job')+' not started',ns.map(j=>[j.site+' · '+j.summary,'complete by '+j.completeBy]));
+  const ap=jobs.filter(j=>j.kind==='awaitingPaperwork');
+  if(ap.length)add(c,'paperwork','OP','follow','Paperwork',plural(ap.length,'job')+' awaiting paperwork',ap.map(j=>[j.site+' · '+j.summary,j.status]));
+  const debt=(o.debt||[]).filter(is),dTot=debt.reduce((s,r)=>s+(r.amount||0),0),d60=debt.filter(r=>r.daysOld>60).reduce((s,r)=>s+(r.overdue||0),0);
+  if(d60>0)add(c,'debt','F',dTot&&d60/dTot>.2?'urgent':'address','Over 60 days','Chase debt over 60 days',debt.filter(r=>r.daysOld>60).map(r=>[r.account+' · '+r.site,r.overdue,'money']).concat([['Share of debt',dTot?d60/dTot:null,'pct']]));
+  const wip=(o.wip||[]).filter(is),wTot=wip.reduce((s,r)=>s+(r.under60||0)+(r.over60||0),0),w60=wip.reduce((s,r)=>s+(r.over60||0),0);
+  if(w60>0)add(c,'wip','F',wTot&&w60/wTot>.2?'urgent':'address','Over 60 days','Bill WIP over 60 days',wip.filter(r=>r.over60>0).map(r=>[r.project+' · '+r.desc,r.over60,'money']).concat([['Share of WIP',wTot?w60/wTot:null,'pct']]));
+  const qo=(o.quotes||[]).filter(is).filter(x=>x.ageDays>120);
+  if(qo.length)add(c,'quotes','F','follow','Over 120 days',plural(qo.length,'quote')+' open over 120 days',qo.map(x=>[x.site+' · '+x.summary,x.ageDays+' days']));
+ }
+ return out;
+}
+
+function keyActionsPage(ui,ctx){
+ const {h,cx,Fragment,Stat,TrafficLight,Badge,Icon,Button,Select,Empty,sectionTitle,money,pct,monthLabel,niceDate}=ui;
+ const {D,cms,M,acts,level,plans,setPlan,samePerson,explain,openCm,openWhy,setCmF,cmF,setBudF,budF,ka,setKa,query,setQuery}=ctx;
+ const st={grp:'topic',status:'Open',lvl:'',page:{},closed:{},item:null,draft:'',meeting:false,...ka};
+ const set=patch=>setKa(patch);
+ const SIZE=8,today=nowMonth();
+
+ // One list: KPI actions from the monthly review plus weekly pack items, each with its saved plan.
+ const kpiItems=acts.map(a=>{const [lv,why]=kpiLevel(a,M);const c=cms.find(x=>x.id===a.cmId);
+  return {id:a.id,src:'kpi',a,c,section:a.kpi.section,topic:a.run>=3?'CARRY':a.kpi.section,level:lv,why,title:a.title,code:a.code,source:monthLabel(a.month)+' review',plan:a.plan||{},status:a.status||'Open'};}).filter(x=>x.c);
+ const wk=weeklyActions(D,cms,samePerson).map(w=>{const p=plans[w.id]||{},late=p.status!=='Done'&&p.due&&p.due<today;return {...w,plan:p,status:p.status||'Open',...(late&&w.level!=='urgent'?{level:'urgent',why:'Overdue'}:{})};});
+ const all=kpiItems.concat(wk);
+ const notesOf=x=>{const n=(x.plan.notes||[]).slice();if(x.plan.note&&!n.some(y=>y.text===x.plan.note))n.unshift({text:x.plan.note,at:null,m:null});return n;};
+ const open=all.filter(x=>x.status!=='Done');
+ const count=k=>open.filter(x=>x.level===k).length;
+ const q=(query||'').toLowerCase();
+ const shown=all.filter(x=>(st.status==='All'||(st.status==='Open'?x.status!=='Done':x.status===st.status))&&(!st.lvl||x.level===st.lvl)
+  &&(!q||[x.title,x.code,x.c.name,x.c.bud,x.plan.owner,...notesOf(x).map(n=>n.text)].join(' ').toLowerCase().includes(q)))
+  .sort((a,b)=>LV[a.level]-LV[b.level]||TP[a.topic]-TP[b.topic]||a.c.name.localeCompare(b.c.name)||String(a.title).localeCompare(String(b.title)));
+ const groups=st.grp==='cm'
+  ?cms.map(c=>({key:c.id,label:c.name,sub:c.bud||'',xs:shown.filter(x=>x.c.id===c.id)})).filter(g=>g.xs.length).sort((a,b)=>LV[a.xs[0].level]-LV[b.xs[0].level]||b.xs.length-a.xs.length)
+  :TOPICS.map((t,i)=>({key:t.key,label:(i+1)+' · '+t.label,xs:shown.filter(x=>x.topic===t.key)}));
+ const weeklyNote=D.ops&&wk.length?'Weekly items are an example: the weekly pack covers '+(D.ops.bud||'one business unit')+' only for now.':D.ops?'No weekly pack items for this team: the weekly pack covers '+(D.ops.bud||'one business unit')+' only for now.':null;
+
+ // Cells
+ const lvBadge=x=>{const l=LEVELS[LV[x.level]];return h('span',{className:'ka-pri'},h(Badge,{tone:l.tone},l.label),h('small',null,x.why));};
+ const dueCell=x=>{const d=x.plan.due,late=x.status!=='Done'&&d&&d<(x.src==='kpi'?M:today);return d?h('span',{className:late?'negative':''},monthLabel(d)+(late?' · overdue':'')):h('span',{className:'muted'},'–');};
+ const statusSel=x=>h('select',{className:'ka-status',value:x.status,'aria-label':'Status for '+x.c.name+' '+(x.code||x.title),onClick:e=>e.stopPropagation?.(),onChange:e=>setPlan(x.id,{status:e.target.value})},['Open','In progress','Done'].map(s=>h('option',{key:s},s)));
+ const noteCell=x=>{const n=notesOf(x).length;return h('span',{className:cx('ka-notes',!n&&'none')},n?plural(n,'note'):'+ Add');};
+ const actionCell=x=>h(Fragment,null,h('b',null,x.title),h('small',null,[x.code,x.src==='weekly'?'Weekly pack':null,x.topic==='CARRY'?(TOPICS[TP[x.section]]||{}).label:null].filter(Boolean).join(' · ')));
+ const cmCell=x=>h(Fragment,null,h('b',null,x.c.name),level==='opd'&&x.c.bud?h('small',null,x.c.bud):null);
+ const topicCell=x=>h('span',null,TOPICS[TP[x.topic]].label);
+ const cols=[['Priority',lvBadge,'ka-col-pri'],['Action',actionCell,'ka-col-act'],st.grp==='cm'?['Topic',topicCell]:['Contract manager',cmCell],['Owner',x=>x.plan.owner||h('span',{className:'muted'},'–')],['Due',dueCell],['Status',statusSel],['Notes',noteCell]];
+
+ const groupPanel=g=>{const n=Math.max(1,Math.ceil(g.xs.length/SIZE)),p=Math.min(st.page[g.key]||0,n-1),closed=!!st.closed[g.key],u=g.xs.filter(x=>x.level==='urgent'&&x.status!=='Done').length;
+  return h('section',{className:cx('panel ops-panel ka-group',u&&'has-urgent'),key:g.key},
+   h('div',{className:'ka-group-head'},
+    h('button',{type:'button',className:'ka-group-toggle','aria-expanded':!closed,'aria-label':(closed?'Show ':'Hide ')+g.label,onClick:()=>set({closed:{...st.closed,[g.key]:!closed}})},h('span',{className:cx('ka-caret',closed&&'closed'),'aria-hidden':true},'▾'),h('h2',null,g.label),g.sub?h('small',null,g.sub):null),
+    h('span',{className:'ops-head-actions'},u?h(Badge,{tone:'danger'},u+' urgent'):null,h(Badge,{tone:'neutral'},plural(g.xs.length,'action')),
+     st.grp==='cm'&&level!=='opd'&&cms.length>1&&h(Button,{kind:'text','aria-label':'Filter page to '+g.label,onClick:()=>setCmF(g.key)},'Filter page'))),
+   !closed&&(g.xs.length?h('div',{className:'table-wrap'},h('table',{className:'ops-table ka-table'},
+    h('thead',null,h('tr',null,cols.map(([l,,cl])=>h('th',{key:l,className:cl},l)))),
+    h('tbody',null,g.xs.slice(p*SIZE,p*SIZE+SIZE).map(x=>h('tr',{key:x.id,className:cx('row-link',x.status==='Done'&&'ka-done'),onClick:()=>set({item:x.id,draft:''}),title:'Open '+x.title},cols.map(([l,f,cl])=>h('td',{key:l,className:cl},f(x)))))))):h('p',{className:'ka-empty muted'},'Nothing to discuss.')),
+   !closed&&n>1&&h('div',{className:'ops-pager'},h('span',null,(p*SIZE+1)+'–'+Math.min(g.xs.length,(p+1)*SIZE)+' of '+g.xs.length),
+    h('button',{type:'button',className:'ops-page-btn','aria-label':g.label+' previous page',disabled:p===0,onClick:()=>set({page:{...st.page,[g.key]:p-1}})},'‹'),
+    h('button',{type:'button',className:'ops-page-btn','aria-label':g.label+' next page',disabled:p>=n-1,onClick:()=>set({page:{...st.page,[g.key]:p+1}})},'›')));};
+
+ // Drawer: why, plan and meeting notes.
+ const drawer=()=>{const x=all.find(y=>y.id===st.item);if(!x)return null;const close=()=>set({item:null,draft:''});const l=LEVELS[LV[x.level]],notes=notesOf(x);
+  const facts=x.src==='kpi'?(()=>{try{return explain(D,x.a).facts.slice(0,3);}catch{return [];}})():[];
+  const addNote=()=>{const t=(st.draft||'').trim();if(!t)return;setPlan(x.id,{notes:[...(x.plan.notes||[]),{text:t,at:new Date().toISOString().slice(0,10),m:M}]});set({draft:''});};
+  const val=(v,kind)=>v==null?'–':kind==='money'?money(v):kind==='pct'?pct(v):String(v);
+  return h('div',{className:'drawer-overlay',onMouseDown:e=>{if(e.target===e.currentTarget)close();}},h('aside',{className:'drawer ops-drawer ka-drawer',role:'dialog','aria-modal':true,'aria-label':x.title,onKeyDown:e=>{if(e.key==='Escape')close();}},
+   h('div',{className:'drawer-top'},h('span',{className:'eyebrow'},TOPICS[TP[x.topic]].label.toUpperCase()+' · '+(x.src==='kpi'?'KPI ACTION':'WEEKLY PACK')),h(Button,{kind:'ghost',icon:'close','aria-label':'Close detail',onClick:close})),
+   h('h2',null,x.title),h('p',{className:'muted'},[x.code,x.c.name,x.c.bud].filter(Boolean).join(' · ')),
+   h('div',{className:'ka-drawer-pri'},h(Badge,{tone:l.tone},l.label),h('span',null,x.why),h('span',{className:'fin-src'},x.source)),
+   h('div',{className:'ops-drawer-links'},
+    level==='opd'?(x.c.bud&&budF!==x.c.bud&&h(Button,{kind:'secondary compact',icon:'filter',onClick:()=>{close();setBudF(x.c.bud);}},'Filter page to '+x.c.bud)):cmF!==x.c.id&&h(Button,{kind:'secondary compact',icon:'filter',onClick:()=>{close();setCmF(x.c.id);}},'Filter page to this contract manager'),
+    x.src==='kpi'&&h(Button,{kind:'secondary compact',icon:'info',onClick:()=>{close();openWhy(x.a);}},'Why this action?'),
+    h(Button,{kind:'primary compact',onClick:()=>{close();openCm(x.c.id);}},'Open CM pack · '+x.c.name)),
+   facts.length?h('div',{className:'ops-drawer-block'},h('h3',null,'Why it is on the agenda'),h('ul',{className:'ka-facts'},facts.map((f,i)=>h('li',{key:i},f)))):null,
+   x.facts?.length?h('div',{className:'ops-drawer-block'},h('h3',null,'From the weekly pack'),h('dl',{className:'ops-dl'},x.facts.slice(0,8).map(([k,v,kind],i)=>h('div',{key:i},h('dt',null,k),h('dd',null,val(v,kind)))))):null,
+   h('div',{className:'ops-drawer-block'},h('h3',null,'Plan'),h('div',{className:'ka-plan'},
+    h('label',null,h('span',null,'Owner'),h('input',{value:x.plan.owner||'','aria-label':'Owner',placeholder:x.c.name,onChange:e=>setPlan(x.id,{owner:e.target.value})})),
+    h('label',null,h('span',null,'Due'),h('input',{type:'month',value:x.plan.due||'','aria-label':'Due month',onChange:e=>setPlan(x.id,{due:e.target.value})})),
+    h('label',null,h('span',null,'Status'),statusSel(x)))),
+   h('div',{className:'ops-drawer-block'},h('h3',null,'Meeting notes ('+notes.length+')'),
+    notes.length?h('ul',{className:'ka-note-list'},notes.slice().reverse().map((n,i)=>h('li',{key:i},h('p',null,n.text),h('small',null,n.at?niceDate(n.at)+(n.m?' · '+monthLabel(n.m)+' review':''):'Earlier note')))):h('p',{className:'muted'},'No notes yet.'),
+    h('textarea',{className:'ka-note-input',rows:3,value:st.draft||'','aria-label':'New note',placeholder:'Decision, next step or who does what…',onChange:e=>set({draft:e.target.value})}),
+    h('div',{className:'ka-note-actions'},h('span',{className:'caption'},'Saved on this device only.'),h(Button,{kind:'primary compact',disabled:!(st.draft||'').trim(),onClick:addNote},'Add note')))));};
+
+ const tile=(k,label,detail)=>{const l=LEVELS[LV[k]]||{};return h(Stat,{key:label,label,value:k==='done'?all.filter(x=>x.status==='Done').length:count(k),detail,tone:k==='urgent'&&count(k)?'adverse':'',onClick:()=>set(k==='done'?{status:'Done',lvl:''}:{lvl:st.lvl===k?'':k,status:'Open'})});};
+ const scope=(level==='opd'?(cms.length&&new Set(cms.map(c=>c.bud)).size+' business units · '):'')+plural(cms.length,'contract manager');
+ const filtered=st.lvl||st.status!=='Open'||q;
+ return h('div',{className:cx('page-content ops-page ka-page',st.meeting&&'ka-meeting')},
+  sectionTitle('Key actions',null,h('span',{className:'ops-head-actions'},h('span',{className:'fin-src'},monthLabel(M)+' review · '+scope),
+   count('urgent')?h(Badge,{tone:'danger'},count('urgent')+' urgent'):h(Badge,{tone:'success'},'Nothing urgent'),
+   h(Button,{kind:st.meeting?'primary compact':'secondary compact',icon:'people','aria-pressed':st.meeting,onClick:()=>set({meeting:!st.meeting})},st.meeting?'Exit meeting view':'Meeting view'))),
+  !st.meeting&&h('div',{className:'stats-grid ops-tiles'},
+   tile('urgent','URGENT','Safety, 3 reviews running or overdue'),
+   tile('address','ADDRESS','Not met, or red 2 reviews running'),
+   tile('follow','FOLLOW UP','Partly met or pending'),
+   tile('done','DONE','Closed actions')),
+  h('div',{className:'ops-toolbar ka-toolbar'},
+   h('div',{className:'segmented small','aria-label':'Group by'},[['topic','By topic'],['cm','By contract manager']].map(([k,l])=>h('button',{key:k,type:'button',className:cx(st.grp===k&&'active'),onClick:()=>set({grp:k,page:{}})},l))),
+   h('div',{className:'segmented small','aria-label':'Status'},['Open','In progress','Done','All'].map(s=>h('button',{key:s,type:'button',className:cx(st.status===s&&'active'),onClick:()=>set({status:s,page:{}})},s))),
+   h(Select,{label:'Priority',value:st.lvl,onChange:v=>set({lvl:v,page:{}}),options:[{value:'',label:'Any priority'},...LEVELS.map(l=>({value:l.key,label:l.label}))]}),
+   h('input',{className:'search-input ops-search',placeholder:'Search actions, CM or notes…','aria-label':'Search actions',value:query||'',onChange:e=>setQuery(e.target.value)}),
+   filtered&&h(Button,{kind:'text',onClick:()=>{set({lvl:'',status:'Open',page:{}});setQuery('');}},'Clear')),
+  weeklyNote&&h('p',{className:'fin-example-line neutral'},h(Icon,{name:'info',size:14}),weeklyNote),
+  all.length?(groups.some(g=>g.xs.length)||st.grp==='topic'?groups.map(groupPanel):h('section',{className:'panel'},h(Empty,{title:'No matching actions'}))):h('section',{className:'panel'},h(Empty,{title:'No key actions for this team'})),
+  st.item&&drawer());
+}
+
+exports.TOPICS=TOPICS;
+exports.LEVELS=LEVELS;
+exports.kpiLevel=kpiLevel;
+exports.weeklyActions=weeklyActions;
+exports.keyActionsPage=keyActionsPage;
+},
+15:function(module,exports,__require){
 /**
  * @license React
  * react-dom-client.production.js
@@ -3098,9 +3272,9 @@ exports.budFinancePage=budFinancePage;
  Modernizr 3.0.0pre (Custom Build) | MIT
 */
 "use strict";
-var Scheduler = __require(15),
+var Scheduler = __require(16),
   React = __require(1),
-  ReactDOM = __require(16);
+  ReactDOM = __require(17);
 function formatProdErrorMessage(code) {
   var url = "https://react.dev/errors/" + code;
   if (1 < arguments.length) {
@@ -21747,7 +21921,7 @@ exports.version = "19.3.1";
 
 
 },
-15:function(module,exports,__require){
+16:function(module,exports,__require){
 /**
  * @license React
  * scheduler.production.js
@@ -22091,7 +22265,7 @@ exports.unstable_wrapCallback = function (callback) {
 
 
 },
-16:function(module,exports,__require){
+17:function(module,exports,__require){
 /**
  * @license React
  * react-dom.production.js
@@ -22323,4 +22497,4 @@ exports.useFormStatus = function () {
 exports.version = "19.3.1";
 
 
-}};const cache={};function __require(id){if(cache[id])return cache[id].exports;const m=cache[id]={exports:{}};modules[id](m,m.exports,__require);return m.exports;}const React=__require(1),ReactDOM=__require(14),App=__require(0);ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));})();
+}};const cache={};function __require(id){if(cache[id])return cache[id].exports;const m=cache[id]={exports:{}};modules[id](m,m.exports,__require);return m.exports;}const React=__require(1),ReactDOM=__require(15),App=__require(0);ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));})();

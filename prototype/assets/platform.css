@@ -559,8 +559,42 @@ td .tr-cell .tlight{transform:scale(.85)}
 .src-strip{display:inline-flex;gap:3px}.src-strip i{width:11px;height:11px;border-radius:2px;display:inline-block;background:#e9ece2}
 .src-strip i.g{background:#8aa63a}.src-strip i.r{background:#b5523f}.src-strip i.z{background:#e2e6d8}.src-strip i.n{background:transparent;border:1px dashed #cfd4c6}
 .kpi-hist{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
-.kpi-hist span{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;min-width:46px}
-.kpi-hist span.on{border-color:var(--green-deep);background:#f6f8ef}
+.kpi-hist>span{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;min-width:46px}
+.kpi-hist>span.on{border-color:var(--green-deep);background:#f6f8ef}
 .kpi-hist small{font-size:10.5px;color:var(--muted)}.kpi-hist em{font-style:normal;color:var(--muted)}
 .src-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:16px;align-items:start}
 @media(max-width:1180px){.src-split{grid-template-columns:1fr}}
+/* Key actions (Op'D and BUD): meeting agenda grouped by topic */
+.ka-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:4px 0 12px}
+.ka-toolbar .segmented{flex-shrink:0}
+.ka-group{margin-bottom:14px}
+.ka-group.has-urgent{border-left:3px solid var(--red)}
+.ka-group-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+.ka-group-toggle{display:flex;align-items:baseline;gap:10px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.ka-group-toggle h2{margin:0;font-size:17px}
+.ka-group-toggle small{color:var(--muted);font-size:12px}
+.ka-caret{display:inline-block;color:var(--muted);transition:transform .15s}.ka-caret.closed{transform:rotate(-90deg)}
+.ka-table td{padding-top:11px;padding-bottom:11px;vertical-align:middle}
+.ka-table td b{font-weight:600}
+.ka-table td small{display:block;color:var(--muted)}
+.ka-col-pri{width:132px}.ka-col-act{min-width:240px}
+.ka-pri{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px}
+.ka-status{font:inherit;font-size:12.5px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.ka-notes{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--green-deep)}.ka-notes.none{color:var(--muted)}
+.ka-done td{opacity:.55}
+.ka-empty{padding:4px 16px 14px;margin:0;font-size:13px}
+.ka-drawer-pri{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.ka-facts{margin:0;padding-left:18px;font-size:13px;line-height:1.45}.ka-facts li{margin-bottom:4px}
+.ka-plan{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.ka-plan label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ka-plan input,.ka-plan select{font:inherit;font-size:13px;text-transform:none;letter-spacing:0;color:var(--ink);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;min-width:0}
+.ka-note-list{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px}
+.ka-note-list li{border:1px solid var(--line);border-radius:7px;padding:8px 10px;background:var(--paper)}
+.ka-note-list p{margin:0 0 3px;font-size:13px;white-space:pre-wrap}.ka-note-list small{color:var(--muted);font-size:11.5px}
+.ka-note-input{width:100%;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;resize:vertical}
+.ka-note-actions{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.ka-meeting .ka-table{font-size:14.5px}.ka-meeting .ka-table td{padding-top:14px;padding-bottom:14px}.ka-meeting .ka-group-toggle h2{font-size:19px}
+@media(max-width:720px){.ka-plan{grid-template-columns:1fr}.ka-group-head{flex-wrap:wrap}}
+.ka-toolbar{align-items:flex-end}
+.ka-table select.ka-status,.ka-plan select.ka-status{height:30px;min-height:0;padding:3px 8px;width:auto;font-size:12.5px}
+.ka-plan{grid-template-columns:1.3fr 1fr 1fr}.ka-plan select.ka-status{width:100%;height:33px}

@@ -10,6 +10,7 @@ import {opdFinancePage,financeCoverage} from './OpdFinance.js';
 import {trendsPage} from './Trends.js';
 import {cmFinancePage} from './CmFinance.js';
 import {budFinancePage} from './BudFinance.js';
+import {keyActionsPage} from './KeyActions.js';
 const h=React.createElement;
 const cx=(...s)=>s.filter(Boolean).join(' ');
 /* ---------- v0.3 building blocks (design unchanged) ---------- */
@@ -120,6 +121,8 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
  const [budfTbl,setBudfTbl]=useState({});
  const [budfOpen,setBudfOpen]=useState('');
  const [budfItem,setBudfItem]=useState(null);
+ const [ka,setKaRaw]=useState({});
+ const setKa=patch=>setKaRaw(m=>({...m,...patch}));
  const [menu,setMenu]=useState(false);
  const [tr,setTrRaw]=useState({});
  const setTr=p=>setTrRaw(s=>({...s,...p}));
@@ -130,7 +133,7 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
  useEffect(()=>{if(threadRef.current)threadRef.current.scrollTop=threadRef.current.scrollHeight;},[thread,aiOpen]);
  useEffect(()=>{if(typeof window==='undefined'||!document.querySelectorAll)return;const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('[data-count]').forEach(el=>{const key=el.dataset.count,target=Number(key),fmt=FMT[el.dataset.fmt]||FMT.int;if(el.dataset.shown===key)return;const from=Number(el.dataset.shown)||0;el.dataset.shown=key;const node=el.firstChild;if(reduce||!node||node.nodeType!==3||!Number.isFinite(target))return;const final=node.nodeValue,t0=performance.now(),dur=800;const tick=t=>{if(el.dataset.count!==key)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);node.nodeValue=k<1?fmt(from+(target-from)*e):final;if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);});});
 
- const enter=(data,key)=>{const ex=examples(data,opdPick)[key];setFinTbl({});setFinOpen('');setFinItem(null);setCmfTbl({});setCmfOpen('');setCmfItem(null);setBudfTbl({});setBudfOpen('');setBudfItem(null);if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setBudF('');setCtF('');setPackCm('');setWhy(null);setThread([]);setMonth(null);setOrgFocus(undefined);setOrgMode('line');setOrgOpen({});setOrgQ('');setOpsMgr('');setOpsPages({});setOpsOpen('');setOpsItem(null);setTrRaw({});};
+ const enter=(data,key)=>{const ex=examples(data,opdPick)[key];setFinTbl({});setFinOpen('');setFinItem(null);setCmfTbl({});setCmfOpen('');setCmfItem(null);setBudfTbl({});setBudfOpen('');setBudfItem(null);setKaRaw({});if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setBudF('');setCtF('');setPackCm('');setWhy(null);setThread([]);setMonth(null);setOrgFocus(undefined);setOrgMode('line');setOrgOpen({});setOrgQ('');setOpsMgr('');setOpsPages({});setOpsOpen('');setOpsItem(null);setTrRaw({});};
  async function signIn(){setPassError('');if(D){enter(D,persona);setPass('');return;}setBusy(true);
   try{const box=typeof window!=='undefined'?window.__SMART_VAULT__:null;if(!box)throw new Error('missing');const data=await open(box,pass.trim());setD(data);setPass('');enter(data,persona);}
   catch(e){setPassError(e.message==='missing'?'The data file did not load. Refresh the page.':'That password is not right. Ask the Singulier team for access.');}setBusy(false);}
@@ -416,7 +419,8 @@ export default function SmartPlatform({initialData=null,initialUser=null,initial
   whyKpi:(c,code,m)=>{const k=KPIS.find(x=>x.code===code);setWhy({id:c.id+':'+code,cmId:c.id,cm:c.name,code,kpi:k,month:m,value:c.kpi?.[m]?.[code],score:kpiScore4(D,c,code,m),run:redRun(D,c,code,m)});},
   tbl:cmfTbl,setTbl:(k,patch)=>setCmfTbl(m=>({...m,[k]:{...(m[k]||{}),...patch}})),open:cmfOpen,setOpen:setCmfOpen,item:cmfItem,setItem:setCmfItem});
  const budFinance=()=>budFinancePage({h,cx,Fragment:React.Fragment,Stat,TrafficLight,Badge,Icon,Button,Select,Empty,sectionTitle,money,shortMoney,pct,MarginBars,GAR},{D,cms,cmF,setCmF:v=>{setCmF(v);setPackCm('');setBudfTbl({});},M,months,setMonth,openCm,openAction:a=>setWhy(a),actsFor:id=>acts.filter(a=>a.cmId===id),marginT,kpis:KPIS,tbl:budfTbl,setTbl:(k,patch)=>setBudfTbl(m=>({...m,[k]:{...(m[k]||{}),...patch}})),open:budfOpen,setOpen:setBudfOpen,item:budfItem,setItem:setBudfItem});
- const renderers={overview,review,actions:actionPage,trends,finance:view.finance==='opd'?opdFinance:view.finance==='cm'?cmFinance:view.finance==='bud'?budFinance:financePage,people:peoplePage,org:orgPage,admin};
+ const keyActions=()=>keyActionsPage({h,cx,Fragment:React.Fragment,Stat,TrafficLight,Badge,Icon,Button,Select,Empty,sectionTitle,money,pct,monthLabel,niceDate},{D,cms:opsMgr&&view.overview==='opd'?cms.filter(c=>samePerson(c.name,opsMgr)):cms,M,acts,level:view.actions==='opd'?'opd':'bud',plans,setPlan,samePerson,explain,openCm,openWhy:a=>setWhy(a),cmF,setCmF:v=>{setCmF(v);setPackCm('');setKa({page:{}});},budF,setBudF:v=>{setBudF(v);setPackCm('');setKa({page:{}});},ka,setKa,query:actionQuery,setQuery:setActionQuery});
+ const renderers={overview,review,actions:view.actions?keyActions:actionPage,trends,finance:view.finance==='opd'?opdFinance:view.finance==='cm'?cmFinance:view.finance==='bud'?budFinance:financePage,people:peoplePage,org:orgPage,admin};
  const cmOptions=[{value:'',label:allScope.length===1?allScope[0].name:'All contract managers ('+allScope.length+')'},...(allScope.length>1?allScope.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({value:c.id,label:c.name})):[])];
  const opsMgrs=view.filters.includes('mgr')?opsManagers(D,user,budF):[];
  const filterEls=view.filters.map(f=>f==='month'?h(Select,{key:f,label:'Review month',value:M,onChange:v=>setMonth(v),options:months.slice().reverse().map(m=>({value:m,label:monthLong(m)}))})

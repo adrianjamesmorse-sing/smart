@@ -459,3 +459,10 @@ tr.row-link{cursor:pointer;transition:background .12s}tr.row-link:hover{backgrou
 .fin-crumb{display:flex;align-items:center;gap:8px;font-size:13px;color:#858b7d;margin-bottom:8px}.fin-crumb b{font-weight:600;color:#4c5645}.fin-crumb .cell-link.current{color:#858b7d;font-weight:500}
 .mbar-avg{position:absolute;top:-6px;bottom:-12px;border-left:2px solid #343e2c;z-index:1}.mbar-axis i.mbar-avg-label{font-weight:700;color:#343e2c}
 .fin-stack{display:grid;gap:22px;margin-top:22px}
+/* v2.32 Op'D finance in the My operations style */
+.fin-src{font-size:11px;color:var(--muted);white-space:nowrap}
+.fin-page>.section-head{padding:0}
+.fin-example-line{display:flex;align-items:center;gap:6px;margin:0 16px 10px;padding:6px 10px;border-radius:6px;background:#faf3e3;color:#6b4e0a;font-size:12px}
+.fin-kpis{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;font-size:12.5px}
+.fin-kpis li{display:flex;align-items:center;gap:8px}
+.fin-page .example-panel .mbar-row{grid-template-columns:minmax(120px,1fr) 3fr minmax(90px,.6fr)}

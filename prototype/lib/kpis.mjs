@@ -95,6 +95,15 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.32',date:'2026-12-04',title:'Operations director Finance tab in the My operations style',items:[
+  'Finance tab for the Op\'D only: same look and density as My operations. My operations is unchanged (checked by a test).',
+  'Six clickable tiles: gross margin (example), debt over 60 days, WIP over 60 days, money at risk, open quotes, renewals due. Each opens its full list.',
+  'Panels: money issues, renewals, business units (contract managers once a unit is filtered), debt ageing, unbilled WIP, gross margin (example), quotes and quoted margin, jobs losing money, cost control, Finance score trend.',
+  'Every list: count badge, search, filter, sortable headers, 6 rows per page (8 for business units) and "View all" with every filter.',
+  'Every row opens a drawer: business unit (totals, its contract managers, filter the page), contract manager (money, Finance KPIs, finance actions and notes, CM pack), renewal, job or money issue.',
+  'Finance thresholds kept: debt and WIP red over 20% past 60 days, amber over 10%; margin amber under 20%, red under 10%. Finance score red under 75%, amber under 85%.',
+  'Manager filter applies where the manager is a contract manager, else says there is no finance data. Click a month in the trend to change the review month.',
+  'Admin → Profile groups: finance data coverage by operations director (counts only) and "Use for demo" to pick which Op\'D the demo profile opens.']},
  {version:'2.31',date:'2026-12-04',title:'Denser Ops dashboard with sort, filter and drill-down',items:[
   'Tighter padding and the site\'s table type scale on the Op\'D operations panels. One 16px gap between every block.',
   'Every list panel can be searched, filtered and sorted by clicking a column header, and keeps paging. "View all" opens the same list with every filter.',

@@ -95,6 +95,13 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.38',date:'2026-12-04',title:'Key actions as a meeting agenda (operations and business unit directors)',items:[
+  'Key actions for operations directors and business unit directors is now a meeting agenda: Health & safety, Operations, Finance, People, then Carried over (not met three reviews running).',
+  'One priority label per action: Urgent (safety KPI not met, three reviews running or overdue), Address (not met or red two reviews running), Follow up (partly met or pending).',
+  'Fewer columns: priority, action, contract manager, owner, due, status and notes. Tiles filter by priority; switch between grouping by topic and by contract manager; collapse groups; page eight rows at a time.',
+  'Weekly pack items join the agenda as an example for the one business unit it covers: statutory and QHSE overdue, overdue jobs, debt and WIP over 60 days, quotes open over 120 days.',
+  'Row detail shows why the action is on the agenda, owner, due month and status, and dated meeting notes (saved on this device only). Filter the page to the contract manager (or their business unit for operations directors).',
+  'Meeting view hides the tiles and enlarges the table. Contract managers keep My actions and the central team keeps the existing list.']},
  {version:'2.37',date:'2026-12-04',title:'Trends by data source',items:[
   'Trends can be read by source as well as by review section: SafetyCulture, TalentLMS, Exelsys, Employee list, Agency temp report, Elogbooks, Evision 365, Metabase, Finance reports, and Trackers and CM reports.',
   'A source score is the pack\'s rule points over that source\'s KPIs, so it works the same way as the section scores.',

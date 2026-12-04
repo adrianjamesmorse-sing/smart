@@ -598,3 +598,5 @@ td .tr-cell .tlight{transform:scale(.85)}
 .ka-toolbar{align-items:flex-end}
 .ka-table select.ka-status,.ka-plan select.ka-status{height:30px;min-height:0;padding:3px 8px;width:auto;font-size:12.5px}
 .ka-plan{grid-template-columns:1.3fr 1fr 1fr}.ka-plan select.ka-status{width:100%;height:33px}
+.ka-sec-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 16px 10px;color:var(--muted)}
+.ka-sec-filters select.ka-sec-select{font:inherit;font-size:12.5px;height:30px;min-height:0;padding:3px 8px;width:auto;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}

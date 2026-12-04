@@ -95,6 +95,10 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.40',date:'2026-12-04',title:'Key actions: filters in each agenda section',items:[
+  'Each agenda section (Health & safety, Operations, Finance, People, Carried over) has its own filters, independent of the others.',
+  'Business unit directors filter a section by contract manager; operations directors by business unit, then contract manager (the list narrows to that unit).',
+  'The section count reads "x of y actions" while filtered, with a Clear button. Filters show when grouped by topic.']},
  {version:'2.39',date:'2026-12-04',title:'Trends show what each source measures',items:[
   'Trends opens on six views, each named with its source: Review score (contract review pack), Inspections and H&S actions (SafetyCulture), Absence (Exelsys), E-learning (TalentLMS) and Maintenance billing (maintenance tracker).',
   'Inspections: planned, completed and missed compliance inspections by month, January to October 2026, with each contract manager\'s record month by month.',

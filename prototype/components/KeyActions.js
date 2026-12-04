@@ -95,12 +95,24 @@ export function keyActionsPage(ui,ctx){
  const topicCell=x=>h('span',null,TOPICS[TP[x.topic]].label);
  const cols=[['Priority',lvBadge,'ka-col-pri'],['Action',actionCell,'ka-col-act'],st.grp==='cm'?['Topic',topicCell]:['Contract manager',cmCell],['Owner',x=>x.plan.owner||h('span',{className:'muted'},'–')],['Due',dueCell],['Status',statusSel],['Notes',noteCell]];
 
- const groupPanel=g=>{const n=Math.max(1,Math.ceil(g.xs.length/SIZE)),p=Math.min(st.page[g.key]||0,n-1),closed=!!st.closed[g.key],u=g.xs.filter(x=>x.level==='urgent'&&x.status!=='Done').length;
+ // Section filters: contract manager (BUD), or business unit then contract manager (Op'D). Topic grouping only.
+ const secFilter=g=>{if(st.grp!=='topic'||!g.all.length)return null;const f=(st.gf||{})[g.key]||{},name=g.label.replace(/^\d+ · /,'');
+  const setF=patch=>set({gf:{...(st.gf||{}),[g.key]:{...f,...patch}},page:{...st.page,[g.key]:0}});
+  const uniq=xs=>[...new Set(xs)].filter(Boolean).sort((a,b)=>a.localeCompare(b));
+  const buds=uniq(g.all.map(x=>x.c.bud)),cmsIn=[...new Map(g.all.filter(x=>!f.bud||x.c.bud===f.bud).map(x=>[x.c.id,x.c])).values()].sort((a,b)=>a.name.localeCompare(b.name));
+  const sel=(aria,value,opts,onChange)=>h('select',{className:'ka-sec-select','aria-label':aria,value,onChange:e=>onChange(e.target.value)},opts.map(([v,l])=>h('option',{key:v,value:v},l)));
+  return h('div',{className:'ka-sec-filters'},h(Icon,{name:'filter',size:14}),
+   level==='opd'&&sel(name+': business unit',f.bud||'',[['','All business units'],...buds.map(b=>[b,b])],v=>setF({bud:v,cm:''})),
+   sel(name+': contract manager',f.cm||'',[['','All contract managers'],...cmsIn.map(c=>[c.id,c.name])],v=>setF({cm:v})),
+   (f.bud||f.cm)&&h(Button,{kind:'text','aria-label':'Clear '+name+' filters',onClick:()=>setF({bud:'',cm:''})},'Clear'));};
+ const groupPanel=g0=>{const f=st.grp==='topic'?((st.gf||{})[g0.key]||{}):{},g={...g0,all:g0.xs,xs:g0.xs.filter(x=>(!f.bud||x.c.bud===f.bud)&&(!f.cm||x.c.id===f.cm))};
+  const n=Math.max(1,Math.ceil(g.xs.length/SIZE)),p=Math.min(st.page[g.key]||0,n-1),closed=!!st.closed[g.key],u=g.xs.filter(x=>x.level==='urgent'&&x.status!=='Done').length;
   return h('section',{className:cx('panel ops-panel ka-group',u&&'has-urgent'),key:g.key},
    h('div',{className:'ka-group-head'},
     h('button',{type:'button',className:'ka-group-toggle','aria-expanded':!closed,'aria-label':(closed?'Show ':'Hide ')+g.label,onClick:()=>set({closed:{...st.closed,[g.key]:!closed}})},h('span',{className:cx('ka-caret',closed&&'closed'),'aria-hidden':true},'▾'),h('h2',null,g.label),g.sub?h('small',null,g.sub):null),
-    h('span',{className:'ops-head-actions'},u?h(Badge,{tone:'danger'},u+' urgent'):null,h(Badge,{tone:'neutral'},plural(g.xs.length,'action')),
+    h('span',{className:'ops-head-actions'},u?h(Badge,{tone:'danger'},u+' urgent'):null,h(Badge,{tone:'neutral'},g.xs.length===g.all.length?plural(g.xs.length,'action'):g.xs.length+' of '+plural(g.all.length,'action')),
      st.grp==='cm'&&level!=='opd'&&cms.length>1&&h(Button,{kind:'text','aria-label':'Filter page to '+g.label,onClick:()=>setCmF(g.key)},'Filter page'))),
+   !closed&&secFilter(g),
    !closed&&(g.xs.length?h('div',{className:'table-wrap'},h('table',{className:'ops-table ka-table'},
     h('thead',null,h('tr',null,cols.map(([l,,cl])=>h('th',{key:l,className:cl},l)))),
     h('tbody',null,g.xs.slice(p*SIZE,p*SIZE+SIZE).map(x=>h('tr',{key:x.id,className:cx('row-link',x.status==='Done'&&'ka-done'),onClick:()=>set({item:x.id,draft:''}),title:'Open '+x.title},cols.map(([l,f,cl])=>h('td',{key:l,className:cl},f(x)))))))):h('p',{className:'ka-empty muted'},'Nothing to discuss.')),

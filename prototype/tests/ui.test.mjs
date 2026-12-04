@@ -201,3 +201,10 @@ test('Key actions: priority rules and weekly items',()=>{const k={section:'HSE'}
  const w=keyActs.weeklyActions(D,[D.cms[0]],(a,b)=>!!a&&!!b&&a.split(' ').pop()===b.split(' ').pop());const ty=w.map(x=>x.type).sort().join(',');
  assert.equal(ty,'debt,notStarted,overdue,qhseAction,qhseIssue,quotes,stat,wip');assert.equal(w.find(x=>x.type==='overdue').level,'urgent');});
 test('CM keeps My actions; Op\'D My operations unchanged by Key actions',()=>{assert.ok(harness(D,users.cm,'actions').text().includes('Plans are saved on this device only.'));});
+test('Key actions: each section filters by contract manager (BUD) or business unit and contract manager (Op\'D)',()=>{const rows=(x,n)=>x.nodes().filter(r=>r.type==='tr'&&JSON.stringify(r.props.children).includes(n)).length;
+ const a=harness(D,users.bud,'actions');assert.ok(a.find('select','Health & safety: contract manager'));assert.ok(!a.find('select','Health & safety: business unit'));
+ const before=rows(a,'Alex Alpha');a.change('select','Health & safety: contract manager','b');assert.ok(rows(a,'Alex Alpha')<before);assert.ok(a.text().includes('0 of 3 actions'));assert.ok(a.text().includes('2 · Operations'));
+ a.click('Clear Health & safety filters');assert.equal(rows(a,'Alex Alpha'),before);
+ a.click('By contract manager');assert.ok(!a.find('select','Health & safety: contract manager'));
+ const o=harness(D,users.opd,'actions');assert.ok(o.find('select','Health & safety: business unit'));o.change('select','Health & safety: business unit','Ben Bud');
+ const opts=flat(o.find('select','Health & safety: contract manager'));assert.ok(opts.includes('Alex Alpha'));assert.ok(!opts.includes('Cal Charlie'));});

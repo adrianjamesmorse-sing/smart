@@ -543,3 +543,5 @@ td .tr-cell .tlight{transform:scale(.85)}
 .tr-measure-label{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600;min-width:112px}
 .tr-measure .segmented{flex-wrap:wrap}
 .tr-rule{display:block;font-size:12px;line-height:1.35;color:#4d5546;max-width:240px}
+/* v2.34 CM finance */
+.fin-example-line.neutral{background:#f3f5ee;color:#5d6656}

@@ -400,3 +400,7 @@ tr.row-link{cursor:pointer;transition:background .12s}tr.row-link:hover{backgrou
 .ops-dq strong{font-size:20px;font-weight:600}.ops-dq small{font-size:12px;color:var(--muted)}
 /* v2.28 Mobile top bar wraps instead of widening the page */
 @media(max-width:720px){.topbar{height:auto;min-height:57px;flex-wrap:wrap;row-gap:8px;padding-top:8px;padding-bottom:8px}.topbar-meta{flex-wrap:wrap;justify-content:flex-end;row-gap:6px;min-width:0;max-width:100%}.topbar-meta .badge.demo{display:none}.top-filters{flex-wrap:wrap;gap:6px;margin-right:0}}
+/* v2.29 Op'D finance */
+.fin-crumb{display:flex;align-items:center;gap:8px;font-size:13px;color:#858b7d;margin-bottom:8px}.fin-crumb b{font-weight:600;color:#4c5645}.fin-crumb .cell-link.current{color:#858b7d;font-weight:500}
+.mbar-avg{position:absolute;top:-6px;bottom:-12px;border-left:2px solid #343e2c;z-index:1}.mbar-axis i.mbar-avg-label{font-weight:700;color:#343e2c}
+.fin-stack{display:grid;gap:22px;margin-top:22px}

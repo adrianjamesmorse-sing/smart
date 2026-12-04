@@ -7,6 +7,7 @@ const {open}=__require(4);
 const {viewFor,PROFILE_VIEWS,contractsOf,contractMatch}=__require(5);
 const {samePerson}=__require(6);
 const {opsPage}=__require(7);
+const {opdFinancePage}=__require(8);
 const h=React.createElement;
 const cx=(...s)=>s.filter(Boolean).join(' ');
 /* ---------- v0.3 building blocks (design unchanged) ---------- */
@@ -392,7 +393,8 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
    h('form',{className:'ai-form',onSubmit:x=>{x.preventDefault();askAI();}},h('input',{value:q,onChange:x=>setQ(x.target.value),placeholder:'e.g. Who fell most in Finance?','aria-label':'Ask a question'}),h(Button,{kind:'primary',type:'submit'},'Ask'))));}
 
  const ops=()=>opsPage({h,cx,Stat,TrafficLight,Badge,Icon,Button,Empty,table,sectionTitle,money,shortMoney,pct},{D,user,budF,mgr:opsMgr,setMgr:setOpsMgr,more:opsMore,toggleMore:k=>setOpsMore(m=>({...m,[k]:!m[k]})),openCm,niceDate,cmIdByName:n=>D.cms.find(c=>norm(c.name)===norm(n)||(c.aliases||[]).some(a=>norm(a)===norm(n)))?.id});
- const renderers={overview,ops,review,actions:actionPage,trends,finance:financePage,people:peoplePage,org:orgPage,admin};
+ const opdFinance=()=>opdFinancePage({h,cx,Stat,TrafficLight,Badge,Icon,Button,Empty,table,sectionTitle,money,shortMoney,pct,pctCell,MarginBars,GAR},{D,user,cms,allScope,budF,setBudF:v=>{setBudF(v);setPackCm('');},M,months,openCm,marginT,renewalsDue});
+ const renderers={overview,ops,review,actions:actionPage,trends,finance:view.finance==='opd'?opdFinance:financePage,people:peoplePage,org:orgPage,admin};
  const cmOptions=[{value:'',label:allScope.length===1?allScope[0].name:'All contract managers ('+allScope.length+')'},...(allScope.length>1?allScope.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({value:c.id,label:c.name})):[])];
  const filterEls=view.filters.map(f=>f==='month'?h(Select,{key:f,label:'Review month',value:M,onChange:v=>setMonth(v),options:months.slice().reverse().map(m=>({value:m,label:monthLong(m)}))})
   :f==='cm'?h(Select,{key:f,label:'Contract manager',value:cmF,onChange:v=>{setCmF(v);setPackCm('');},options:cmOptions})
@@ -432,13 +434,13 @@ function directory(D,assign={}){
 const marginState=(v,T)=>v==null?null:v<T.red?'red':v<T.amber?'amber':'green';
 const pctM=v=>v==null?'–':(v*100).toFixed(1)+'%';
 // Horizontal margin bars with the low-margin thresholds drawn as lines. Status colour always comes with a light and the value.
-function MarginBars({rows,T,example=false}){const max=Math.max(.4,...rows.map(r=>r.v||0)),x=v=>Math.max(0,Math.min(1,v/max))*100;
+function MarginBars({rows,T,example=false,overall=null}){const max=Math.max(.4,...rows.map(r=>r.v||0)),x=v=>Math.max(0,Math.min(1,v/max))*100;
  return h('div',{className:cx('mbars',example&&'example')},
   h('div',{className:'mbar-row mbar-scale','aria-hidden':true},h('span'),h('div',{className:'mbar-axis'},h('i',{style:{left:x(T.red)+'%'}},'red '+Math.round(T.red*100)+'%'),h('i',{style:{left:x(T.amber)+'%'}},'amber '+Math.round(T.amber*100)+'%')),h('span')),
   rows.map((r,i)=>{const st=marginState(r.v,T);return h('div',{key:i,className:'mbar-row',title:r.label+': '+pctM(r.v)+(r.sub?' · '+r.sub:'')},
    h('span',{className:'mbar-label'},h('b',null,r.label),r.sub&&h('small',null,r.sub)),
-   h('div',{className:'mbar-track'},h('span',{className:cx('mbar-fill',st),style:{width:x(r.v)+'%'}}),h('i',{className:'mbar-th',style:{left:x(T.red)+'%'}}),h('i',{className:'mbar-th',style:{left:x(T.amber)+'%'}})),
-   h('span',{className:'mbar-val'},h('b',{className:st==='red'?'negative':''},pctM(r.v)),h(TrafficLight,{state:st})));}));}
+   h('div',{className:'mbar-track'},h('span',{className:cx('mbar-fill',st),style:{width:x(r.v)+'%'}}),h('i',{className:'mbar-th',style:{left:x(T.red)+'%'}}),h('i',{className:'mbar-th',style:{left:x(T.amber)+'%'}}),overall!=null&&h('i',{className:'mbar-avg',style:{left:x(overall)+'%'}})),
+   h('span',{className:'mbar-val'},h('b',{className:st==='red'?'negative':''},pctM(r.v)),h(TrafficLight,{state:st})));}),overall!=null&&h('div',{className:'mbar-row mbar-scale','aria-hidden':true},h('span'),h('div',{className:'mbar-axis'},h('i',{className:'mbar-avg-label',style:{left:x(overall)+'%'}},'overall '+pctM(overall))),h('span')));}
 const EXAMPLE_SITES=[['Example site A','Office',.29],['Example site B','Retail',.25],['Example site C','Education',.22],['Example site D','Office',.19],['Example site E','Healthcare',.17],['Example site F','Retail',.14],['Example site G','Industrial',.12],['Example site H','Office',.09],['Example site I','Leisure',.06],['Example site J','Retail',-.02]];
 
 const RENEW_DONE=/complete|renewed|signed|done|closed/i;
@@ -1128,6 +1130,14 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.29',date:'2026-12-04',title:'Finance tab for operations directors',items:[
+  'Operations director only: own Finance tab (components/OpdFinance.js). Other profiles keep the shared Finance tab.',
+  'Where-you-are line (Op\'D › business unit) and four cards: gross margin (example), debt over 60 days, unbilled WIP over 60 days, money at risk.',
+  'Main table by business unit, worst Finance score first. Click one, or use the nav-bar filter, to see its contract managers.',
+  'Gross margin chart by business unit, then by contract manager, with a revenue-weighted overall line. Example data with names hidden until job costing is connected.',
+  'Quoted margin weighted by open quote value (per contract manager; the extract has no per-quote values).',
+  'Biggest money issues: top 10 by £ across debt, WIP, under-billing, jobs losing money and renewals.',
+  'Finance score trend and cost control by business unit. Plain names replace F-codes. Billing gaps merged into money issues.']},
  {version:'2.28',date:'2026-12-04',title:'Operations dashboard for operations directors',items:[
   'New Operations tab for the Op\'D profile, built from the weekly Op\'D pack (wc 30 November 2026): Vantify jobs and quotes, Evision WIP and debt, SafetyCulture QHSE.',
   'Six headline tiles, a ranked "Needs attention" list, a managers heatmap (click a row to filter), compliance and jobs, quotes, WIP, debt, QHSE and sites sections.',
@@ -1576,7 +1586,7 @@ const PROFILE_VIEWS={
  bud:{label:'Business unit director',overview:'bud',filters:['month','cm'],
   nav:[T('overview','grid','My business unit'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
  // Operations director: their business units. Filters by business unit director.
- opd:{label:'Operations director',overview:'opd',filters:['month','bud'],
+ opd:{label:'Operations director',overview:'opd',finance:'opd',filters:['month','bud'],
   nav:[T('overview','grid','My operations'),T('ops','ops','Operations'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
  // Central team and admin: the whole portfolio.
  central:{label:'Central team',overview:'bud',filters:['month','cm'],
@@ -1797,6 +1807,93 @@ function opsPage(ui,ctx){
 exports.opsPage=opsPage;
 },
 8:function(module,exports,__require){
+// Finance tab for the operations director profile only. Other profiles keep financePage in SmartPlatform.
+// Rendered with SmartPlatform's shared building blocks (ui) and root state (ctx); no hooks here.
+const {sum,avg,lastReviewed,sectionPct,reviewed,reviewedMonths,monthLabel,niceDate}=__require(3);
+
+const neg=it=>/negative/i.test(it.issue||'')||(it.diff??0)<0;
+// One contract manager's money position from the pack (D.finance is a snapshot, not monthly).
+function cmMoney(D,c,M){const x=(D.finance||{})[c.id]||{},lm=lastReviewed(D,c,M);
+ const jobs=(x.costIssues?.items||[]).filter(neg),jobLoss=sum(jobs.map(j=>Math.abs(Math.min(0,j.diff??0)))),under=(x.maint?.variance??0)<0?-x.maint.variance:0;
+ return {c,debt:x.debt?.total||0,debt60:x.debt?.over60||0,wip:x.wip?.total||0,wip60:x.wip?.over60||0,qv:x.quotes?.value||0,qm:x.quotes?.avgMargin??null,
+  jobs,jobLoss,under,risk:jobLoss+under,renewals:x.renewals||[],maint:x.maint||null,lm,fin:lm?sectionPct(c,'F',lm):null};}
+// Roll-up. Quoted margin is weighted by open quote value, so a £200k quote counts more than a £2k one.
+function rollMoney(rs){const q=rs.filter(r=>r.qm!=null),qv=sum(q.map(r=>r.qv));const t=k=>sum(rs.map(r=>r[k]));
+ return {n:rs.length,debt:t('debt'),debt60:t('debt60'),wip:t('wip'),wip60:t('wip60'),jobLoss:t('jobLoss'),under:t('under'),risk:t('risk'),
+  qm:q.length?(qv?sum(q.map(r=>r.qm*r.qv))/qv:avg(q.map(r=>r.qm))):null,qv,fin:avg(rs.map(r=>r.fin))};}
+// Money issues ranked by £, across every contract manager in view.
+function moneyIssues(D,rs,asOf){const out=[];
+ for(const r of rs){const who={cm:r.c.name,cmId:r.c.id,bud:r.c.bud};
+  if(r.debt60>0)out.push({...who,type:'Debt over 60 days',where:'All contracts',value:r.debt60,sev:r.debt&&r.debt60/r.debt>.2?'red':'amber'});
+  if(r.wip60>0)out.push({...who,type:'Unbilled WIP over 60 days',where:'All contracts',value:r.wip60,sev:'amber'});
+  if(r.under>0)out.push({...who,type:'Billed below pro-rata',where:(r.maint?.contracts||0)+((r.maint?.contracts||0)===1?' maintenance contract':' maintenance contracts'),value:r.under,sev:'red'});
+  for(const j of r.jobs)out.push({...who,type:'Job losing money',where:[j.site,j.job].filter(Boolean).join(' · ')||'–',value:Math.abs(j.diff||0),sev:'red'});
+  for(const n of r.renewals){if(n.date&&n.date<asOf&&!/complete|renewed|signed|done|closed/i.test(n.status||''))out.push({...who,type:'Renewal overdue',where:n.contract||'–',value:n.value||0,sev:'red'});
+   else if(n.variance!=null&&Math.abs(n.variance)>=1)out.push({...who,type:'Renewal value mismatch',where:n.contract||'–',value:Math.abs(n.variance),sev:'amber'});}}
+ return out.sort((a,b)=>b.value-a.value);}
+// Illustration only: deterministic example revenue and margin per contract manager, never shown against a real name.
+const hash=s=>{let x=2166136261;for(const ch of String(s))x=Math.imul(x^ch.charCodeAt(0),16777619);return (x>>>0)/4294967296;};
+function exampleMargin(cms){const r=cms.map(c=>({rev:4e5+hash('r'+c.id)*2e6,m:-.03+hash('m'+c.id)*.33}));const rev=sum(r.map(x=>x.rev));return rev?sum(r.map(x=>x.rev*x.m))/rev:null;}
+
+function opdFinancePage(ui,ctx){
+ const {h,cx,Stat,TrafficLight,Badge,Icon,Button,Empty,table,sectionTitle,money,shortMoney,pct,pctCell,MarginBars,GAR}=ui;
+ const {D,user,cms,allScope,budF,setBudF,M,months,openCm,marginT,renewalsDue}=ctx;
+ const asOf=D.meta.asOf,rows=cms.map(c=>cmMoney(D,c,M)),all=rollMoney(rows),due=renewalsDue(D,cms).filter(r=>r.state!=='green');
+ const byBud=!budF,mState=v=>v==null?null:v<marginT.red?'red':v<marginT.amber?'amber':'green';
+ const groups=byBud?[...new Set(cms.map(c=>c.bud||'Unassigned'))].map(b=>{const rs=rows.filter(r=>(r.c.bud||'Unassigned')===b);return {key:b,label:b,sub:rs.length+(rs.length===1?' contract manager':' contract managers'),rs,cms:rs.map(r=>r.c),pick:()=>setBudF(b)};})
+  :rows.map(r=>({key:r.c.id,label:r.c.name,sub:r.c.contracts||'',rs:[r],cms:[r.c],pick:()=>openCm(r.c.id)}));
+ groups.forEach(g=>{g.t=rollMoney(g.rs);g.due=due.filter(d=>g.cms.some(c=>c.id===d.cmId));});
+ groups.sort((a,b)=>(a.t.fin??9)-(b.t.fin??9)||b.t.risk-a.t.risk);
+ const unit=byBud?'business unit':'contract manager',Unit=byBud?'Business unit':'Contract manager';
+ const light=(st,txt,cls)=>h('span',{className:'renew-cell'},h(TrafficLight,{state:st}),h('span',{className:cls||''},txt));
+ const moneyCell=(v,bad)=>v?light(bad?'red':'amber',shortMoney(v),bad?'negative':''):light('green','None');
+ const exRows=groups.map((g,i)=>({label:Unit+' '+String.fromCharCode(65+i),sub:g.cms.length+(g.cms.length===1?' contract manager':' contract managers'),v:exampleMargin(g.cms)})).sort((a,b)=>a.v-b.v),exAll=exampleMargin(cms);
+ const issues=moneyIssues(D,rows,asOf);
+ const hist=months.filter(m=>m<=M).slice(-6);
+ const cost=g=>['F004','F005','F010'].map(code=>{const v=g.cms.map(c=>{const lm=lastReviewed(D,c,M);return lm?c.kpi?.[lm]?.[code]:null;}).filter(x=>x!=null);if(!v.length)return h('td',{key:code},h('span',{className:'muted'},'–'));const off=v.filter(x=>x<1).length;
+  return h('td',{key:code},light(v.some(x=>x<.5)?'red':off?'amber':'green',off?off+' of '+v.length+' off':'On target'));});
+
+ return h('div',{className:'page-content'},
+  h('div',{className:'section-head'},h('div',null,h('nav',{className:'fin-crumb','aria-label':'Where you are'},h('button',{type:'button',className:cx('cell-link',!budF&&'current'),onClick:()=>setBudF('')},user.name),h(Icon,{name:'chevron',size:12}),h('b',null,budF||'All business units')),h('h2',null,'Finance'),
+   h('p',{className:'muted'},'Snapshot at '+niceDate(asOf)+'. Totals may be understated: the quotes and cost tabs in the extract are incomplete.'))),
+  h('div',{className:'stats-grid'},
+   h(Stat,{label:'GROSS MARGIN · EXAMPLE',value:exAll==null?'–':(exAll*100).toFixed(1)+'%',detail:'Example figure until job costing is connected',tone:mState(exAll)==='red'?'adverse':''}),
+   h(Stat,{label:'DEBT OVER 60 DAYS',value:shortMoney(all.debt60),detail:(all.debt?pct(all.debt60/all.debt):'–')+' of '+shortMoney(all.debt)+' debt',tone:all.debt&&all.debt60/all.debt>.2?'adverse':''}),
+   h(Stat,{label:'UNBILLED WIP OVER 60 DAYS',value:shortMoney(all.wip60),detail:(all.wip?pct(all.wip60/all.wip):'–')+' of '+shortMoney(all.wip)+' WIP',tone:all.wip&&all.wip60/all.wip>.2?'adverse':''}),
+   h(Stat,{label:'MONEY AT RISK',value:shortMoney(all.risk),detail:shortMoney(all.jobLoss)+' jobs losing money · '+shortMoney(all.under)+' billed below pro-rata',tone:all.risk?'adverse':''})),
+
+  h('section',{className:'panel'},sectionTitle(byBud?'By business unit':'Contract managers in '+budF+"'s unit",byBud?'Worst Finance score first. Click a business unit to see its contract managers.':'Worst Finance score first. Click a name to open their pack.'),
+   groups.length?table([Unit,'Quoted margin','Debt over 60 days','Unbilled WIP over 60 days','Money at risk','Renewals due','Finance score'],groups.map(g=>h('tr',{key:g.key,className:'row-link',onClick:g.pick},
+    h('td',null,h('button',{type:'button',className:'cell-link','aria-label':'Open '+unit+' '+g.label,onClick:e=>{e.stopPropagation();g.pick();}},g.label),g.sub&&h('small',null,g.sub)),
+    h('td',null,g.t.qm==null?h('span',{className:'muted'},'–'):light(mState(g.t.qm),(g.t.qm*100).toFixed(1)+'%',mState(g.t.qm)==='red'?'negative':'')),
+    h('td',null,g.t.debt60?h('div',null,moneyCell(g.t.debt60,g.t.debt&&g.t.debt60/g.t.debt>.2),h('small',null,pct(g.t.debt60/(g.t.debt||1))+' of debt')):moneyCell(0)),
+    h('td',null,moneyCell(g.t.wip60,false)),h('td',null,moneyCell(g.t.risk,true)),
+    h('td',null,g.due.length?light(g.due.some(d=>d.state==='red')?'red':'amber',g.due.length+(g.due.some(d=>d.state==='red')?' · '+g.due.filter(d=>d.state==='red').length+' overdue':'')):light('green','None')),
+    h('td',null,pctCell(g.t.fin))))):h(Empty)),
+  h('p',{className:'caption'},'Quoted margin is weighted by open quote value. It is the margin planned when quoting, not the margin made. Renewals due: overdue or within 90 days.'),
+
+  h('section',{className:'panel example-panel'},sectionTitle('Gross margin by '+unit,null,h(Badge,{tone:'demo'},'EXAMPLE DATA')),
+   h('div',{className:'example-note'},h(Icon,{name:'info',size:16}),h('p',null,h('b',null,'Illustration only. These are not SMART figures. '),'Names are hidden on purpose. Real margin needs revenue and cost by contract from Evision 365 job costing. The overall line is weighted by revenue.')),
+   h('div',{className:'fin-block'},h(MarginBars,{rows:exRows,T:marginT,example:true,overall:exAll}))),
+
+  h('section',{className:'panel'},sectionTitle('Biggest money issues','Top 10 by value across '+(byBud?'your operation':budF+"'s unit")),
+   issues.length?table(['Issue','Where','Contract manager','Value'],issues.slice(0,10).map((x,i)=>h('tr',{key:i,className:'row-link',onClick:()=>openCm(x.cmId)},
+    h('td',null,light(x.sev,x.type)),h('td',null,x.where),h('td',null,h('button',{type:'button',className:'cell-link',onClick:e=>{e.stopPropagation();openCm(x.cmId);}},x.cm),byBud&&h('small',null,x.bud)),h('td',{className:x.sev==='red'?'negative':''},money(x.value))))):h(Empty,{title:'No money issues in view'})),
+
+  h('div',{className:'fin-stack'},
+   h('section',{className:'panel'},sectionTitle('Finance score by '+unit,'Debt, WIP and quotes are a snapshot, so only the Finance score has a trend.'),
+    table([Unit,...hist.map(monthLabel)],groups.map(g=>h('tr',{key:g.key},h('td',null,g.label),...hist.map(m=>{const r=g.cms.filter(c=>reviewed(c,m));return h('td',{key:m},pctCell(r.length?avg(r.map(c=>sectionPct(c,'F',m))):null));}))))),
+   h('section',{className:'panel'},sectionTitle('Cost control by '+unit,'Contract managers off target at their last review'),
+    table([Unit,'Consumables','Comprehensive','Overtime'],groups.map(g=>h('tr',{key:g.key},h('td',null,g.label),...cost(g)))))));
+}
+
+exports.cmMoney=cmMoney;
+exports.rollMoney=rollMoney;
+exports.moneyIssues=moneyIssues;
+exports.exampleMargin=exampleMargin;
+exports.opdFinancePage=opdFinancePage;
+},
+9:function(module,exports,__require){
 /**
  * @license React
  * react-dom-client.production.js
@@ -1811,9 +1908,9 @@ exports.opsPage=opsPage;
  Modernizr 3.0.0pre (Custom Build) | MIT
 */
 "use strict";
-var Scheduler = __require(9),
+var Scheduler = __require(10),
   React = __require(1),
-  ReactDOM = __require(10);
+  ReactDOM = __require(11);
 function formatProdErrorMessage(code) {
   var url = "https://react.dev/errors/" + code;
   if (1 < arguments.length) {
@@ -20460,7 +20557,7 @@ exports.version = "19.3.1";
 
 
 },
-9:function(module,exports,__require){
+10:function(module,exports,__require){
 /**
  * @license React
  * scheduler.production.js
@@ -20804,7 +20901,7 @@ exports.unstable_wrapCallback = function (callback) {
 
 
 },
-10:function(module,exports,__require){
+11:function(module,exports,__require){
 /**
  * @license React
  * react-dom.production.js
@@ -21036,4 +21133,4 @@ exports.useFormStatus = function () {
 exports.version = "19.3.1";
 
 
-}};const cache={};function __require(id){if(cache[id])return cache[id].exports;const m=cache[id]={exports:{}};modules[id](m,m.exports,__require);return m.exports;}const React=__require(1),ReactDOM=__require(8),App=__require(0);ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));})();
+}};const cache={};function __require(id){if(cache[id])return cache[id].exports;const m=cache[id]={exports:{}};modules[id](m,m.exports,__require);return m.exports;}const React=__require(1),ReactDOM=__require(9),App=__require(0);ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));})();

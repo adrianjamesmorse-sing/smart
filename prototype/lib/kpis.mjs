@@ -95,6 +95,14 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.29',date:'2026-12-04',title:'Finance tab for operations directors',items:[
+  'Operations director only: own Finance tab (components/OpdFinance.js). Other profiles keep the shared Finance tab.',
+  'Where-you-are line (Op\'D › business unit) and four cards: gross margin (example), debt over 60 days, unbilled WIP over 60 days, money at risk.',
+  'Main table by business unit, worst Finance score first. Click one, or use the nav-bar filter, to see its contract managers.',
+  'Gross margin chart by business unit, then by contract manager, with a revenue-weighted overall line. Example data with names hidden until job costing is connected.',
+  'Quoted margin weighted by open quote value (per contract manager; the extract has no per-quote values).',
+  'Biggest money issues: top 10 by £ across debt, WIP, under-billing, jobs losing money and renewals.',
+  'Finance score trend and cost control by business unit. Plain names replace F-codes. Billing gaps merged into money issues.']},
  {version:'2.28',date:'2026-12-04',title:'Operations dashboard for operations directors',items:[
   'New Operations tab for the Op\'D profile, built from the weekly Op\'D pack (wc 30 November 2026): Vantify jobs and quotes, Evision WIP and debt, SafetyCulture QHSE.',
   'Six headline tiles, a ranked "Needs attention" list, a managers heatmap (click a row to filter), compliance and jobs, quotes, WIP, debt, QHSE and sites sections.',

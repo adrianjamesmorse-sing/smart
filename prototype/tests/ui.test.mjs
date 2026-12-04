@@ -8,8 +8,10 @@ import * as kpis from '../lib/kpis.mjs';
 import * as model from '../lib/model.mjs';
 import * as vault from '../lib/vault.mjs';
 import * as profiles from '../lib/profiles.mjs';
+import * as ops from '../lib/ops.mjs';
+import * as opsDash from '../components/OpsDashboard.js';
 import {D,users} from './fixture.mjs';
-const PAGES=['overview','review','actions','trends','finance','people','org','admin'];
+const PAGES=['overview','review','actions','trends','finance','people','org','admin','ops'];
 test('SSR: locked screen asks for the password and shows no data',()=>{const html=renderToStaticMarkup(React.createElement(SmartPlatform));assert.ok(html.includes('Password'));assert.ok(!html.includes('Alex Alpha'));});
 test('SSR: login offers five example roles and no names',()=>{const html=renderToStaticMarkup(React.createElement(SmartPlatform,{initialData:D}));assert.ok(html.includes('Continue with Microsoft'));for(const r of ['Contract manager','Business unit director','Operations director','Central team','Administrator'])assert.ok(html.includes(r),r);assert.ok(!html.includes('Ben Bud'));});
 test('examples: one CM, BUD and Op\'D picked from the data, plus central and admin',()=>{const e=examples(D);assert.equal(e.opd.name,'Olive Director');assert.equal(e.bud.name,'Ben Bud');assert.equal(e.cm.name,'Alex Alpha');assert.equal(e.central.group,'finance');assert.equal(e.admin.group,'admin');});
@@ -24,8 +26,8 @@ function harness(initialData,initialUser,initialPage='home'){
  let states=[],index=0,tree;
  const fakeReact={createElement(type,props,...children){return {type,props:{...props,children}};},Fragment:'fragment',useState(init){const slot=index++;if(!(slot in states))states[slot]=typeof init==='function'?init():init;return [states[slot],v=>{states[slot]=typeof v==='function'?v(states[slot]):v;}];},useEffect(){},useRef(){return {current:null};}};
  const src=fs.readFileSync(new URL('../components/SmartPlatform.js',import.meta.url),'utf8').replace(/^'use client';\n/,'').replace(/^import .*;\n/gm,'').replace('export default function SmartPlatform','function SmartPlatform').replace(/export function /g,'function ');
- const mods={kpis,model,vault,profiles},seen=new Set();const names=m=>Object.keys(mods[m]).filter(k=>k!=='default'&&!seen.has(k)&&seen.add(k)).join(',');
- const Component=new Function('React','kpis','model','vault','profiles',`const {useState,useEffect,useRef}=React;const {${names('kpis')}}=kpis;const {${names('model')}}=model;const {${names('vault')}}=vault;const {${names('profiles')}}=profiles;${src};return SmartPlatform;`)(fakeReact,kpis,model,vault,profiles);
+ const mods={kpis,model,vault,profiles,ops,opsDash},seen=new Set();const names=m=>Object.keys(mods[m]).filter(k=>k!=='default'&&!seen.has(k)&&seen.add(k)).join(',');
+ const Component=new Function('React','kpis','model','vault','profiles','ops','opsDash',`const {useState,useEffect,useRef}=React;const {${names('kpis')}}=kpis;const {${names('model')}}=model;const {${names('vault')}}=vault;const {${names('profiles')}}=profiles;const {${names('ops')}}=ops;const {${names('opsDash')}}=opsDash;${src};return SmartPlatform;`)(fakeReact,kpis,model,vault,profiles,ops,opsDash);
  const expand=n=>{if(n==null||n===false)return null;if(Array.isArray(n))return n.map(expand);if(typeof n!=='object')return n;if(typeof n.type==='function')return expand(n.type(n.props));return {...n,props:{...n.props,children:expand(n.props.children)}};};
  const flatten=n=>Array.isArray(n)?n.flatMap(flatten):n&&typeof n==='object'?[n,...flatten(n.props.children)]:[];
  const text=n=>Array.isArray(n)?n.map(text).join(''):n&&typeof n==='object'?text(n.props.children):n===false||n==null?'':String(n);
@@ -66,3 +68,9 @@ test('Profiles: each profile has its own tabs and nav-bar filters',()=>{const v=
 test('UI: operations director sees business units and filters to one',()=>{const a=harness(D,users.opd);let t=a.text();for(const x of ['Business units that need your attention','Ben Bud','Cara Bud'])assert.ok(t.includes(x),x);a.change('select','Business unit director','Ben Bud');t=a.text();assert.ok(t.includes('Contracts that need your attention'));assert.ok(t.includes('Bea Bravo'));assert.ok(!t.includes('Cal Charlie'));});
 test('UI: contract manager sees their contracts and filters by contract',()=>{const a=harness(D,users.cm);let t=a.text();for(const x of ['My contracts','Demo Site 1','Jan 27'])assert.ok(t.includes(x),x);a.change('select','Contract','Demo Site 1');t=a.text();assert.ok(t.includes('KPI scores are recorded per contract manager'));});
 test('UI: CM pack has a pack picker when several CMs are in view',()=>{const a=harness(D,users.opd,'review');a.change('select','Pack for','c');assert.ok(a.text().includes('Cal Charlie'));});
+
+test('ops: RAG thresholds are red under 30%, green over 80%, amber between',()=>{assert.equal(ops.rag(.29),'red');assert.equal(ops.rag(.3),'amber');assert.equal(ops.rag(.8),'amber');assert.equal(ops.rag(.81),'green');assert.equal(ops.rag(null),null);});
+test('ops: scope lets the matching Op\'D, BUD and central teams in, nobody else',()=>{assert.ok(ops.opsScope(D,users.opd).ok);assert.ok(ops.opsScope(D,users.bud).ok);assert.ok(!ops.opsScope(D,users.cm).ok);assert.equal(ops.opsScope(D,users.opd,'Cara Bud').reason,'bud');assert.equal(ops.opsScope({},users.opd).reason,'none');});
+test('ops: totals and attention list rank statutory work first',()=>{const v=ops.opsView(D.ops);const t=ops.opsTotals(v);assert.ok(t);const a=ops.attention(v);assert.ok(a.length>0);assert.match(JSON.stringify(a[0]),/Fire alarm test|statutory/i);const m=ops.opsView(D.ops,'Mo Manager');assert.equal(m.jobs.length,2);});
+test('UI: operations director opens the Operations page and filters to a manager',()=>{const a=harness(D,users.opd,'ops');let t=a.text();for(const x of ['Fire alarm test','Mo Manager','Alex Alpha'])assert.ok(t.includes(x),x);});
+test('SSR: contract manager cannot see the Ops pack',()=>{const html=renderToStaticMarkup(React.createElement(SmartPlatform,{initialData:D,initialUser:users.cm,initialPage:'ops'}));assert.ok(!html.includes('Fire alarm test'));});

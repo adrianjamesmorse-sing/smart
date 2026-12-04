@@ -13,7 +13,7 @@ export const PROFILE_VIEWS={
   nav:[T('overview','grid','My business unit'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
  // Operations director: their business units. Filters by business unit director.
  opd:{label:'Operations director',overview:'opd',filters:['month','bud'],
-  nav:[T('overview','grid','My operations'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
+  nav:[T('overview','grid','My operations'),T('ops','ops','Operations'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
  // Central team and admin: the whole portfolio.
  central:{label:'Central team',overview:'bud',filters:['month','cm'],
   nav:[T('overview','grid','My overview'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]}

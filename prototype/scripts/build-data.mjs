@@ -86,9 +86,10 @@ const agency=[...agencyMap.values()];for(const a of agency)agencyUnlinked.delete
 // ---------- assemble ----------
 const sites=rows(J('sites.json')).filter(s=>/active|mobilis/i.test(s.status||'')&&!/inactive/i.test(s.status||'')).map(s=>({site:s.siteName,code:s.siteCode,cm:resolve(s.contractManager)?.id||null,cmName:s.contractManager,bud:s.budAgmRollup,agm:s.agm&&s.agm!=='NA'?s.agm:null,opd:s.operationsDirector,agent:s.managingAgent,industry:s.industry,support:s.supportLevel,type:s.dmo}));
 for(const c of cms)c.sites=sites.filter(s=>s.cm===c.id).length;
-const D={meta:{built:new Date().toISOString().slice(0,10),asOf:AS_OF,months,latest,source:['Smart - October 2026 - MASTER (contract review pack)','Contract Review - Notes and Actions October 2026','MASTER Site Sheet V3'],counts:{cms:cms.length,org:org.length,sites:sites.length}},
+const D={meta:{built:new Date().toISOString().slice(0,10),asOf:AS_OF,months,latest,source:['Smart - October 2026 - MASTER (contract review pack)','Contract Review - Notes and Actions October 2026','MASTER Site Sheet V3',...(J('ops.json')?['Ops performance - wc 30th November (weekly Op\'D pack)']:[])],counts:{cms:cms.length,org:org.length,sites:sites.length}},
  cms,org:org.map(e=>{const vacancy=!!e.vacancy||/vacancy/i.test(e.employee||''),a=vacancy?null:absence.get(norm(e.employee));return {employee:e.employee,manager:e.manager,position:e.position,vacancy,bradford:vacancy?null:bradfordOf(a),spells:a?.spells||0,absDays:a?.days||0};}),agency,absence:{period:ab?.period||null,threshold:thr},sites,finance,workforce,loggedActions,
  evidence:{openActions:openActions.map(a=>({title:a.title,status:a.status,site:a.site,priority:a.priority,due:a.due,assignees:a.assignees})),cci:rows(J('cci.json')?.people||J('cci.json')),elearning},
+ ops:J('ops.json'),
  company:{ewmc:J('ew_mc.json')?.companyRatio??J('ew_mc.json')?.ratio??null,costIssues:costIssues.length}};
 const box=await seal(D,pass);
 const out=path.resolve(path.dirname(new URL(import.meta.url).pathname),'../assets/vault.js');

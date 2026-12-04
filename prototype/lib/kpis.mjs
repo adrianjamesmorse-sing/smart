@@ -95,6 +95,13 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.28',date:'2026-12-04',title:'Operations dashboard for operations directors',items:[
+  'New Operations tab for the Op\'D profile, built from the weekly Op\'D pack (wc 30 November 2026): Vantify jobs and quotes, Evision WIP and debt, SafetyCulture QHSE.',
+  'Six headline tiles, a ranked "Needs attention" list, a managers heatmap (click a row to filter), compliance and jobs, quotes, WIP, debt, QHSE and sites sections.',
+  'Colour rule for percentages where higher is better: red under 30%, amber 30–80%, green over 80%. Any statutory overdue job is red. Amber text darkened for readability.',
+  'Data quality panel shows rows exported against rows matched to this Op\'D\'s sites, sites with no balance and negative balances.',
+  'Visible to the matching Op\'D and BUD and to central teams. The data is a weekly extract today; the live build reads the source systems directly.',
+  'Removed the visible "Co-authored with AI" footer from the root tracker page.']},
  {version:'2.27',date:'2026-12-04',title:'Separate views for contract manager, business unit director and operations director',items:[
   'Each profile has its own tabs, overview and nav-bar filters, set in lib/profiles.mjs. Changing one profile leaves the others as they are.',
   'Operations director: filter by business unit director. Overview lists business units, worst first. Click one to see its contract managers.',

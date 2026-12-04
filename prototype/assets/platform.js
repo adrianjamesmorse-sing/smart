@@ -5,10 +5,13 @@ const {KPIS,SECTIONS,GROUPS,CHANGELOG,SCORE_LABELS}=__require(2);
 const {sum,avg,pct,money,shortMoney,monthLabel,monthLong,niceDate,norm,initials,DEFAULT_WEIGHTS,sectionKpis,monthsOf,latest,prevMonth,cmById,reviewed,reviewedMonths,kpiScore4,sectionScore4,overall4,scoreLabel,sectionPct,cumPct,lastReviewed,scopeCms,tree,teamOf,agencyOf,nextMonth,impact,impactLabel,portfolio,rollup,series,redRun,derivedActions,explain,evidence,movers,ask,SUGGESTED}=__require(3);
 const {open}=__require(4);
 const {viewFor,PROFILE_VIEWS,contractsOf,contractMatch}=__require(5);
+const {samePerson}=__require(6);
+const {opsPage}=__require(7);
 const h=React.createElement;
 const cx=(...s)=>s.filter(Boolean).join(' ');
 /* ---------- v0.3 building blocks (design unchanged) ---------- */
 const paths={grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',pack:'M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5',people:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M17 4a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-3.87',trend:'M3 3v18h18 M6 16l5-6 4 3 6-8',check:'M4 12l5 5L20 6',action:'M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 13l2 2 5-5',org:'M10 3h4v4h-4z M3 17h4v4H3z M10 17h4v4h-4z M17 17h4v4h-4z M12 7v5 M5 17v-3h14v3 M12 12v5',plug:'M8 3v5 M16 3v5 M5 8h14v3a7 7 0 0 1-14 0z M12 18v4',chevron:'m9 5 7 7-7 7',arrow:'M4 12h16 M14 6l6 6-6 6',down:'m6 9 6 6 6-6',search:'M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',close:'m6 6 12 12 M6 18 18 6',clock:'M12 7v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',shield:'m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6z M8 12l3 3 5-6',logout:'M9 3H3v18h6 M10 12h11 M17 8l4 4-4 4',filter:'M3 5h18l-7 8v6l-4 2v-8z',info:'M12 11v6 M12 7h.01 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',spark:'m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',coin:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M15 9h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9 M12 7v2 M12 17v-2'};
+paths.ops='M3 12h4l3-8 4 16 3-8h4';
 function Icon({name,size=18}){return h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.6,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:paths[name]||paths.grid}));}
 function Button({children,icon,kind='secondary',className='',...props}){return h('button',{type:'button',...props,className:cx('btn',kind,className)},icon&&h(Icon,{name:icon,size:16}),children);}
 function Badge({children,tone=''}){return h('span',{className:cx('badge',tone||({'Red':'danger','Amber':'warning','Green':'success','Done':'success','Open':'neutral','In progress':'info'}[children]))},children);}
@@ -61,7 +64,7 @@ const pctCell=v=>v==null?h('span',{className:'muted'},'–'):h('span',{className
 const ROLES=[['cm','Contract manager'],['bud','Business unit director'],['opd','Operations director'],['central','Central team (Finance, QHSE, People)'],['admin','Administrator']];
 function examples(D){
  const t=tree(D),M=latest(D),rev=c=>reviewed(c,M)?1:0;
- const opd=t.slice().sort((a,b)=>b.buds.reduce((n,x)=>n+x.cms.length,0)-a.buds.reduce((n,x)=>n+x.cms.length,0))[0];
+ const opd=t.find(o=>D.ops&&samePerson(o.name,D.ops.opd))||t.slice().sort((a,b)=>b.buds.reduce((n,x)=>n+x.cms.length,0)-a.buds.reduce((n,x)=>n+x.cms.length,0))[0];
  const bud=opd?.buds.slice().sort((a,b)=>sum(b.cms.map(rev))-sum(a.cms.map(rev))||b.cms.length-a.cms.length)[0];
  const cm=bud?.cms.filter(c=>rev(c)&&!/account/i.test(c.title||'')).sort((a,b)=>teamOf(D,b).length-teamOf(D,a).length)[0]||bud?.cms[0];
  return {cm:cm&&{key:'cm',group:'cm',name:cm.name,role:cm.title||'Contract Manager'},bud:bud&&{key:'bud',group:'bud',name:bud.name,role:'Business Unit Director'},opd:opd&&{key:'opd',group:'opd',name:opd.name,role:'Operations Director'},
@@ -99,6 +102,8 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  const [orgZoom,setOrgZoom]=useState(.85);
  const [orgFilter,setOrgFilter]=useState('All');
  const [bradT,setBradT]=useState(100);
+ const [opsMgr,setOpsMgr]=useState('');
+ const [opsMore,setOpsMore]=useState({});
  const [menu,setMenu]=useState(false);
  const [trendKey,setTrendKey]=useState('cum');
  const [actionState,setActionState]=useState('All');
@@ -108,7 +113,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
  useEffect(()=>{if(threadRef.current)threadRef.current.scrollTop=threadRef.current.scrollHeight;},[thread,aiOpen]);
  useEffect(()=>{if(typeof window==='undefined'||!document.querySelectorAll)return;const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('[data-count]').forEach(el=>{const key=el.dataset.count,target=Number(key),fmt=FMT[el.dataset.fmt]||FMT.int;if(el.dataset.shown===key)return;const from=Number(el.dataset.shown)||0;el.dataset.shown=key;const node=el.firstChild;if(reduce||!node||node.nodeType!==3||!Number.isFinite(target))return;const final=node.nodeValue,t0=performance.now(),dur=800;const tick=t=>{if(el.dataset.count!==key)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);node.nodeValue=k<1?fmt(from+(target-from)*e):final;if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);});});
 
- const enter=(data,key)=>{const ex=examples(data)[key];if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setBudF('');setCtF('');setPackCm('');setWhy(null);setThread([]);setMonth(null);setOrgFocus(undefined);setOrgMode('line');setOrgOpen({});setOrgQ('');};
+ const enter=(data,key)=>{const ex=examples(data)[key];if(!ex){setPassError('No example profile of that type in the pack data.');return;}setUser(ex);setMenu(false);setPage('overview');setCmF('');setBudF('');setCtF('');setPackCm('');setWhy(null);setThread([]);setMonth(null);setOrgFocus(undefined);setOrgMode('line');setOrgOpen({});setOrgQ('');setOpsMgr('');setOpsMore({});};
  async function signIn(){setPassError('');if(D){enter(D,persona);setPass('');return;}setBusy(true);
   try{const box=typeof window!=='undefined'?window.__SMART_VAULT__:null;if(!box)throw new Error('missing');const data=await open(box,pass.trim());setD(data);setPass('');enter(data,persona);}
   catch(e){setPassError(e.message==='missing'?'The data file did not load. Refresh the page.':'That password is not right. Ask the Singulier team for access.');}setBusy(false);}
@@ -386,7 +391,8 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
     thread.map((t,i)=>h('div',{key:i},h('p',{className:'ai-question'},t.q),h('article',{className:'drawer-note'},h('p',{className:'ai-answer'},t.a.text),t.a.table&&t.a.table.rows.length?table(t.a.table.cols,t.a.table.rows.map((r,j)=>h('tr',{key:j},r.map((c,n)=>h('td',{key:n},c))))):null,t.a.cite?.length?h('small',null,'Sources: '+t.a.cite.join(', ')):null)))),
    h('form',{className:'ai-form',onSubmit:x=>{x.preventDefault();askAI();}},h('input',{value:q,onChange:x=>setQ(x.target.value),placeholder:'e.g. Who fell most in Finance?','aria-label':'Ask a question'}),h(Button,{kind:'primary',type:'submit'},'Ask'))));}
 
- const renderers={overview,review,actions:actionPage,trends,finance:financePage,people:peoplePage,org:orgPage,admin};
+ const ops=()=>opsPage({h,cx,Stat,TrafficLight,Badge,Icon,Button,Empty,table,sectionTitle,money,shortMoney,pct},{D,user,budF,mgr:opsMgr,setMgr:setOpsMgr,more:opsMore,toggleMore:k=>setOpsMore(m=>({...m,[k]:!m[k]})),openCm,niceDate,cmIdByName:n=>D.cms.find(c=>norm(c.name)===norm(n)||(c.aliases||[]).some(a=>norm(a)===norm(n)))?.id});
+ const renderers={overview,ops,review,actions:actionPage,trends,finance:financePage,people:peoplePage,org:orgPage,admin};
  const cmOptions=[{value:'',label:allScope.length===1?allScope[0].name:'All contract managers ('+allScope.length+')'},...(allScope.length>1?allScope.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>({value:c.id,label:c.name})):[])];
  const filterEls=view.filters.map(f=>f==='month'?h(Select,{key:f,label:'Review month',value:M,onChange:v=>setMonth(v),options:months.slice().reverse().map(m=>({value:m,label:monthLong(m)}))})
   :f==='cm'?h(Select,{key:f,label:'Contract manager',value:cmF,onChange:v=>{setCmF(v);setPackCm('');},options:cmOptions})
@@ -1122,6 +1128,13 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.28',date:'2026-12-04',title:'Operations dashboard for operations directors',items:[
+  'New Operations tab for the Op\'D profile, built from the weekly Op\'D pack (wc 30 November 2026): Vantify jobs and quotes, Evision WIP and debt, SafetyCulture QHSE.',
+  'Six headline tiles, a ranked "Needs attention" list, a managers heatmap (click a row to filter), compliance and jobs, quotes, WIP, debt, QHSE and sites sections.',
+  'Colour rule for percentages where higher is better: red under 30%, amber 30–80%, green over 80%. Any statutory overdue job is red. Amber text darkened for readability.',
+  'Data quality panel shows rows exported against rows matched to this Op\'D\'s sites, sites with no balance and negative balances.',
+  'Visible to the matching Op\'D and BUD and to central teams. The data is a weekly extract today; the live build reads the source systems directly.',
+  'Removed the visible "Co-authored with AI" footer from the root tracker page.']},
  {version:'2.27',date:'2026-12-04',title:'Separate views for contract manager, business unit director and operations director',items:[
   'Each profile has its own tabs, overview and nav-bar filters, set in lib/profiles.mjs. Changing one profile leaves the others as they are.',
   'Operations director: filter by business unit director. Overview lists business units, worst first. Click one to see its contract managers.',
@@ -1564,7 +1577,7 @@ const PROFILE_VIEWS={
   nav:[T('overview','grid','My business unit'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
  // Operations director: their business units. Filters by business unit director.
  opd:{label:'Operations director',overview:'opd',filters:['month','bud'],
-  nav:[T('overview','grid','My operations'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
+  nav:[T('overview','grid','My operations'),T('ops','ops','Operations'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]},
  // Central team and admin: the whole portfolio.
  central:{label:'Central team',overview:'bud',filters:['month','cm'],
   nav:[T('overview','grid','My overview'),T('review','pack','CM pack'),T('actions','action','Key actions'),T('trends','trend','Trends'),T('finance','coin','Finance'),T('people','people','People'),T('org','org','Org chart')]}
@@ -1589,6 +1602,201 @@ exports.contractsOf=contractsOf;
 exports.contractMatch=contractMatch;
 },
 6:function(module,exports,__require){
+// Operations dashboard model over D.ops: the weekly Op'D pack (Vantify jobs and quotes,
+// Evision WIP and debt, SafetyCulture issues and actions), rolled up by manager and site.
+// In the build these figures come live from the sources; the prototype uses one weekly extract.
+const {norm}=__require(3);
+
+// RAG for percentages where higher is better: red under 30%, green over 80%, amber between.
+const RAG={red:.3,green:.8};
+const rag=v=>v==null||!Number.isFinite(v)?null:v<RAG.red?'red':v>RAG.green?'green':'amber';
+const S=a=>a.reduce((s,x)=>s+(+x||0),0);
+const share=(a,b)=>a<0||b<0||a+b<=0?null:a/(a+b);
+// Same person, written two ways (e.g. "Sam" and "Samuel"): same surname and first initial.
+const samePerson=(a,b)=>{const x=norm(a).split(' ').filter(Boolean),y=norm(b).split(' ').filter(Boolean);return !!x.length&&!!y.length&&x.at(-1)===y.at(-1)&&x[0][0]===y[0][0];};
+
+const CENTRAL=['finance','qhse','people','board','admin','central'];
+// Who may see the pack: its Op'D, its BUD, and central teams. budF narrows by business unit.
+function opsScope(D,user,budF=''){
+ const o=D?.ops;if(!o)return {ok:false,reason:'none'};
+ const g=user?.group,mine=CENTRAL.includes(g)||(g==='opd'&&samePerson(user.name,o.opd))||(['bud','agm'].includes(g)&&samePerson(user.name,o.bud));
+ if(!mine)return {ok:false,reason:'other',o};
+ if(budF&&!samePerson(budF,o.bud))return {ok:false,reason:'bud',o};
+ return {ok:true,o};
+}
+
+// The pack narrowed to one manager (or all when mgr is empty).
+function opsView(o,mgr=''){
+ const f=xs=>(xs||[]).filter(x=>!mgr||samePerson(x.manager,mgr));
+ return {managers:f(o.managers),sites:f(o.sites),jobs:f(o.jobs),quotes:f(o.quotes),wip:f(o.wip),debt:f(o.debt),qhse:f(o.qhse)};
+}
+
+function opsTotals(v){
+ const kind=k=>v.jobs.filter(j=>j.kind===k),over=kind('overdue'),wipU=S(v.wip.map(w=>w.under60)),wipO=S(v.wip.map(w=>w.over60)),dO=S(v.debt.map(d=>d.overdue)),dC=S(v.debt.map(d=>d.current));
+ const q=v.qhse;
+ return {statutory:kind('statutory').length,overdue:over.length,overdue30:over.filter(j=>(j.daysOverdue??0)>30).length,overdue90:over.filter(j=>(j.daysOverdue??0)>90).length,
+  notStarted:kind('notStarted').length,paperwork:kind('awaitingPaperwork').length,
+  quotes:v.quotes.length,quoteValue:S(v.quotes.map(x=>x.value)),quotes60:v.quotes.filter(x=>(x.ageDays??0)>60).length,
+  wipUnder:wipU,wipOver:wipO,wipTotal:wipU+wipO,wipShare:share(wipU,wipO),wipFlags:v.wip.filter(w=>w.marginCheck&&w.marginCheck!=='OK').length,
+  debtOverdue:dO,debtCurrent:dC,debtTotal:dO+dC,debtShare:share(dC,dO),
+  qhseOpen:q.length,qhseIssues:q.filter(x=>x.kind==='issue').length,qhseActions:q.filter(x=>x.kind==='action').length,qhseOldest:q.length?Math.max(...q.map(x=>x.daysOpen||0)):null};
+}
+
+const band=(bands,d)=>bands.find(([,lo,hi])=>d>=lo&&d<=hi);
+const AGE_BANDS=[['Under 7 days',-1e9,6],['7–30 days',7,30],['31–90 days',31,90],['Over 90 days',91,1e9]];
+// Overdue non-statutory jobs by days overdue, split reactive and planned.
+function jobAges(v){const over=v.jobs.filter(j=>j.kind==='overdue');
+ return AGE_BANDS.map(([label,lo,hi])=>{const xs=over.filter(j=>(j.daysOverdue??0)>=lo&&(j.daysOverdue??0)<=hi);return {label,reactive:xs.filter(j=>/reactive/i.test(j.type||'')).length,planned:xs.filter(j=>!/reactive/i.test(j.type||'')).length,n:xs.length};});}
+// Where open jobs sit in the workflow.
+function jobStatus(v){const c=new Map();for(const j of v.jobs){const k=j.kind==='notStarted'?'Not started':j.kind==='awaitingPaperwork'?'Awaiting paperwork':j.status||'Unknown';c.set(k,(c.get(k)||0)+1);}
+ const order=['Not started','Pending Acknowledgement','Acknowledged','In Progress','Extension Request Pending','Awaiting paperwork'];
+ return [...c.entries()].map(([label,n])=>({label,n})).sort((a,b)=>(order.indexOf(a.label)+99)%99-(order.indexOf(b.label)+99)%99||b.n-a.n);}
+function jobGroups(v,top=6){const c=new Map();for(const j of v.jobs.filter(j=>j.kind==='overdue'))c.set(j.group||'Not set',(c.get(j.group||'Not set')||0)+1);return [...c.entries()].map(([label,n])=>({label,n})).sort((a,b)=>b.n-a.n).slice(0,top);}
+const QUOTE_BANDS=[['Under 30 days',-1e9,29],['30–60 days',30,60],['61–120 days',61,120],['Over 120 days',121,1e9]];
+function quoteAges(v){return QUOTE_BANDS.map(([label,lo,hi])=>{const xs=v.quotes.filter(q=>(q.ageDays??0)>=lo&&(q.ageDays??0)<=hi);return {label,n:xs.length,value:S(xs.map(q=>q.value))};});}
+
+const byMgr=(v,fn)=>[...new Set([...v.managers.map(m=>m.manager),...v.wip.map(x=>x.manager),...v.debt.map(x=>x.manager)])].filter(Boolean).map(m=>fn(m));
+function wipByManager(v){return byMgr(v,m=>{const xs=v.wip.filter(w=>w.manager===m),u=S(xs.map(w=>w.under60)),o=S(xs.map(w=>w.over60));return {manager:m,under:u,over:o,total:u+o,share:share(u,o),jobs:xs.length};}).filter(r=>r.total>0).sort((a,b)=>(a.share??2)-(b.share??2));}
+const DEBT_BANDS=['Current','P1','P2','P3','Older'];
+function debtByManager(v){return byMgr(v,m=>{const xs=v.debt.filter(d=>d.manager===m),b=Object.fromEntries(DEBT_BANDS.map(k=>[k,S(xs.map(d=>d.bands?.[k]))])),o=S(xs.map(d=>d.overdue)),c=S(xs.map(d=>d.current));return {manager:m,bands:b,total:S(Object.values(b)),overdue:o,current:c,share:share(c,o)};}).filter(r=>r.total>0).sort((a,b)=>(a.share??2)-(b.share??2));}
+function debtReasons(v){const c=new Map();for(const d of v.debt.filter(d=>d.overdue>0)){const k=d.status||'No status';const x=c.get(k)||{label:k,n:0,value:0};x.n++;x.value+=d.overdue;c.set(k,x);}return [...c.values()].sort((a,b)=>b.value-a.value);}
+function debtClients(v){const t=S(v.debt.map(d=>d.amount));const c=new Map();for(const d of v.debt){const k=d.client||'Not set';c.set(k,(c.get(k)||0)+d.amount);}return [...c.entries()].map(([label,value])=>({label,value,share:t?value/t:null})).sort((a,b)=>b.value-a.value);}
+
+const NO_REASON=/no known reason/i;
+// One ranked list of what needs the Op'D this week. Red first, then by size.
+function attention(v){const out=[];
+ for(const j of v.jobs.filter(j=>j.kind==='statutory'))out.push({sev:'red',area:'Compliance',title:(j.statutory||'Statutory')+': '+(j.summary||'job '+j.id),site:j.site,manager:j.manager,metric:j.daysOverdue!=null?j.daysOverdue+' days overdue':'Overdue',rank:1e6+(j.daysOverdue||0)});
+ for(const j of v.jobs.filter(j=>j.kind==='overdue'&&(j.daysOverdue??0)>30))out.push({sev:j.daysOverdue>90?'red':'amber',area:'Jobs',title:j.summary||'Job '+j.id,site:j.site,manager:j.manager,metric:j.daysOverdue+' days overdue',rank:(j.daysOverdue>90?5e5:0)+j.daysOverdue});
+ for(const q of v.quotes.filter(q=>(q.ageDays??0)>60))out.push({sev:q.ageDays>120?'red':'amber',area:'Quotes',title:q.summary||'Quote '+q.id,site:q.site,manager:q.manager,metric:q.ageDays+' days without an update',rank:(q.ageDays>120?5e5:0)+q.ageDays});
+ for(const w of v.wip.filter(w=>w.marginCheck&&w.marginCheck!=='OK'))out.push({sev:'red',area:'WIP',title:w.marginCheck+(w.desc?' · '+w.desc:''),site:w.site,manager:w.manager,metric:'Project '+(w.project||'–'),rank:6e5+(w.under60+w.over60)/100});
+ const acc=new Map();for(const d of v.debt.filter(d=>NO_REASON.test(d.status||''))){const old=(d.bands?.P3||0)+(d.bands?.Older||0);if(old<=0)continue;const k=d.account+'|'+d.manager;const x=acc.get(k)||{account:d.account,site:d.site,manager:d.manager,value:0,lines:0};x.value+=old;x.lines++;acc.set(k,x);}
+ for(const x of acc.values())out.push({sev:'red',area:'Debt',title:x.account+': aged debt with no known reason for non-payment',site:x.site,manager:x.manager,metric:x.value,money:true,rank:5e5+x.value/100});
+ for(const q of v.qhse.filter(q=>(q.daysOpen??0)>90||q.overdue))out.push({sev:(q.daysOpen??0)>90?'red':'amber',area:'QHSE',title:q.title||q.id,site:q.site,manager:q.manager,metric:(q.daysOpen??0)+' days open',rank:((q.daysOpen??0)>90?5e5:0)+(q.daysOpen||0)});
+ return out.sort((a,b)=>(a.sev===b.sev?0:a.sev==='red'?-1:1)||b.rank-a.rank);}
+
+// Sites, worst first: statutory overdue, then overdue jobs, then debt and WIP health.
+function siteRank(v){return v.sites.map(s=>({...s,debtShare:share(s.debtCurrent||0,s.debtOverdue||0),wipShare:share(s.wipUnder60||0,s.wipOver60||0),negative:(s.debtCurrent||0)<0||(s.debtOverdue||0)<0}))
+ .sort((a,b)=>(b.overdueStat||0)-(a.overdueStat||0)||(b.overdueNonStat||0)-(a.overdueNonStat||0)||(a.debtShare??2)-(b.debtShare??2));}
+
+function managerRows(v){return v.managers.map(m=>({...m,wipShare:share(m.wipUnder60||0,m.wipOver60||0),debtShare:share(m.debtCurrent||0,m.debtOverdue||0)}));}
+
+exports.RAG=RAG;
+exports.rag=rag;
+exports.samePerson=samePerson;
+exports.opsScope=opsScope;
+exports.opsView=opsView;
+exports.opsTotals=opsTotals;
+exports.AGE_BANDS=AGE_BANDS;
+exports.jobAges=jobAges;
+exports.jobStatus=jobStatus;
+exports.jobGroups=jobGroups;
+exports.QUOTE_BANDS=QUOTE_BANDS;
+exports.quoteAges=quoteAges;
+exports.wipByManager=wipByManager;
+exports.DEBT_BANDS=DEBT_BANDS;
+exports.debtByManager=debtByManager;
+exports.debtReasons=debtReasons;
+exports.debtClients=debtClients;
+exports.attention=attention;
+exports.siteRank=siteRank;
+exports.managerRows=managerRows;
+},
+7:function(module,exports,__require){
+// Operations director dashboard: one page over the weekly Op'D pack (Vantify, Evision, SafetyCulture).
+// Rendered by SmartPlatform with its shared building blocks (ui) and root state (ctx); no hooks here.
+const {RAG,rag,opsScope,opsView,opsTotals,jobAges,jobStatus,jobGroups,quoteAges,wipByManager,debtByManager,DEBT_BANDS,debtReasons,debtClients,attention,siteRank,managerRows,samePerson}=__require(6);
+
+function opsPage(ui,ctx){
+ const {h,cx,Stat,TrafficLight,Badge,Icon,Button,Empty,table,sectionTitle,money,shortMoney,pct}=ui;
+ const {D,user,budF,mgr,setMgr,more,toggleMore,openCm,cmIdByName,niceDate}=ctx;
+ const sc=opsScope(D,user,budF);
+ if(!sc.ok)return h('div',{className:'page-content'},sectionTitle('Operations'),h(Empty,sc.reason==='none'?{title:'No operations data connected',text:'The weekly operations pack is not in this dataset.'}:sc.reason==='bud'?{title:'No operations pack for this business unit yet',text:'Only '+sc.o.bud+'’s business unit has an operations pack in the prototype. Clear the business unit filter to see it.'}:{title:'No operations pack for your operations yet',text:'The prototype holds one weekly pack so far: '+sc.o.opd+'’s operations. Once connected, each Op’D sees their own, live.'}));
+ const o=sc.o,v=opsView(o,mgr),T=opsTotals(v);
+ const light=(v,txt)=>h('span',{className:'ops-rag-line'},h(TrafficLight,{state:rag(v)}),h('span',{className:'ops-'+(rag(v)||'none')},txt));
+ const ragCell=(v,extra)=>v==null?h('span',{className:'muted'},'–'):h('span',{className:cx('ops-cell',rag(v))},pct(v),extra?h('small',null,extra):null);
+ const statCell=n=>h('span',{className:cx('ops-cell',n>0?'red':'green')},String(n||0));
+ const days=n=>n==null?'–':n+(n===1?' day':' days');
+ const mgrLink=name=>{const id=cmIdByName(name);return id?h('button',{type:'button',className:'cell-link',onClick:()=>openCm(id)},name):name;};
+ const showAll=(k,list,n)=>list.length>n&&h(Button,{kind:'text',onClick:()=>toggleMore(k)},more[k]?'Show fewer':'Show all '+list.length);
+ const take=(k,list,n)=>more[k]?list:list.slice(0,n);
+
+ // Horizontal stacked bars, scaled to the largest row. Each part: [value, class, name].
+ const bars=(rows,legend,fmt=String)=>{const max=Math.max(1,...rows.map(r=>r.parts.reduce((s,p)=>s+Math.max(0,p[0]),0)));
+  return h('div',{className:'ops-bars'},legend&&h('div',{className:'ops-legend'},legend.map(([c,l])=>h('span',{key:l},h('i',{className:'ops-sw '+c}),l))),
+   rows.map((r,i)=>h('div',{key:i,className:'ops-bar-row',title:r.label+': '+r.parts.map(p=>p[2]+' '+fmt(p[0])).join(', ')},
+    h('span',{className:'ops-bar-label'},h('b',null,r.label),r.sub&&h('small',null,r.sub)),
+    h('div',{className:'ops-bar-track'},r.parts.map((p,j)=>p[0]>0&&h('span',{key:j,className:'ops-seg '+p[1],style:{width:(p[0]/max*100)+'%'}}))),
+    h('span',{className:'ops-bar-val'},r.value))));};
+
+ const mgrNames=o.managers.map(m=>m.manager);
+ const ATT=attention(v),att=take('attention',ATT,10);
+ const MR=managerRows(v),ages=jobAges(v),status=jobStatus(v),groups=jobGroups(v),qa=quoteAges(v),wm=wipByManager(v),dm=debtByManager(v),reasons=debtReasons(v),clients=debtClients(v),SR=siteRank(v);
+ const statJobs=v.jobs.filter(j=>j.kind==='statutory').sort((a,b)=>(b.daysOverdue||0)-(a.daysOverdue||0));
+ const flagged=v.wip.filter(w=>(w.marginCheck&&w.marginCheck!=='OK')||/below/i.test(w.marginBucket||'')).sort((a,b)=>(b.under60+b.over60)-(a.under60+a.over60));
+ const oldestQuotes=v.quotes.slice().sort((a,b)=>(b.ageDays||0)-(a.ageDays||0));
+ const Q=o.quality||{};
+
+ return h('div',{className:'page-content ops-page'},
+  sectionTitle('Operations',o.period+' · '+o.opd+' · business unit: '+o.bud+' · '+o.sites.length+' sites',h(Badge,{tone:'demo'},'WEEKLY EXTRACT')),
+  h('div',{className:'info-block'},h(Icon,{name:'info'}),h('p',null,h('b',null,'Live in the build. '),'Jobs and quotes come from Vantify, WIP and debt from Evision, issues and actions from SafetyCulture. This prototype shows the weekly extract for the '+o.period.replace(/^Week/,'week')+'. ',h('b',null,'Colours: '),'percentages are red under '+Math.round(RAG.red*100)+'%, amber '+Math.round(RAG.red*100)+'–'+Math.round(RAG.green*100)+'%, green over '+Math.round(RAG.green*100)+'%. Any overdue statutory job is red.')),
+  h('div',{className:'ops-chips',role:'group','aria-label':'Filter by manager'},h('span',{className:'eyebrow'},'MANAGER'),
+   [['','All managers'],...mgrNames.map(n=>[n,n])].map(([k,l])=>h('button',{key:k||'all',type:'button','aria-pressed':mgr===k,className:cx('chip',mgr===k&&'active'),onClick:()=>setMgr(k)},l))),
+
+  h('div',{className:'stats-grid ops-tiles'},
+   h(Stat,{label:'STATUTORY OVERDUE',value:String(T.statutory),detail:h('span',{className:'ops-rag-line'},h(TrafficLight,{state:T.statutory?'red':'green'}),h('span',{className:T.statutory?'ops-red':'ops-green'},T.statutory?'Compliance at risk':'None overdue')),tone:T.statutory?'adverse':''}),
+   h(Stat,{label:'OVERDUE JOBS',value:String(T.overdue),detail:T.overdue30+' over 30 days · '+T.overdue90+' over 90'}),
+   h(Stat,{label:'QUOTES WAITING',value:String(T.quotes),detail:shortMoney(T.quoteValue)+' · '+T.quotes60+' over 60 days'}),
+   h(Stat,{label:'WIP UNDER 60 DAYS',value:pct(T.wipShare),detail:light(T.wipShare,shortMoney(T.wipOver)+' of '+shortMoney(T.wipTotal)+' over 60 days')}),
+   h(Stat,{label:'DEBT NOT OVERDUE',value:pct(T.debtShare),detail:light(T.debtShare,shortMoney(T.debtOverdue)+' of '+shortMoney(T.debtTotal)+' overdue')}),
+   h(Stat,{label:'QHSE OPEN',value:String(T.qhseOpen),detail:T.qhseIssues+' issue'+(T.qhseIssues===1?'':'s')+' · '+T.qhseActions+' action'+(T.qhseActions===1?'':'s')+(T.qhseOldest!=null?' · oldest '+days(T.qhseOldest):'')})),
+
+  h('section',{className:'panel'},sectionTitle('Needs attention this week',ATT.length+' items · statutory jobs, jobs over 30 days late, quotes over 60 days, WIP budget flags, aged debt with no known reason, old QHSE items',showAll('attention',ATT,10)),
+   ATT.length?h('ol',{className:'ops-attn'},att.map((a,i)=>h('li',{key:i},h(TrafficLight,{state:a.sev}),h('span',{className:'ops-attn-area'},a.area),h('span',{className:'ops-attn-main'},h('b',null,a.title),h('small',null,(a.site||'–')+' · '+(a.manager||'–'))),h('span',{className:cx('ops-attn-metric',a.sev==='red'&&'negative')},a.money?money(a.metric):a.metric)))):h(Empty,{title:'Nothing flagged',text:'No item crosses the attention rules in this view.'})),
+
+  h('section',{className:'panel'},sectionTitle('Managers','Each row is one manager’s sites. Click a name to filter the page.'),
+   table(['Manager','Sites','Statutory overdue','Overdue jobs','Quotes waiting','Not started','Awaiting paperwork','WIP over 60 days','WIP under 60 days','Debt overdue','Debt not overdue','QHSE issues','QHSE actions'],
+    MR.map(m=>h('tr',{key:m.manager,className:cx(mgr&&samePerson(mgr,m.manager)&&'ops-row-on')},
+     h('td',null,h('button',{type:'button',className:'cell-link',onClick:()=>setMgr(mgr===m.manager?'':m.manager)},m.manager)),
+     h('td',null,String(o.sites.filter(s=>samePerson(s.manager,m.manager)).length)),
+     h('td',null,statCell(m.overdueStat)),h('td',null,String(m.overdueNonStat??0)),h('td',null,String(m.quotes??0)),h('td',null,String(m.notStarted??0)),h('td',null,String(m.awaitingPaperwork??0)),
+     h('td',null,money(m.wipOver60)),h('td',null,ragCell(m.wipShare)),h('td',null,money(m.debtOverdue)),h('td',null,ragCell(m.debtShare)),h('td',null,String(m.issues??0)),h('td',null,String(m.actions??0)))))),
+
+  h('div',{className:'ops-grid'},
+   h('section',{className:'panel'},sectionTitle('Compliance and jobs','Vantify · '+(T.overdue+T.statutory+T.notStarted+T.paperwork)+' open jobs need action'),
+    h('div',{className:'fin-block'},h('h3',null,'Statutory jobs overdue'),statJobs.length?table(['Site','Job','Overdue'],statJobs.map((j,i)=>h('tr',{key:i},h('td',null,j.site,h('small',null,j.manager)),h('td',null,j.summary||'–',h('small',null,[j.statutory,j.type,j.status].filter(Boolean).join(' · '))),h('td',{className:'negative'},days(j.daysOverdue))))):h(Empty,{title:'No statutory jobs overdue',text:'Every statutory job in this view is on time.'})),
+    h('div',{className:'fin-block'},h('h3',null,'Overdue jobs by days late'),bars(ages.map(a=>({label:a.label,parts:[[a.reactive,'c1','Reactive'],[a.planned,'c2','Planned']],value:String(a.n)})),[['c1','Reactive'],['c2','Planned']])),
+    h('div',{className:'fin-block'},h('h3',null,'Where open jobs are'),bars(status.map(s=>({label:s.label,parts:[[s.n,/not started|awaiting|extension/i.test(s.label)?'warn':'c1',s.label]],value:String(s.n)})))),
+    h('div',{className:'fin-block'},h('h3',null,'Overdue jobs by trade'),bars(groups.map(g=>({label:g.label,parts:[[g.n,'c2',g.label]],value:String(g.n)}))))),
+   h('section',{className:'panel'},sectionTitle('Quotes','Vantify · '+T.quotes+' quotes waiting for an update, '+shortMoney(T.quoteValue)),
+    h('div',{className:'fin-block'},h('h3',null,'Age of quotes waiting'),bars(qa.map(q=>({label:q.label,sub:q.value?shortMoney(q.value):null,parts:[[q.n,/over|61/i.test(q.label)?'warn':'c1',q.label]],value:String(q.n)})))),
+    h('div',{className:'fin-block'},h('h3',null,'Oldest first',showAll('quotes',oldestQuotes,6)),oldestQuotes.length?table(['Site','Quote','Status','Age','Value'],take('quotes',oldestQuotes,6).map((q,i)=>h('tr',{key:i},h('td',null,q.site,h('small',null,q.manager)),h('td',null,q.summary||'–',h('small',null,q.priority||'')),h('td',null,q.status||'–'),h('td',{className:(q.ageDays||0)>60?'negative':''},days(q.ageDays)),h('td',null,money(q.value))))):h(Empty,{title:'No quotes waiting'})))),
+
+  h('div',{className:'ops-grid'},
+   h('section',{className:'panel'},sectionTitle('WIP','Evision · work done not yet invoiced, '+shortMoney(T.wipTotal)+' on '+v.wip.length+' jobs'),
+    h('div',{className:'fin-block'},h('h3',null,'Under and over 60 days, by manager'),bars(wm.map(r=>({label:r.manager,sub:r.jobs+' jobs',parts:[[r.under,'good','Under 60 days'],[r.over,'bad','Over 60 days']],value:light(r.share,pct(r.share))})),[['good','Under 60 days'],['bad','Over 60 days']],shortMoney)),
+    h('div',{className:'fin-block'},h('h3',null,'Budget and margin flags',showAll('wip',flagged,6)),flagged.length?table(['Site','Job','Flag','WIP','Manager'],take('wip',flagged,6).map((w,i)=>h('tr',{key:i},h('td',null,w.site),h('td',null,w.desc||'–',h('small',null,w.project||'')),h('td',null,h('span',{className:'renew-cell'},h(TrafficLight,{state:w.marginCheck&&w.marginCheck!=='OK'?'red':'amber'}),w.marginCheck&&w.marginCheck!=='OK'?w.marginCheck:w.marginBucket)),h('td',null,money(w.under60+w.over60)),h('td',null,w.manager)))):h(Empty,{title:'No WIP flags',text:'Every job has a budget and margin above minimum.'}))),
+   h('section',{className:'panel'},sectionTitle('Debt','Evision · '+shortMoney(T.debtTotal)+' outstanding, '+shortMoney(T.debtOverdue)+' overdue'),
+    h('div',{className:'fin-block'},h('h3',null,'Aged debt by manager'),bars(dm.map(r=>({label:r.manager,parts:DEBT_BANDS.map((k,i)=>[r.bands[k],'d'+i,k]),value:light(r.share,pct(r.share)+' not overdue')})),DEBT_BANDS.map((k,i)=>['d'+i,k==='Current'?'Current period':k]),shortMoney)),
+    h('div',{className:'fin-block'},h('h3',null,'Why overdue debt is unpaid'),bars(reasons.map(r=>({label:r.label,sub:r.n+' invoices',parts:[[r.value,/no known/i.test(r.label)?'bad':'c2',r.label]],value:shortMoney(r.value)})),null,shortMoney)),
+    h('div',{className:'fin-block'},h('h3',null,'By client'),bars(clients.slice(0,5).map(c=>({label:c.label,parts:[[c.value,'c1',c.label]],value:pct(c.share)})),null,shortMoney)))),
+
+  h('section',{className:'panel'},sectionTitle('QHSE','SafetyCulture · open issues and actions on these sites'),
+   v.qhse.length?table(['Type','Item','Site','Priority','Open','Due'],v.qhse.slice().sort((a,b)=>(b.daysOpen||0)-(a.daysOpen||0)).map((q,i)=>h('tr',{key:i},h('td',null,q.kind==='issue'?'Issue':'Action'),h('td',null,q.title||q.id,h('small',null,q.category||'')),h('td',null,q.site,h('small',null,q.manager)),h('td',null,q.priority||'–'),h('td',null,h('span',{className:'renew-cell'},h(TrafficLight,{state:(q.daysOpen||0)>90?'red':(q.daysOpen||0)>30?'amber':'green'}),days(q.daysOpen))),h('td',null,q.due?niceDate(q.due):'–')))):h(Empty,{title:'No open QHSE items'})),
+
+  h('section',{className:'panel'},sectionTitle('Sites','Worst first: statutory overdue, then overdue jobs, then debt',showAll('sites',SR,12)),
+   table(['Site','Manager','Statutory','Overdue jobs','Quotes','WIP under 60 days','Debt not overdue','QHSE'],take('sites',SR,12).map((s,i)=>h('tr',{key:i},h('td',null,s.site),h('td',null,mgrLink(s.manager)),h('td',null,statCell(s.overdueStat)),h('td',null,String(s.overdueNonStat||0)),h('td',null,String(s.quotes||0)),h('td',null,ragCell(s.wipShare)),h('td',null,s.negative?h('span',{className:'muted'},'Credit balance'):ragCell(s.debtShare)),h('td',null,String((s.issues||0)+(s.actions||0))))))),
+
+  h('section',{className:'panel'},sectionTitle('Data quality','What the weekly extract could not match. The master register removes this in the build.'),
+   h('div',{className:'ops-dq'},
+    [['Overdue jobs matched to a site here',Q.matchedRows?.overdue,Q.exportRows?.overdue],['WIP lines matched',Q.matchedRows?.wip,Q.exportRows?.wip],['Debt lines matched',Q.matchedRows?.debt,Q.exportRows?.debt],['QHSE actions matched',Q.matchedRows?.qhse_action,Q.exportRows?.qhse_action]].map(([l,a,b])=>h('div',{key:l},h('strong',null,(a??'–')+' of '+(b??'–')),h('small',null,l))),
+    h('div',null,h('strong',null,String(Q.sitesNoBalance??'–')),h('small',null,'Sites with no WIP or debt, shown as #DIV/0! in the pack')),
+    h('div',null,h('strong',null,String(Q.sitesNegative?.length??0)),h('small',null,'Sites with a credit balance, which breaks the overdue %'))),
+   h('p',{className:'caption'},'Unmatched rows belong to other operations or have a site name that differs between Vantify, Evision and SafetyCulture. The critical and secondary document checks have no data in this extract.')));
+}
+
+exports.opsPage=opsPage;
+},
+8:function(module,exports,__require){
 /**
  * @license React
  * react-dom-client.production.js
@@ -1603,9 +1811,9 @@ exports.contractMatch=contractMatch;
  Modernizr 3.0.0pre (Custom Build) | MIT
 */
 "use strict";
-var Scheduler = __require(7),
+var Scheduler = __require(9),
   React = __require(1),
-  ReactDOM = __require(8);
+  ReactDOM = __require(10);
 function formatProdErrorMessage(code) {
   var url = "https://react.dev/errors/" + code;
   if (1 < arguments.length) {
@@ -20252,7 +20460,7 @@ exports.version = "19.3.1";
 
 
 },
-7:function(module,exports,__require){
+9:function(module,exports,__require){
 /**
  * @license React
  * scheduler.production.js
@@ -20596,7 +20804,7 @@ exports.unstable_wrapCallback = function (callback) {
 
 
 },
-8:function(module,exports,__require){
+10:function(module,exports,__require){
 /**
  * @license React
  * react-dom.production.js
@@ -20828,4 +21036,4 @@ exports.useFormStatus = function () {
 exports.version = "19.3.1";
 
 
-}};const cache={};function __require(id){if(cache[id])return cache[id].exports;const m=cache[id]={exports:{}};modules[id](m,m.exports,__require);return m.exports;}const React=__require(1),ReactDOM=__require(6),App=__require(0);ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));})();
+}};const cache={};function __require(id){if(cache[id])return cache[id].exports;const m=cache[id]={exports:{}};modules[id](m,m.exports,__require);return m.exports;}const React=__require(1),ReactDOM=__require(8),App=__require(0);ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));})();

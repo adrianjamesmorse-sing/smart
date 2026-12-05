@@ -95,6 +95,11 @@ export const GROUPS=[
 ];
 
 export const CHANGELOG=[
+ {version:'2.43',date:'2026-12-05',title:'Denser Ops charts',items:[
+  'Ops charts are tighter: smaller panel titles, thinner rows, no sub-lines under each bar and no traffic lights.',
+  'Numbers sit inside each bar segment (counts, or the share under 60 days for WIP and current debt); the total follows the bar.',
+  'Each panel title links to where its data lives: the full list, or for WIP and overdue debt the matching panel on the Finance tab.',
+  'The page behind an open pop-out or drawer no longer scrolls.']},
  {version:'2.42',date:'2026-12-05',title:'My operations at a glance',items:[
   'Every Ops panel now shows a chart only, no lists. "View all" opens the full list with search, filters, sort and drill-down.',
   'Clicking a bar opens that list already filtered: a manager, a statutory category, an age band. Clicking a site opens its drawer.',

@@ -598,3 +598,10 @@ td .tr-cell .tlight{transform:scale(.85)}
 .ka-toolbar{align-items:flex-end}
 .ka-table select.ka-status,.ka-plan select.ka-status{height:30px;min-height:0;padding:3px 8px;width:auto;font-size:12.5px}
 .ka-plan{grid-template-columns:1.3fr 1fr 1fr}.ka-plan select.ka-status{width:100%;height:33px}
+/* v2.40 Ops dashboard at a glance */
+.ops-seg.a1,.ops-sw.a1{background:#a64d3e}.ops-seg.a2,.ops-sw.a2{background:#7f9b2e}.ops-seg.a3,.ops-sw.a3{background:#d6a43c}
+.ops-seg.a4,.ops-sw.a4{background:#8fa9c0}.ops-seg.a5,.ops-sw.a5{background:#c9825a}.ops-seg.a6,.ops-sw.a6{background:#5f7f9e}
+button.ops-bar-row{width:100%;background:none;border:0;padding:4px 6px;margin:0 -6px;border-radius:6px;font:inherit;color:inherit;text-align:left;cursor:pointer;width:calc(100% + 12px)}
+button.ops-bar-row:hover{background:#f6f8ef}button.ops-bar-row:focus-visible{outline:2px solid var(--green-deep);outline-offset:1px}
+.ops-panel .ops-chart{padding:2px 16px 16px}
+.ops-bar-track{height:12px}

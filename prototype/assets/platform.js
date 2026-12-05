@@ -366,6 +366,7 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
    h('p',{className:'caption'},'Saved on this device only. Due defaults to the next review month.'));}
 
  function whyDrawer(){if(!why)return null;const k=why.kpi,v=why.value,e=v!=null&&v<1?explain(D,why):null,cm=cmById(D,why.cmId),ev=e?e.evidence:evidence(D,cm,k.code);
+  if(view.overview==='cm'&&e&&!k.dataOnly)return cmActionDrawer(k,v,e,cm,ev);
   return h('div',{className:'drawer-overlay',onMouseDown:x=>{if(x.target===x.currentTarget)setWhy(null);}},h('aside',{className:'drawer',role:'dialog','aria-modal':true,'aria-label':'Why this action',onKeyDown:x=>{if(x.key==='Escape')setWhy(null);}},
    h('div',{className:'drawer-top'},h('span',{className:'eyebrow'},(e?'AI INSIGHT / ':'')+k.code+' / '+(SECTIONS.find(s=>s.key===k.section)?.long||'').toUpperCase()),h(Button,{kind:'ghost',icon:'close','aria-label':'Close detail',onClick:()=>setWhy(null)})),
    h('h2',null,k.title),h('p',{className:'muted'},why.cm+' · '+monthLong(why.month)),
@@ -379,6 +380,23 @@ function SmartPlatform({initialData=null,initialUser=null,initialPage='overview'
    ev?.rows?.length?h(React.Fragment,null,h('div',{className:'section-head'},h('h3',null,'Records behind the score')),table(ev.cols,ev.rows.map((r,i)=>h('tr',{key:i},r.map((c,j)=>h('td',{key:j},c)))))):null,
    e&&h('p',{className:'caption'},'Sources: '+e.source.join(', ')),
    h('div',{className:'modal-actions'},h(Button,{icon:'spark',onClick:()=>askAI('Why is '+k.code+' failing across the business?')},'Is this business-wide?'),h(Button,{kind:'primary',onClick:()=>{setWhy(null);openCm(why.cmId);}},'Open CM pack'))));}
+
+ // Contract manager profile: the action, why it is flagged and what to do. No AI commentary, no data-quality steps.
+ function cmActionDrawer(k,v,e,cm,ev){const close=()=>setWhy(null),sec=SECTIONS.find(s=>s.key===k.section),state=v>=.5?'amber':'red';
+  const why_=[(v>=.5?'Partly met':'Not met')+' at the '+monthLong(why.month)+' review: '+(v>=.5?(k.a||k.r):k.r)+'.',
+   why.run>=3?'Red '+why.run+' reviews running, so it is now persistent.':why.run===2?'Red two reviews running.':null,
+   'Target: '+k.g+'.'].filter(Boolean);
+  return h('div',{className:'drawer-overlay',onMouseDown:x=>{if(x.target===x.currentTarget)close();}},h('aside',{className:'drawer cm-action',role:'dialog','aria-modal':true,'aria-label':'Action '+k.code,onKeyDown:x=>{if(x.key==='Escape')close();}},
+   h('div',{className:'drawer-top'},h('span',{className:'eyebrow'},'ACTION / '+k.code+' / '+(sec?.long||'').toUpperCase()),h(Button,{kind:'ghost',icon:'close','aria-label':'Close detail',onClick:close})),
+   h('h2',null,k.action||k.do||k.title),h('p',{className:'muted'},k.title+' · '+monthLong(why.month)+' review'),
+   h('div',{className:'drawer-value'},h('div',{className:'dv-main'},h(TrafficLight,{state}),h('strong',null,v>=.5?'Partly met':'Not met')),why.run>=3?h(Badge,{tone:'danger'},'Persistent'):null),
+   h('div',{className:'kpi-hist','aria-label':'Recent reviews'},monthsOf(D).filter(m=>m<=why.month).slice(-6).map(m=>{const x=cm?.kpi?.[m]?.[k.code];return h('span',{key:m,className:cx(m===why.month&&'on')},h('small',null,monthLabel(m).split(' ')[0]),x==null||!reviewed(cm,m)?h('em',null,'–'):h(TrafficLight,{state:x>=1?'green':x>=.5?'amber':'red'}));})),
+   h('div',{className:'section-head'},h('h3',null,'Why it is flagged')),h('ul',{className:'why-facts'},why_.map((f,i)=>h('li',{key:i},f))),
+   h('div',{className:'section-head'},h('h3',null,'What to do')),h('p',{className:'cm-action-do'},k.do||k.action),
+   ev?.rows?.length?h(React.Fragment,null,h('p',{className:'caption'},'Items to clear'),table(ev.cols,ev.rows.map((r,i)=>h('tr',{key:i},r.map((c,j)=>h('td',{key:j},c)))))):null,
+   h('div',{className:'info-block'},h(Icon,{name:'spark'}),h('p',null,h('b',null,'What gets it back to green. '),e.next)),
+   planBlock(why),
+   h('div',{className:'modal-actions'},h(Button,{kind:'primary',onClick:()=>{close();openCm(why.cmId);}},'Open my pack'))));}
 
  function scoreDrawer(){if(!scoreOpen)return null;const rv=rows.filter(r=>r.reviewed),close=()=>setScoreOpen(false),wsum=SECTIONS.reduce((n,s)=>n+(weights[s.key]||0),0);
   const secAvg=Object.fromEntries(SECTIONS.map(s=>[s.key,avg(rv.map(r=>sectionScore4(D,r.cm,s.key,M)))]));
@@ -1159,6 +1177,22 @@ const GROUPS=[
 ];
 
 const CHANGELOG=[
+ {version:'2.42',date:'2026-12-05',title:'My operations at a glance',items:[
+  'Every Ops panel now shows a chart only, no lists. "View all" opens the full list with search, filters, sort and drill-down.',
+  'Clicking a bar opens that list already filtered: a manager, a statutory category, an age band. Clicking a site opens its drawer.',
+  'Needs your attention shows urgent items per manager, split by area, so it no longer repeats the statutory list. The separate Managers table is gone.',
+  'Statutory jobs overdue by category and days overdue; QHSE by how long items have been open; Sites shows the eight with the most overdue jobs.',
+  'Open jobs, quotes, QHSE and statutory lists gain an age filter in View all.',
+  'The KPI review table on My operations is renamed Contract review scores, so it no longer competes with Needs your attention.']},
+ {version:'2.41',date:'2026-12-04',title:'Contract manager action panel: clear and concise',items:[
+  'In My actions, the contract manager\'s action panel now leads with the action itself, then why it is flagged (result, reviews running, target) and what to do.',
+  'Removed the AI additions: peer comparison, score cost, trajectory, pack note, rule box, sources and the "Is this business-wide?" button. The green "What gets it back to green" box stays.',
+  'Records behind the score show as "Items to clear" where the pack has them. Data-quality KPIs are not shown as actions.',
+  'Plan fields no longer overflow the panel. Other profiles keep their current panel.']},
+ {version:'2.40',date:'2026-12-04',title:'Key actions: filters in each agenda section',items:[
+  'Each agenda section (Health & safety, Operations, Finance, People, Carried over) has its own filters, independent of the others.',
+  'Business unit directors filter a section by contract manager; operations directors by business unit, then contract manager (the list narrows to that unit).',
+  'The section count reads "x of y actions" while filtered, with a Clear button. Filters show when grouped by topic.']},
  {version:'2.39',date:'2026-12-04',title:'Trends show what each source measures',items:[
   'Trends opens on six views, each named with its source: Review score (contract review pack), Inspections and H&S actions (SafetyCulture), Absence (Exelsys), E-learning (TalentLMS) and Maintenance billing (maintenance tracker).',
   'Inspections: planned, completed and missed compliance inspections by month, January to October 2026, with each contract manager\'s record month by month.',
@@ -3197,12 +3231,24 @@ function keyActionsPage(ui,ctx){
  const topicCell=x=>h('span',null,TOPICS[TP[x.topic]].label);
  const cols=[['Priority',lvBadge,'ka-col-pri'],['Action',actionCell,'ka-col-act'],st.grp==='cm'?['Topic',topicCell]:['Contract manager',cmCell],['Owner',x=>x.plan.owner||h('span',{className:'muted'},'–')],['Due',dueCell],['Status',statusSel],['Notes',noteCell]];
 
- const groupPanel=g=>{const n=Math.max(1,Math.ceil(g.xs.length/SIZE)),p=Math.min(st.page[g.key]||0,n-1),closed=!!st.closed[g.key],u=g.xs.filter(x=>x.level==='urgent'&&x.status!=='Done').length;
+ // Section filters: contract manager (BUD), or business unit then contract manager (Op'D). Topic grouping only.
+ const secFilter=g=>{if(st.grp!=='topic'||!g.all.length)return null;const f=(st.gf||{})[g.key]||{},name=g.label.replace(/^\d+ · /,'');
+  const setF=patch=>set({gf:{...(st.gf||{}),[g.key]:{...f,...patch}},page:{...st.page,[g.key]:0}});
+  const uniq=xs=>[...new Set(xs)].filter(Boolean).sort((a,b)=>a.localeCompare(b));
+  const buds=uniq(g.all.map(x=>x.c.bud)),cmsIn=[...new Map(g.all.filter(x=>!f.bud||x.c.bud===f.bud).map(x=>[x.c.id,x.c])).values()].sort((a,b)=>a.name.localeCompare(b.name));
+  const sel=(aria,value,opts,onChange)=>h('select',{className:'ka-sec-select','aria-label':aria,value,onChange:e=>onChange(e.target.value)},opts.map(([v,l])=>h('option',{key:v,value:v},l)));
+  return h('div',{className:'ka-sec-filters'},h(Icon,{name:'filter',size:14}),
+   level==='opd'&&sel(name+': business unit',f.bud||'',[['','All business units'],...buds.map(b=>[b,b])],v=>setF({bud:v,cm:''})),
+   sel(name+': contract manager',f.cm||'',[['','All contract managers'],...cmsIn.map(c=>[c.id,c.name])],v=>setF({cm:v})),
+   (f.bud||f.cm)&&h(Button,{kind:'text','aria-label':'Clear '+name+' filters',onClick:()=>setF({bud:'',cm:''})},'Clear'));};
+ const groupPanel=g0=>{const f=st.grp==='topic'?((st.gf||{})[g0.key]||{}):{},g={...g0,all:g0.xs,xs:g0.xs.filter(x=>(!f.bud||x.c.bud===f.bud)&&(!f.cm||x.c.id===f.cm))};
+  const n=Math.max(1,Math.ceil(g.xs.length/SIZE)),p=Math.min(st.page[g.key]||0,n-1),closed=!!st.closed[g.key],u=g.xs.filter(x=>x.level==='urgent'&&x.status!=='Done').length;
   return h('section',{className:cx('panel ops-panel ka-group',u&&'has-urgent'),key:g.key},
    h('div',{className:'ka-group-head'},
     h('button',{type:'button',className:'ka-group-toggle','aria-expanded':!closed,'aria-label':(closed?'Show ':'Hide ')+g.label,onClick:()=>set({closed:{...st.closed,[g.key]:!closed}})},h('span',{className:cx('ka-caret',closed&&'closed'),'aria-hidden':true},'▾'),h('h2',null,g.label),g.sub?h('small',null,g.sub):null),
-    h('span',{className:'ops-head-actions'},u?h(Badge,{tone:'danger'},u+' urgent'):null,h(Badge,{tone:'neutral'},plural(g.xs.length,'action')),
+    h('span',{className:'ops-head-actions'},u?h(Badge,{tone:'danger'},u+' urgent'):null,h(Badge,{tone:'neutral'},g.xs.length===g.all.length?plural(g.xs.length,'action'):g.xs.length+' of '+plural(g.all.length,'action')),
      st.grp==='cm'&&level!=='opd'&&cms.length>1&&h(Button,{kind:'text','aria-label':'Filter page to '+g.label,onClick:()=>setCmF(g.key)},'Filter page'))),
+   !closed&&secFilter(g),
    !closed&&(g.xs.length?h('div',{className:'table-wrap'},h('table',{className:'ops-table ka-table'},
     h('thead',null,h('tr',null,cols.map(([l,,cl])=>h('th',{key:l,className:cl},l)))),
     h('tbody',null,g.xs.slice(p*SIZE,p*SIZE+SIZE).map(x=>h('tr',{key:x.id,className:cx('row-link',x.status==='Done'&&'ka-done'),onClick:()=>set({item:x.id,draft:''}),title:'Open '+x.title},cols.map(([l,f,cl])=>h('td',{key:l,className:cl},f(x)))))))):h('p',{className:'ka-empty muted'},'Nothing to discuss.')),
